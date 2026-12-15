@@ -871,6 +871,16 @@ def build_location_page(loc: dict, loc_by_url: dict[str, dict], hashes: dict[str
     )
     ny_off, _, _ = get_offset_minutes("America/New_York", BUILD_UTC)
     ldn_off, _, _ = get_offset_minutes("Europe/London", BUILD_UTC)
+    tyo_off, _, _ = get_offset_minutes("Asia/Tokyo", BUILD_UTC)
+    if loc["name"] == "London":
+        cmp_q = f"What is the time difference between London, New York, and Tokyo?"
+        cmp_a = f"Right now, London ({off_str}) is {format_delta(off_min - ny_off)} compared to New York, and {format_delta(off_min - tyo_off)} compared to Tokyo. Drag the Time Scrubber on this page to verify future dates across DST changes."
+    elif loc["name"] == "New York":
+        cmp_q = f"What is the time difference between New York, London, and Tokyo?"
+        cmp_a = f"Right now, New York ({off_str}) is {format_delta(off_min - ldn_off)} compared to London, and {format_delta(off_min - tyo_off)} compared to Tokyo. Drag the Time Scrubber on this page to verify future dates across DST changes."
+    else:
+        cmp_q = f"What is the time difference between {loc['name']} and New York or London?"
+        cmp_a = f"Right now, {loc['name']} ({off_str}) is {format_delta(off_min - ny_off)} compared to New York, and {format_delta(off_min - ldn_off)} compared to London. Drag the Time Scrubber on this page to verify future dates across DST changes."
     loc_faqs = [
         (
             f"What time zone is {loc['name']} in right now?",
@@ -882,8 +892,8 @@ def build_location_page(loc: dict, loc_by_url: dict[str, dict], hashes: dict[str
             dst_answer
         ),
         (
-            f"What is the time difference between {loc['name']} and New York or London?",
-            f"Right now, {loc['name']} ({off_str}) is {format_delta(off_min - ny_off)} compared to New York, and {format_delta(off_min - ldn_off)} compared to London. Drag the Time Scrubber on this page to verify future dates across DST changes."
+            cmp_q,
+            cmp_a
         ),
         (
             f"What time are sunrise, sunset, and typical business hours in {loc['name']}?",

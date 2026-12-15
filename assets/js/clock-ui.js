@@ -161,6 +161,7 @@
     if (secBtn) {
       secBtn.setAttribute("aria-pressed", state.showSeconds ? "true" : "false");
       secBtn.classList.toggle("is-active", state.showSeconds);
+      secBtn.textContent = state.showSeconds ? "Seconds: On" : "Seconds: Off";
     }
   }
 
@@ -693,7 +694,7 @@
     var mainNav = document.getElementById("main-nav");
     if (navToggle && mainNav) {
       navToggle.addEventListener("click", function () {
-        var isOpen = mainNav.classList.toggle("open");
+        var isOpen = mainNav.classList.toggle("is-open");
         navToggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
       });
     }
