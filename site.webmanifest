@@ -1,0 +1,26 @@
+{
+  "name": "WhatTimeIsItIn - Live World Clock",
+  "short_name": "WhatTimeIsItIn",
+  "description": "Live world clock with seconds, interactive day/night terminator map, and local time across 220+ global cities and countries.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#3730a3",
+  "icons": [
+    {
+      "src": "/assets/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/img/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
