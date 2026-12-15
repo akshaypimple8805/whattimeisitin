@@ -1,16 +1,18 @@
 # WhatTimeIsItIn
 
-> Live English-only Global World Clock for checking exact local time right now across 220+ countries, multi-zone states, and major cities.
+> Live English-only Global World Clock for checking exact local time right now across 306 countries, multi-zone states, and major cities.
 
 ## Core Capabilities
-- Instant search across 220+ global locations, airport IATA codes, and aliases
-- Client-side IANA tzdb clocks with live seconds, 12h/24h switch, and -12h to +12h Time Scrubber
-- Interactive Day/Night SVG World Terminator Map and NOAA solar sunrise/sunset/daylight telemetry
-- Dedicated non-doorway country, region, and city clock pages with multi-zone sub-clocks and DST transition dates
+- Instant search across 306 global locations, airport IATA codes, and aliases
+- Client-side IANA tzdb clocks with live seconds, dual 12h/24h companion readout, fullscreen wall clock, and -12h to +12h Time Scrubber
+- Interactive Day/Night SVG World Terminator Map and NOAA solar sunrise/sunset/civil dusk/moon telemetry
+- Dedicated bilateral comparison hub (/compare/) and 16 high-demand country/city time difference guides with 2026-2027 DST calendars
 
 ## Key Routes
 - Home Workbench: https://whattimeisitin.maharashtraboardsolutions.net/
 - Countries & Regions Directory: https://whattimeisitin.maharashtraboardsolutions.net/countries/
 - Major Cities Directory: https://whattimeisitin.maharashtraboardsolutions.net/cities/
+- Interactive Time Comparator: https://whattimeisitin.maharashtraboardsolutions.net/compare/
+- World Time Zones Reference: https://whattimeisitin.maharashtraboardsolutions.net/world-time-zones/
 - About & Methodology: https://whattimeisitin.maharashtraboardsolutions.net/about/
 - Sitemap: https://whattimeisitin.maharashtraboardsolutions.net/sitemap.xml

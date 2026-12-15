@@ -1,11 +1,13 @@
-"""Static Site Generator for WhatTimeIsItIn (English-Only Global World Clock)."""
+"""Static Site Generator for WhatTimeIsItIn V2 (English-Only Global World Clock)."""
 from __future__ import annotations
 
 import hashlib
 import html
 import json
 import math
+import re
 import shutil
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -35,6 +37,153 @@ REFERENCE_HUBS = [
     ("New Delhi", "Asia/Kolkata", "/time/delhi/"),
     ("Tokyo", "Asia/Tokyo", "/time/tokyo/"),
     ("Sydney", "Australia/Sydney", "/time/sydney/"),
+]
+
+TIER1_SLUGS = {
+    "united-kingdom", "india", "united-states", "canada", "australia",
+    "mexico", "brazil", "russia", "japan", "iran",
+    "california", "texas", "florida", "new-york", "ohio", "hawaii", "alabama",
+    "london", "dubai", "tokyo", "los-angeles", "houston", "paris", "chicago",
+    "sydney", "delhi", "toronto",
+}
+
+BILATERAL_PAIRS = [
+    ("india-vs-usa", "India", "/time/india/", "United States (Eastern)", "/time/united-states/", "India Time vs USA Time Now: IST to US Time Difference"),
+    ("india-vs-est", "India", "/time/india/", "EST (New York)", "/time/new-york/", "India Time vs EST Now: IST to Eastern Time Difference"),
+    ("india-vs-uk", "India", "/time/india/", "United Kingdom", "/time/united-kingdom/", "India Time vs UK Time Now: IST to London GMT/BST Difference"),
+    ("india-vs-dubai", "India", "/time/india/", "Dubai (UAE)", "/time/dubai/", "India Time vs Dubai Time Now: IST to GST Difference"),
+    ("london-vs-new-york", "London", "/time/london/", "New York", "/time/new-york/", "London Time vs New York Time Now: UK to NYC Difference"),
+    ("brazil-vs-est", "Brazil (Brasilia)", "/time/brazil/", "EST (Miami / Eastern)", "/time/united-states/florida/", "Brazil Time vs EST Now: BRT to Eastern Time Difference"),
+    ("brazil-vs-new-york", "Brazil (Brasilia)", "/time/brazil/", "New York", "/time/new-york/", "Brazil Time vs New York Time Now: BRT to NYC Difference"),
+    ("brazil-vs-uk", "Brazil (Brasilia)", "/time/brazil/", "United Kingdom", "/time/united-kingdom/", "Brazil Time vs UK Time Now: BRT to London Difference"),
+    ("brazil-vs-india", "Brazil (Brasilia)", "/time/brazil/", "India", "/time/india/", "Brazil Time vs India Time Now: BRT to IST Difference"),
+    ("tokyo-vs-new-york", "Tokyo", "/time/tokyo/", "New York", "/time/new-york/", "Tokyo Time vs New York Time Now: JST to NYC Difference"),
+    ("california-vs-new-york", "California", "/time/united-states/california/", "New York", "/time/new-york/", "California Time vs New York Time Now: PT to ET Difference"),
+    ("california-vs-india", "California", "/time/united-states/california/", "India", "/time/india/", "California Time vs India Time Now: PT to IST Difference"),
+    ("canada-vs-uk", "Canada (Toronto)", "/time/canada/", "United Kingdom", "/time/united-kingdom/", "Canada Time vs UK Time Now: ET/PT to London Difference"),
+    ("canada-vs-india", "Canada (Toronto)", "/time/canada/", "India", "/time/india/", "Canada Time vs India Time Now: Canada to IST Difference"),
+    ("russia-vs-india", "Russia (Moscow)", "/time/russia/", "India", "/time/india/", "Russia Time vs India Time Now: MSK to IST Difference"),
+    ("pakistan-vs-usa", "Pakistan", "/time/pakistan/", "United States (Eastern)", "/time/united-states/", "Pakistan Time vs USA Time Now: PKT to US Difference"),
+]
+
+UK_TERRITORIES = [
+    ("Isle of Man", "Crown Dependency", "Europe/Isle_of_Man", "Douglas"),
+    ("Jersey", "Crown Dependency", "Europe/Jersey", "Saint Helier"),
+    ("Guernsey", "Crown Dependency", "Europe/Guernsey", "Saint Peter Port"),
+    ("Gibraltar", "Overseas Territory", "Europe/Gibraltar", "Gibraltar"),
+    ("Bermuda", "Overseas Territory", "Atlantic/Bermuda", "Hamilton"),
+    ("Cayman Islands", "Overseas Territory", "America/Cayman", "George Town"),
+    ("Turks and Caicos", "Overseas Territory", "America/Grand_Turk", "Cockburn Town"),
+    ("British Virgin Islands", "Overseas Territory", "America/Tortola", "Road Town"),
+    ("Anguilla", "Overseas Territory", "America/Anguilla", "The Valley"),
+    ("Montserrat", "Overseas Territory", "America/Montserrat", "Plymouth / Brades"),
+    ("Falkland Islands", "Overseas Territory", "Atlantic/Stanley", "Stanley"),
+    ("Saint Helena", "Overseas Territory", "Atlantic/St_Helena", "Jamestown"),
+    ("South Georgia", "Overseas Territory", "Atlantic/South_Georgia", "King Edward Point"),
+    ("Pitcairn Islands", "Overseas Territory", "Pacific/Pitcairn", "Adamstown"),
+    ("British Indian Ocean Territory", "Overseas Territory", "Indian/Chagos", "Diego Garcia"),
+]
+
+US_ZONE_BANDS = [
+    ("Pacific Time (PT)", "America/Los_Angeles", "band-solar", "CA, WA, OR, NV"),
+    ("Mountain Time (MT)", "America/Denver", "band-day", "CO, UT, NM, AZ*, ID, MT"),
+    ("Central Time (CT)", "America/Chicago", "band-accent", "TX, IL, TN, AL, MN, MO, LA"),
+    ("Eastern Time (ET)", "America/New_York", "band-accent", "NY, FL, GA, NC, VA, OH, PA, MI"),
+    ("Alaska Time (AKT)", "America/Anchorage", "band-solar", "AK (Mainland)"),
+    ("Hawaii Time (HST)", "Pacific/Honolulu", "band-day", "HI (Year-Round Standard)"),
+]
+
+CITY_MULTI_AIRPORTS = {
+    "london": "LHR (Heathrow), LGW (Gatwick), STN (Stansted), LTN (Luton), LCY (City)",
+    "new-york": "JFK (Kennedy), EWR (Newark Liberty), LGA (LaGuardia)",
+    "tokyo": "HND (Haneda), NRT (Narita)",
+    "paris": "CDG (Charles de Gaulle), ORY (Orly), BVA (Beauvais)",
+    "los-angeles": "LAX (Los Angeles), BUR (Burbank), SNA (Orange County), ONT (Ontario)",
+    "chicago": "ORD (O'Hare), MDW (Midway)",
+    "houston": "IAH (Bush Intercontinental), HOU (Hobby)",
+    "dubai": "DXB (Dubai International), DWC (Al Maktoum)",
+    "toronto": "YYZ (Pearson), YTZ (Billy Bishop), YHM (Hamilton)",
+    "washington-dc": "IAD (Dulles), DCA (Reagan National), BWI (Baltimore/Washington)",
+    "milan": "MXP (Malpensa), LIN (Linate), BGY (Bergamo)",
+    "moscow": "SVO (Sheremetyevo), DME (Domodedovo), VKO (Vnukovo)",
+    "sao-paulo": "GRU (Guarulhos), CGH (Congonhas), VCP (Viracopos)",
+    "melbourne": "MEL (Tullamarine), AVV (Avalon)",
+    "guadalajara": "GDL (Miguel Hidalgo y Costilla International)",
+    "puerto-vallarta": "PVR (Licenciado Gustavo Diaz Ordaz International)",
+}
+
+STATE_BORDER_NOTES = {
+    "alabama": ("Georgia (ET, +1h ahead) and Florida Panhandle (CT, same time) / Tennessee (CT/ET split)", "Most of Alabama uses Central Time (CT), yet Phenix City and neighboring Russell County suburbs informally operate on Eastern Time (+1h) to match Columbus, Georgia across the Chattahoochee River."),
+    "arizona": ("California & Nevada (PT, 0h in summer / -1h in winter), New Mexico & Utah (MT, +1h in summer)", "Arizona stays on Mountain Standard Time (UTC-07:00) all year except for the Navajo Nation in northeastern Arizona, which observes Daylight Saving Time while the Hopi Reservation inside it stays fixed."),
+    "indiana": ("Illinois (CT, -1h), Ohio & Kentucky eastern counties (ET, same time)", "Indiana spans two time zones: 80 counties run on Eastern Time while 12 northwestern and southwestern counties near Chicago and Evansville run on Central Time (-1h)."),
+    "michigan": ("Wisconsin (CT, -1h) and Ontario / Ohio (ET, same time)", "Most of Michigan uses Eastern Time, except four Upper Peninsula counties bordering Wisconsin (Gogebic, Iron, Dickinson, and Menominee) which follow Central Time."),
+    "tennessee": ("Georgia & North Carolina (ET, +1h from Nashville), Arkansas & Mississippi (CT)", "Tennessee splits across two zones: West and Middle Tennessee (Nashville, Memphis) use Central Time, while East Tennessee (Knoxville, Chattanooga) sits one hour ahead on Eastern Time."),
+    "florida": ("Georgia & Alabama (CT in western Panhandle vs ET in peninsula)", "Peninsular Florida (Miami, Orlando, Tampa) uses Eastern Time, while the western Panhandle west of the Apalachicola River (Pensacola, Panama City) operates on Central Time (-1h)."),
+    "texas": ("New Mexico (MT, -1h from Dallas/Houston), Oklahoma & Louisiana (CT, same time)", "Nearly all of Texas uses Central Time, but El Paso and Hudspeth counties in far West Texas follow Mountain Time (-1h) alongside neighboring New Mexico."),
+    "georgia": ("Alabama (CT, -1h), Florida/South Carolina/North Carolina/Tennessee east (ET)", "Georgia (US State) observes Eastern Time statewide, creating a 1-hour jump when crossing westward into most of Alabama."),
+    "north-carolina": ("Virginia, South Carolina, eastern Tennessee (ET, same time)", "North Carolina operates uniformly on Eastern Time (EST/EDT) from the Outer Banks to Asheville."),
+    "california": ("Nevada & Oregon (PT, same time), Arizona (0h summer / +1h winter)", "California uses Pacific Time statewide, matching Nevada and Oregon while sitting 1 hour behind Arizona during winter standard months."),
+    "hawaii": ("US West Coast (PT, +2h winter / +3h summer), US East Coast (ET, +5h winter / +6h summer)", "Hawaii stays on Hawaii-Aleutian Standard Time (UTC-10:00) year-round without DST, shifting its gap against mainland US cities every March and November."),
+    "scotland": ("England & Wales (GMT/BST, identical clock), Ireland (GMT/IST, identical clock)", "Scotland keeps identical legal clock time to London year-round, though its northern latitude (55N to 60N) delivers up to 18+ hours of daylight in June and short 6-hour days in December."),
+    "queensland": ("New South Wales & Victoria (AEDT +1h in southern summer / AEST same in winter)", "Queensland rejects Daylight Saving Time and stays on AEST (UTC+10:00) all year, putting Brisbane 1 hour behind Sydney and Melbourne from October to April."),
+}
+
+HOLIDAY_CALENDARS = {
+    "US": [("New Year's Day", "Jan 1"), ("Memorial Day", "Last Mon May"), ("Independence Day", "Jul 4"), ("Labor Day", "1st Mon Sep"), ("Thanksgiving", "4th Thu Nov"), ("Christmas Day", "Dec 25")],
+    "GB": [("New Year's Day", "Jan 1"), ("Good Friday", "Spring Movable"), ("Early May Bank Holiday", "1st Mon May"), ("Spring Bank Holiday", "Last Mon May"), ("Summer Bank Holiday", "Last Mon Aug"), ("Christmas Day", "Dec 25")],
+    "IN": [("Republic Day", "Jan 26"), ("Holi", "March Lunar"), ("Independence Day", "Aug 15"), ("Gandhi Jayanti", "Oct 2"), ("Diwali", "Oct/Nov Lunar"), ("Christmas Day", "Dec 25")],
+    "BR": [("New Year's Day", "Jan 1"), ("Carnival", "Feb/Mar Movable"), ("Tiradentes Day", "Apr 21"), ("Labor Day", "May 1"), ("Independence Day", "Sep 7"), ("Proclamation of Republic", "Nov 15")],
+    "MX": [("New Year's Day", "Jan 1"), ("Constitution Day", "1st Mon Feb"), ("Benito Juarez Day", "3rd Mon Mar"), ("Labor Day", "May 1"), ("Independence Day", "Sep 16"), ("Revolution Day", "3rd Mon Nov")],
+    "CA": [("New Year's Day", "Jan 1"), ("Victoria Day", "Mon before May 25"), ("Canada Day", "Jul 1"), ("Labour Day", "1st Mon Sep"), ("Thanksgiving", "2nd Mon Oct"), ("Christmas Day", "Dec 25")],
+    "AU": [("New Year's Day", "Jan 1"), ("Australia Day", "Jan 26"), ("ANZAC Day", "Apr 25"), ("King's Birthday", "2nd Mon Jun"), ("Christmas Day", "Dec 25"), ("Boxing Day", "Dec 26")],
+    "JP": [("New Year's Day", "Jan 1"), ("Coming of Age Day", "2nd Mon Jan"), ("Showa Day", "Apr 29"), ("Constitution Memorial Day", "May 3"), ("Marine Day", "3rd Mon Jul"), ("Culture Day", "Nov 3")],
+    "AE": [("New Year's Day", "Jan 1"), ("Eid al-Fitr", "Hijri Lunar"), ("Arafat Day & Eid al-Adha", "Hijri Lunar"), ("Islamic New Year", "Hijri Lunar"), ("Commemoration Day", "Nov 30"), ("UAE National Day", "Dec 2-3")],
+    "DE": [("New Year's Day", "Jan 1"), ("Good Friday", "Spring Movable"), ("Labour Day", "May 1"), ("German Unity Day", "Oct 3"), ("Christmas Day", "Dec 25"), ("Boxing Day", "Dec 26")],
+    "FR": [("New Year's Day", "Jan 1"), ("Labour Day", "May 1"), ("Victory in Europe Day", "May 8"), ("Bastille Day", "Jul 14"), ("All Saints' Day", "Nov 1"), ("Armistice Day", "Nov 11")],
+    "RU": [("New Year Holiday", "Jan 1-8"), ("Defender of the Fatherland", "Feb 23"), ("International Women's Day", "Mar 8"), ("Spring & Labour Day", "May 1"), ("Victory Day", "May 9"), ("Russia Day", "Jun 12")],
+    "IR": [("Nowruz (Persian New Year)", "Mar 20-24"), ("Islamic Republic Day", "Apr 1"), ("Nature Day (Sizdah Bedar)", "Apr 2"), ("Eid al-Fitr", "Hijri Lunar"), ("Oil Nationalization Day", "Mar 20"), ("Ashura", "Hijri Lunar")],
+    "CN": [("New Year's Day", "Jan 1"), ("Chinese New Year", "Jan/Feb Lunar"), ("Qingming Festival", "Apr 4-5"), ("Labour Day", "May 1"), ("Dragon Boat Festival", "May/Jun Lunar"), ("National Day Golden Week", "Oct 1-7")],
+}
+
+WORLD_ZONE_ROWS = [
+    ("UTC-12:00", "IDLW", "Baker Island, Howland Island (Uninhabited)", "Fixed", "/time/honolulu/"),
+    ("UTC-11:00", "SST / NUT", "American Samoa, Niue", "Fixed", "/time/honolulu/"),
+    ("UTC-10:00", "HST / CKT", "Hawaii (USA), Cook Islands, Tahiti", "Fixed", "/time/united-states/hawaii/"),
+    ("UTC-09:30", "MART", "Marquesas Islands (French Polynesia)", "Fixed", "/time/france/"),
+    ("UTC-09:00", "AKST / AKDT", "Alaska (USA), Gambier Islands", "DST (US)", "/time/united-states/alaska/"),
+    ("UTC-08:00", "PST / PDT", "Los Angeles, Vancouver, Tijuana, Seattle", "DST (NA)", "/time/los-angeles/"),
+    ("UTC-07:00", "MST / MDT", "Denver, Phoenix (Fixed), Calgary, Mazatlan", "Mixed DST", "/time/united-states/arizona/"),
+    ("UTC-06:00", "CST / CDT", "Chicago, Dallas, Mexico City (Fixed), Winnipeg", "Mixed DST", "/time/chicago/"),
+    ("UTC-05:00", "EST / EDT", "New York, Toronto, Miami, Lima, Bogota", "Mixed DST", "/time/new-york/"),
+    ("UTC-04:00", "AST / CLT / AMT", "Halifax, Santiago, Caracas, Manaus, San Juan", "Mixed DST", "/time/canada/"),
+    ("UTC-03:30", "NST / NDT", "Newfoundland & Labrador (Canada)", "DST (NA)", "/time/canada/"),
+    ("UTC-03:00", "BRT / ART", "Sao Paulo, Rio de Janeiro, Buenos Aires, Montevideo", "Mostly Fixed", "/time/brazil/"),
+    ("UTC-02:00", "FNT / GST", "Fernando de Noronha (Brazil), South Georgia", "Fixed", "/time/brazil/"),
+    ("UTC-01:00", "AZOT / CVT", "Azores (Portugal), Cape Verde", "Mixed DST", "/time/portugal/"),
+    ("UTC+00:00", "GMT / BST / UTC", "London, Dublin, Lisbon, Reykjavik, Accra", "Mixed DST", "/time/united-kingdom/"),
+    ("UTC+01:00", "CET / WAT", "Paris, Berlin, Madrid, Rome, Lagos, Zurich", "Mixed DST", "/time/germany/"),
+    ("UTC+02:00", "EET / SAST / CAT", "Athens, Bucharest, Kyiv, Cairo, Johannesburg", "Mixed DST", "/time/ukraine/"),
+    ("UTC+03:00", "MSK / AST / EAT", "Moscow, Istanbul, Riyadh, Doha, Nairobi", "Fixed", "/time/russia/"),
+    ("UTC+03:30", "IRST", "Tehran, Iran (Standard Meridian 52.5E)", "Fixed", "/time/iran/"),
+    ("UTC+04:00", "GST / AZT", "Dubai, Abu Dhabi, Baku, Tbilisi, Muscat", "Fixed", "/time/dubai/"),
+    ("UTC+04:30", "AFT", "Kabul, Afghanistan", "Fixed", "/time/afghanistan/"),
+    ("UTC+05:00", "PKT / UZT", "Karachi, Islamabad, Tashkent, Yekaterinburg", "Fixed", "/time/pakistan/"),
+    ("UTC+05:30", "IST / SLST", "New Delhi, Mumbai, Bengaluru, Colombo", "Fixed", "/time/india/"),
+    ("UTC+05:45", "NPT", "Kathmandu, Nepal", "Fixed", "/time/nepal/"),
+    ("UTC+06:00", "BST / KGT", "Dhaka, Almaty, Bishkek, Omsk", "Fixed", "/time/bangladesh/"),
+    ("UTC+06:30", "MMT / CCT", "Yangon (Myanmar), Cocos Islands", "Fixed", "/time/myanmar/"),
+    ("UTC+07:00", "ICT / WIB", "Bangkok, Jakarta, Ho Chi Minh City, Hanoi", "Fixed", "/time/thailand/"),
+    ("UTC+08:00", "CST / SGT / AWST", "Beijing, Singapore, Hong Kong, Manila, Perth", "Fixed", "/time/singapore/"),
+    ("UTC+08:45", "ACWST", "Eucla (Western Australia border town)", "Fixed", "/time/australia/"),
+    ("UTC+09:00", "JST / KST / WIT", "Tokyo, Osaka, Seoul, Jayapura", "Fixed", "/time/tokyo/"),
+    ("UTC+09:30", "ACST / ACDT", "Adelaide, Darwin (Fixed), Alice Springs", "Mixed DST", "/time/australia/"),
+    ("UTC+10:00", "AEST / AEDT", "Sydney, Melbourne, Brisbane (Fixed), Vladivostok", "Mixed DST", "/time/sydney/"),
+    ("UTC+10:30", "LHST / LHDT", "Lord Howe Island (30-min DST shift)", "DST (AU)", "/time/australia/"),
+    ("UTC+11:00", "SBT / NCT", "Solomon Islands, New Caledonia, Magadan", "Fixed", "/time/russia/"),
+    ("UTC+12:00", "NZST / FJT", "Auckland, Wellington, Fiji, Kamchatka", "Mixed DST", "/time/new-zealand/"),
+    ("UTC+12:45", "CHAST / CHADT", "Chatham Islands (New Zealand)", "DST (NZ)", "/time/new-zealand/"),
+    ("UTC+13:00", "TOT / WST", "Tonga, Samoa, Phoenix Islands (Kiribati)", "Fixed", "/time/fiji/"),
+    ("UTC+14:00", "LINT", "Line Islands (Kiritimati, Kiribati)", "Fixed", "/time/fiji/"),
 ]
 
 
@@ -71,6 +220,11 @@ def format_delta(diff_min: int) -> str:
         parts.append(f"{mins}m")
     direction = "ahead" if diff_min > 0 else "behind"
     return f"{sign}{' '.join(parts)} ({direction})"
+
+
+def format_hm(min_val: int) -> str:
+    min_mod = min_val % 1440
+    return f"{min_mod // 60:02d}:{min_mod % 60:02d}"
 
 
 def get_offset_minutes(iana: str, dt_utc: datetime) -> tuple[int, str, bool]:
@@ -112,14 +266,43 @@ def find_next_dst(iana: str, dt_utc: datetime) -> dict:
     return {"has_transition": False, "date_str": "None (Fixed Year-Round)", "direction": "None", "delta_min": 0}
 
 
-def compute_solar_noaa(lat: float, lon: float, iana: str, dt_utc: datetime) -> dict:
-    """NOAA Solar Equations computing Sunrise, Sunset, Solar Noon, Day Length, Altitude."""
+def compass_dir(deg: float) -> str:
+    dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+    return dirs[int(((deg % 360) + 22.5) // 45) % 8]
+
+
+def compute_moon_phase(dt_utc: datetime) -> str:
+    synodic = 29.53058867
+    ref = datetime(2000, 1, 6, 18, 14, tzinfo=timezone.utc)
+    days = (dt_utc - ref).total_seconds() / 86400.0
+    age = days % synodic
+    frac = age / synodic
+    illum = int(round((1.0 - math.cos(2.0 * math.pi * frac)) * 50.0))
+    if age < 1.85 or age >= 27.68:
+        name = "New Moon"
+    elif age < 5.54:
+        name = "Waxing Crescent"
+    elif age < 9.23:
+        name = "First Quarter"
+    elif age < 12.92:
+        name = "Waxing Gibbous"
+    elif age < 16.61:
+        name = "Full Moon"
+    elif age < 20.30:
+        name = "Waning Gibbous"
+    elif age < 23.99:
+        name = "Last Quarter"
+    else:
+        name = "Waning Crescent"
+    return f"{name} ({illum}%)"
+
+
+def _solar_raw(lat: float, lon: float, iana: str, dt_utc: datetime) -> dict:
     tz = ZoneInfo(iana)
     local_dt = dt_utc.astimezone(tz)
     doy = local_dt.timetuple().tm_yday
     off_hours = (local_dt.utcoffset() or timedelta(0)).total_seconds() / 3600.0
 
-    # Fractional year gamma (radians)
     gamma = (2.0 * math.pi / 365.0) * (doy - 1 + (local_dt.hour - 12) / 24.0)
     eqtime = 229.18 * (
         0.000075
@@ -139,10 +322,38 @@ def compute_solar_noaa(lat: float, lon: float, iana: str, dt_utc: datetime) -> d
     )
 
     lat_rad = math.radians(max(-89.8, min(89.8, lat)))
-    zenith = math.radians(90.833)
-    cos_ha = (math.cos(zenith) / (math.cos(lat_rad) * math.cos(decl))) - math.tan(lat_rad) * math.tan(decl)
-
+    cos_ha = (math.cos(math.radians(90.833)) / (math.cos(lat_rad) * math.cos(decl))) - math.tan(lat_rad) * math.tan(decl)
+    cos_civil = (math.cos(math.radians(96.0)) / (math.cos(lat_rad) * math.cos(decl))) - math.tan(lat_rad) * math.tan(decl)
     noon_min = 720.0 - 4.0 * lon - eqtime + off_hours * 60.0
+
+    tst = (local_dt.hour * 60 + local_dt.minute + local_dt.second / 60.0) + eqtime + 4.0 * lon - 60.0 * off_hours
+    ha_now_deg = (tst / 4.0) - 180.0
+    ha_now = math.radians(ha_now_deg)
+    sin_alt = math.sin(lat_rad) * math.sin(decl) + math.cos(lat_rad) * math.cos(decl) * math.cos(ha_now)
+    alt_rad = math.asin(max(-1.0, min(1.0, sin_alt)))
+    alt_deg = math.degrees(alt_rad)
+
+    cos_az = (math.sin(decl) - math.sin(lat_rad) * math.sin(alt_rad)) / max(1e-6, math.cos(lat_rad) * math.cos(alt_rad))
+    az_deg = math.degrees(math.acos(max(-1.0, min(1.0, cos_az))))
+    if math.sin(ha_now) > 0:
+        az_deg = 360.0 - az_deg
+
+    day_sec = 0 if cos_ha > 1.0 else (86400 if cos_ha < -1.0 else int(round(8.0 * math.degrees(math.acos(cos_ha)) * 60.0)))
+    return {
+        "cos_ha": cos_ha,
+        "cos_civil": cos_civil,
+        "noon_min": noon_min,
+        "alt_deg": alt_deg,
+        "az_deg": az_deg,
+        "day_sec": day_sec,
+        "decl": decl,
+    }
+
+
+def compute_solar_noaa(lat: float, lon: float, iana: str, dt_utc: datetime) -> dict:
+    """NOAA Solar Equations computing Sunrise, Sunset, Civil Dusk, Daylight Delta, Moon, and Sun Bearing."""
+    cur = _solar_raw(lat, lon, iana, dt_utc)
+    prev = _solar_raw(lat, lon, iana, dt_utc - timedelta(days=1))
 
     def fmt_min(m: float) -> str:
         m_mod = m % 1440.0
@@ -153,47 +364,57 @@ def compute_solar_noaa(lat: float, lon: float, iana: str, dt_utc: datetime) -> d
             mm = 0
         return f"{hh:02d}:{mm:02d}"
 
-    # Sun altitude right now
-    tst = (local_dt.hour * 60 + local_dt.minute + local_dt.second / 60.0) + eqtime + 4.0 * lon - 60.0 * off_hours
-    ha_now = math.radians((tst / 4.0) - 180.0)
-    sin_alt = math.sin(lat_rad) * math.sin(decl) + math.cos(lat_rad) * math.cos(decl) * math.cos(ha_now)
-    alt_deg = math.degrees(math.asin(max(-1.0, min(1.0, sin_alt))))
+    cos_ha = cur["cos_ha"]
+    cos_civil = cur["cos_civil"]
+    noon_min = cur["noon_min"]
+    alt_deg = cur["alt_deg"]
+    az_deg = cur["az_deg"]
 
     if cos_ha > 1.0:
-        return {
-            "sunrise": "Polar Night",
-            "sunset": "Polar Night",
-            "solar_noon": fmt_min(noon_min),
-            "day_length": "0h 00m",
-            "altitude": f"{alt_deg:.1f} deg",
-            "is_daylight": alt_deg > -0.833,
-        }
-    if cos_ha < -1.0:
-        return {
-            "sunrise": "Midnight Sun",
-            "sunset": "Midnight Sun",
-            "solar_noon": fmt_min(noon_min),
-            "day_length": "24h 00m",
-            "altitude": f"{alt_deg:.1f} deg",
-            "is_daylight": True,
-        }
+        sunrise, sunset, day_len = "Polar Night", "Polar Night", "0h 00m"
+    elif cos_ha < -1.0:
+        sunrise, sunset, day_len = "Midnight Sun", "Midnight Sun", "24h 00m"
+    else:
+        ha_deg = math.degrees(math.acos(cos_ha))
+        sunrise = fmt_min(noon_min - 4.0 * ha_deg)
+        sunset = fmt_min(noon_min + 4.0 * ha_deg)
+        day_len_min = int(round(8.0 * ha_deg))
+        day_len = f"{day_len_min // 60}h {day_len_min % 60:02d}m"
 
-    ha_deg = math.degrees(math.acos(cos_ha))
-    sunrise_min = noon_min - 4.0 * ha_deg
-    sunset_min = noon_min + 4.0 * ha_deg
-    day_len_min = int(round(8.0 * ha_deg))
+    if cos_civil > 1.0:
+        civil_dusk = "Polar Night"
+    elif cos_civil < -1.0:
+        civil_dusk = "Continuous Twilight"
+    else:
+        civil_ha = math.degrees(math.acos(cos_civil))
+        civil_dusk = fmt_min(noon_min + 4.0 * civil_ha)
+
+    diff_sec = cur["day_sec"] - prev["day_sec"]
+    if abs(diff_sec) < 3:
+        delta_str = "Steady (near solstice)"
+    else:
+        sign = "+" if diff_sec > 0 else "-"
+        ad = abs(diff_sec)
+        dm, ds = divmod(ad, 60)
+        dir_w = "longer" if diff_sec > 0 else "shorter"
+        delta_str = f"{sign}{dm}m {ds:02d}s {dir_w}" if dm else f"{sign}{ds}s {dir_w}"
+
     return {
-        "sunrise": fmt_min(sunrise_min),
-        "sunset": fmt_min(sunset_min),
+        "sunrise": sunrise,
+        "sunset": sunset,
+        "civil_dusk": civil_dusk,
         "solar_noon": fmt_min(noon_min),
-        "day_length": f"{day_len_min // 60}h {day_len_min % 60:02d}m",
+        "day_length": day_len,
+        "daylight_delta": delta_str,
         "altitude": f"{alt_deg:.1f} deg",
+        "azimuth": f"{int(round(az_deg))} deg {compass_dir(az_deg)}",
+        "moon_phase": compute_moon_phase(dt_utc),
         "is_daylight": alt_deg > -0.833,
     }
 
 
 def world_map_svg(focus_lat: float | None = None, focus_lon: float | None = None, focus_name: str = "") -> str:
-    """Equirectangular vector continent paths on 1000x500 canvas (x=(lon+180)/360*1000, y=(90-lat)/180*500)."""
+    """Equirectangular vector continent paths on 1000x500 canvas."""
     pin_markup = ""
     if focus_lat is not None and focus_lon is not None:
         fx = round((focus_lon + 180.0) / 360.0 * 1000.0, 1)
@@ -225,27 +446,16 @@ def world_map_svg(focus_lat: float | None = None, focus_lon: float | None = None
       <line x1="750" y1="0" x2="750" y2="500"/>
     </g>
     <g class="map-land">
-      <!-- North America & Central America -->
       <path d="M 42 75 L 88 58 L 155 55 L 222 62 L 285 56 L 315 80 L 302 108 L 325 128 L 286 154 L 265 182 L 240 202 L 226 226 L 266 232 L 278 242 L 245 245 L 218 228 L 195 204 L 165 190 L 146 154 L 122 128 L 82 114 L 46 105 Z"/>
-      <!-- Greenland -->
       <path d="M 326 22 L 408 16 L 434 38 L 405 72 L 368 88 L 344 74 L 330 48 Z"/>
-      <!-- South America -->
       <path d="M 278 222 L 318 226 L 362 248 L 402 272 L 392 312 L 362 356 L 336 402 L 316 446 L 302 442 L 298 388 L 284 340 L 268 286 L 262 248 Z"/>
-      <!-- UK & Ireland -->
       <path d="M 476 92 L 494 88 L 498 112 L 480 116 Z M 462 98 L 472 98 L 470 112 L 460 110 Z"/>
-      <!-- Continental Europe -->
       <path d="M 478 148 L 484 126 L 512 110 L 526 80 L 560 56 L 604 54 L 614 88 L 584 114 L 598 136 L 578 152 L 548 156 L 534 146 L 512 152 L 488 152 Z"/>
-      <!-- Africa & Madagascar -->
       <path d="M 454 162 L 492 154 L 542 162 L 588 174 L 614 206 L 642 222 L 622 258 L 604 298 L 582 346 L 556 346 L 540 310 L 534 268 L 512 244 L 466 228 L 448 198 Z M 622 302 L 634 298 L 628 332 L 616 330 Z"/>
-      <!-- Asia & Middle East -->
       <path d="M 588 148 L 614 134 L 614 96 L 612 52 L 690 42 L 785 44 L 882 54 L 948 64 L 938 92 L 888 110 L 856 142 L 840 162 L 826 184 L 792 204 L 764 218 L 742 206 L 714 236 L 698 214 L 668 188 L 636 202 L 604 188 L 592 168 Z"/>
-      <!-- Japan -->
       <path d="M 884 126 L 900 118 L 906 138 L 892 158 L 876 164 L 876 144 Z"/>
-      <!-- Indonesia & Philippines -->
       <path d="M 768 238 L 792 244 L 802 260 L 774 262 Z M 812 240 L 834 236 L 832 258 L 810 256 Z M 840 206 L 852 204 L 856 226 L 842 226 Z M 860 258 L 896 266 L 894 282 L 858 272 Z"/>
-      <!-- Australia -->
       <path d="M 818 320 L 866 296 L 904 302 L 926 336 L 914 374 L 878 386 L 840 374 L 812 356 Z"/>
-      <!-- New Zealand -->
       <path d="M 966 374 L 978 368 L 976 394 L 958 408 L 952 396 Z"/>
     </g>
     <polygon id="terminator-night" class="map-night" points=""/>
@@ -321,6 +531,8 @@ def render_header(active_nav: str = "home") -> str:
       <a href="/"{cur("home")}>World Clock</a>
       <a href="/countries/"{cur("countries")}>Countries</a>
       <a href="/cities/"{cur("cities")}>Cities</a>
+      <a href="/compare/"{cur("compare")}>Compare</a>
+      <a href="/world-time-zones/"{cur("zones")}>Time Zones</a>
       <a href="/about/"{cur("about")}>About</a>
     </nav>
     <div class="header-actions">
@@ -345,12 +557,23 @@ def render_footer(hashes: dict[str, str], include_data: bool = True) -> str:
     scripts.append(f'<script src="/assets/js/clock-engine.js?v={hashes["clock-engine.js"]}" defer></script>')
     scripts.append(f'<script src="/assets/js/clock-ui.js?v={hashes["clock-ui.js"]}" defer></script>')
     sw_reg = '<script>if("serviceWorker"in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){});});}</script>'
+    fs_overlay = """<div id="fullscreen-overlay" hidden role="dialog" aria-modal="true" aria-label="Fullscreen Wall Clock">
+  <div class="fs-inner">
+    <div id="fs-place">World Clock</div>
+    <div id="fs-time">00:00:00</div>
+    <div id="fs-companion"></div>
+    <div id="fs-date"></div>
+    <button type="button" id="fs-close-btn">Exit Fullscreen (Esc)</button>
+  </div>
+</div>"""
     return f"""<footer class="site-footer">
   <div class="container footer-grid">
     <div>&copy; 2026 {SITE_NAME}. Developed by <a href="https://akshaypimple8805.github.io/" rel="noopener">Akshay Pimple</a>.</div>
     <nav class="footer-links" aria-label="Footer navigation">
       <a href="/countries/">All Countries</a>
       <a href="/cities/">All Cities</a>
+      <a href="/compare/">Compare Times</a>
+      <a href="/world-time-zones/">Time Zones</a>
       <a href="/about/">About</a>
       <a href="/contact/">Contact</a>
       <a href="/privacy-policy/">Privacy Policy</a>
@@ -359,6 +582,7 @@ def render_footer(hashes: dict[str, str], include_data: bool = True) -> str:
     </nav>
   </div>
 </footer>
+{fs_overlay}
 {"".join(scripts)}
 {sw_reg}
 </body>
@@ -391,57 +615,209 @@ def render_workbench_bar(placeholder: str = "Search any city, state, country, or
   </div>"""
 
 
+_MINED_CACHE: dict[str, list[str]] | None = None
+_MINED_QUESTIONS_LIST: list[tuple[int, str]] | None = None
+
+
+def load_mined_queries() -> dict[str, list[str]]:
+    """Load top observed search queries per URL and mined FAQ questions."""
+    global _MINED_CACHE, _MINED_QUESTIONS_LIST
+    if _MINED_CACHE is not None:
+        return _MINED_CACHE
+    out: dict[str, list[str]] = {}
+    learn_qs: list[tuple[int, str]] = []
+    sug_path = ROOT.parent / "keyword_mining_worldclock" / "suggest_raw.json"
+    if sug_path.exists():
+        try:
+            raw = json.loads(sug_path.read_text(encoding="utf-8"))
+            buckets: dict[str, list[tuple[int, str]]] = {}
+            for row in raw.get("queries", []):
+                u = row.get("recommended_url")
+                q = clean_prose(row.get("query", ""))
+                freq = int(row.get("freq", 1))
+                bucket = row.get("bucket", "")
+                if u and q:
+                    buckets.setdefault(u, []).append((freq, q))
+                if bucket.startswith("Learn") and q:
+                    learn_qs.append((freq, q))
+            for u, items in buckets.items():
+                seen_q: set[str] = set()
+                top_q: list[str] = []
+                for _, q in sorted(items, reverse=True):
+                    ql = q.lower()
+                    if ql not in seen_q:
+                        seen_q.add(ql)
+                        top_q.append(q)
+                    if len(top_q) >= 5:
+                        break
+                out[u] = top_q
+        except Exception:
+            out = {}
+    _MINED_CACHE = out
+    _MINED_QUESTIONS_LIST = sorted(learn_qs, reverse=True)
+    return out
+
+
+def get_mined_questions_for_location(loc: dict, limit: int = 3) -> list[str]:
+    """Match real Learn/Question queries mentioning this location cleanly."""
+    load_mined_queries()
+    if not _MINED_QUESTIONS_LIST:
+        return []
+    terms = [loc["name"].lower()]
+    if loc["slug"] == "united-kingdom":
+        terms.append("uk")
+    elif loc["slug"] == "united-states":
+        terms.extend(["usa", "us"])
+    elif loc["slug"] == "los-angeles":
+        terms.append("los angeles")
+    pattern = re.compile(r"\b(" + "|".join(re.escape(t) for t in terms if len(t) >= 2) + r")\b", re.I)
+
+    matched: list[str] = []
+    seen: set[str] = set()
+    for _, q in _MINED_QUESTIONS_LIST:
+        ql = q.lower()
+        if any(bad in ql for bad in ("reddit", "what say", "what's is", "gta", "nfl")):
+            continue
+        if pattern.search(ql):
+            q_fmt = q.strip().rstrip("?") + "?"
+            q_fmt = q_fmt[0].upper() + q_fmt[1:]
+            for abbr_u in ("Uk", "Usa", "Us", "Est", "Pst", "Gmt", "Ist", "Utc"):
+                q_fmt = re.sub(rf"\b{abbr_u}\b", abbr_u.upper(), q_fmt)
+            if q_fmt.lower() not in seen:
+                seen.add(q_fmt.lower())
+                matched.append(q_fmt)
+        if len(matched) >= limit:
+            break
+    return matched
+
+
+def parse_day_len_min(dl_str: str) -> int:
+    if dl_str == "24h 00m":
+        return 1440
+    if dl_str == "0h 00m":
+        return 0
+    try:
+        parts = dl_str.replace("h", "").replace("m", "").split()
+        return int(parts[0]) * 60 + int(parts[1])
+    except Exception:
+        return 720
+
+
+def compute_overlap_summary(off_a: int, off_b: int, name_a: str, name_b: str, abbr_a: str, abbr_b: str, shared_days: str = "Mon-Fri") -> str:
+    target_start_in_a = 9 * 60 + (off_a - off_b)
+    target_end_in_a = 17 * 60 + 30 + (off_a - off_b)
+    best_a, best_b = None, None
+    for shift in (-1440, 0, 1440):
+        s = max(9 * 60, target_start_in_a + shift)
+        e = min(17 * 60 + 30, target_end_in_a + shift)
+        if e - s >= 30:
+            best_a, best_b = s, e
+            break
+    if best_a is not None:
+        hb_s = best_a - (off_a - off_b)
+        hb_e = best_b - (off_a - off_b)
+        return (
+            f"Shared 09:00 to 17:30 business window ({shared_days}): "
+            f"{format_hm(best_a)} to {format_hm(best_b)} {abbr_a} in {name_a} "
+            f"({format_hm(hb_s)} to {format_hm(hb_e)} {abbr_b} in {name_b})."
+        )
+    alt_b = 9 * 60 - (off_a - off_b)
+    return (
+        f"No direct 09:00 to 17:30 office overlap between {name_a} and {name_b}. "
+        f"Best shoulder window: 09:00 {abbr_a} in {name_a} ({format_hm(alt_b)} {abbr_b} in {name_b})."
+    )
+
+
+def compute_bilateral_dst_calendar(iana_a: str, iana_b: str, name_a: str, name_b: str) -> list[dict]:
+    """Compute exact 2026-2027 DST transition dates & hour gap shifts between two IANA zones."""
+    tz_a = ZoneInfo(iana_a)
+    tz_b = ZoneInfo(iana_b)
+    start_dt = datetime(2026, 1, 1, 12, 0, tzinfo=timezone.utc)
+    end_dt = datetime(2027, 12, 31, 12, 0, tzinfo=timezone.utc)
+    cur = start_dt
+    prev_a = int((cur.astimezone(tz_a).utcoffset() or timedelta(0)).total_seconds() // 60)
+    prev_b = int((cur.astimezone(tz_b).utcoffset() or timedelta(0)).total_seconds() // 60)
+    events = []
+    while cur <= end_dt:
+        nxt = cur + timedelta(days=1)
+        off_a = int((nxt.astimezone(tz_a).utcoffset() or timedelta(0)).total_seconds() // 60)
+        off_b = int((nxt.astimezone(tz_b).utcoffset() or timedelta(0)).total_seconds() // 60)
+        if off_a != prev_a or off_b != prev_b:
+            lo, hi = cur - timedelta(hours=12), nxt + timedelta(hours=12)
+            for _ in range(16):
+                mid = lo + (hi - lo) / 2
+                ma = int((mid.astimezone(tz_a).utcoffset() or timedelta(0)).total_seconds() // 60)
+                mb = int((mid.astimezone(tz_b).utcoffset() or timedelta(0)).total_seconds() // 60)
+                if ma == prev_a and mb == prev_b:
+                    lo = mid
+                else:
+                    hi = mid
+            who = []
+            if off_a != prev_a:
+                who.append(f"{name_a} ({'Spring Forward' if off_a > prev_a else 'Fall Back'})")
+            if off_b != prev_b:
+                who.append(f"{name_b} ({'Spring Forward' if off_b > prev_b else 'Fall Back'})")
+            events.append({
+                "date": hi.strftime("%Y-%m-%d"),
+                "who": " & ".join(who),
+                "gap_before": format_delta(prev_a - prev_b),
+                "gap_after": format_delta(off_a - off_b),
+            })
+            prev_a, prev_b = off_a, off_b
+        cur = nxt
+    return events
+
+
 def build_homepage(locations: list[dict], loc_by_url: dict[str, dict], hashes: dict[str, str]) -> str:
     home_faqs = [
         (
             "How accurate is the live world clock on WhatTimeIsItIn?",
-            "Every digital clock ticks directly from your device clock paired with your browser Internationalization API (Intl.DateTimeFormat) and the official IANA Time Zone Database. Time offsets, abbreviations, and Daylight Saving rules update automatically in real time with zero server lag."
+            "Every digital clock ticks directly from your device clock paired with your browser Internationalization API (Intl.DateTimeFormat) and the official IANA Time Zone Database. Time offsets, abbreviations, and Daylight Saving rules update automatically in real time with zero server lag.",
         ),
         (
             "What is the difference between UTC and GMT?",
-            "UTC (Coordinated Universal Time) is the atomic time standard used to synchronize civil clocks across the globe, whereas GMT (Greenwich Mean Time) is a time zone used in the United Kingdom and parts of West Africa during standard winter months. For everyday world clock checks, both share the zero-hour reference offset."
+            "UTC (Coordinated Universal Time) is the atomic time standard used to synchronize civil clocks across the globe, whereas GMT (Greenwich Mean Time) is a time zone used in the United Kingdom and parts of West Africa during standard winter months. For everyday world clock checks, both share the zero-hour reference offset.",
         ),
         (
             "Which country has the most time zones in the world?",
-            "France has the most total time zones at 12 (spanning mainland France plus overseas territories across the Atlantic, Indian, and Pacific oceans). Excluding overseas territories, Russia spans 11 contiguous time zones from Kaliningrad (UTC+02:00) to Kamchatka (UTC+12:00)."
+            "France has the most total time zones at 12 (spanning mainland France plus overseas territories across the Atlantic, Indian, and Pacific oceans). Excluding overseas territories, Russia spans 11 contiguous time zones from Kaliningrad (UTC+02:00) to Kamchatka (UTC+12:00).",
         ),
         (
             "Why does China use only one time zone?",
-            "Although China spans roughly 60 degrees of longitude across five geographical zones, the government standardized the entire nation onto China Standard Time (UTC+08:00, centered on Beijing) in 1949 to simplify rail schedules, broadcasts, and national administration."
+            "Although China spans roughly 60 degrees of longitude across five geographical zones, the government standardized the entire nation onto China Standard Time (UTC+08:00, centered on Beijing) in 1949 to simplify rail schedules, broadcasts, and national administration.",
         ),
         (
             "How does the Time Scrubber work across pinned cities?",
-            "Dragging the Time Scrubber shifts every clock card, multi-zone panel, and the Day/Night terminator shadow map forward or backward up to 12 hours in 15-minute increments. Click Live Sync anytime to snap all clocks back to the current second."
+            "Dragging the Time Scrubber shifts every clock card, multi-zone panel, and the Day/Night terminator shadow map forward or backward up to 12 hours in 15-minute increments. Click Live Sync anytime to snap all clocks back to the current second.",
         ),
         (
             "Why do some countries use half-hour or 45-minute offsets?",
-            "Several nations align civil noon closer to their central solar meridian rather than strict 15-degree hourly boundaries. India (UTC+05:30), Iran (UTC+03:30), Myanmar (UTC+06:30), central Australia (UTC+09:30), and Nepal (UTC+05:45) are prominent examples."
+            "Several nations align civil noon closer to their central solar meridian rather than strict 15-degree hourly boundaries. India (UTC+05:30), Iran (UTC+03:30), Myanmar (UTC+06:30), central Australia (UTC+09:30), and Nepal (UTC+05:45) are prominent examples.",
         ),
         (
             "Do Hawaii and Arizona observe Daylight Saving Time?",
-            "No. Hawaii (HST, UTC-10:00) and almost all of Arizona (MST, UTC-07:00) remain on standard time year-round. Only the Navajo Nation within northeastern Arizona observes Daylight Saving Time alongside neighboring states."
+            "No. Hawaii (HST, UTC-10:00) and almost all of Arizona (MST, UTC-07:00) remain on standard time year-round. Only the Navajo Nation within northeastern Arizona observes Daylight Saving Time alongside neighboring states.",
         ),
         (
             "How are sunrise and sunset times calculated for each city?",
-            "Each location page runs NOAA solar geometry formulas against the city's latitude, longitude, and calendar day of year. Results include sunrise, sunset, solar noon, total day length, and live solar altitude in degrees without external API calls."
+            "Each location page runs NOAA solar geometry formulas against the city's latitude, longitude, and calendar day of year. Results include sunrise, sunset, civil dusk, solar noon, moon illumination phase, and live solar azimuth without external API calls.",
         ),
         (
             "Can I pin my own custom list of global cities?",
-            "Yes. Use the search bar to find any city, state, or country and click Pin to add it to your personal board. Your pinned list, 12h or 24h format preference, and Day or Night theme stay saved locally in your browser."
+            "Yes. Use the search bar to find any city, state, or country and click Pin to add it to your personal board. Your pinned list, 12h or 24h format preference, and Day or Night theme stay saved locally in your browser.",
         ),
         (
             "Does WhatTimeIsItIn track or upload my location?",
-            "No. All clock ticks, timezone offset calculations, solar twilight estimates, and search queries run entirely inside your browser using local JavaScript. No personal location coordinates or browsing history are sent to a remote server."
+            "No. All clock ticks, timezone offset calculations, solar twilight estimates, and search queries run entirely inside your browser using local JavaScript. No personal location coordinates or browsing history are sent to a remote server.",
         ),
     ]
 
-    # Pre-render 6 default pinned cards for zero-CLS SSR
     pin_cards_html = []
     for purl in DEFAULT_PINS:
         item = loc_by_url.get(purl)
         if not item:
             continue
-        off_min, abbr, is_dst = get_offset_minutes(item["iana"], BUILD_UTC)
+        off_min, abbr, _ = get_offset_minutes(item["iana"], BUILD_UTC)
         local_dt = BUILD_UTC.astimezone(ZoneInfo(item["iana"]))
         sol = compute_solar_noaa(item["lat"], item["lon"], item["iana"], BUILD_UTC)
         day_cls = "badge-day" if sol["is_daylight"] else "badge-night"
@@ -465,11 +841,11 @@ def build_homepage(locations: list[dict], loc_by_url: dict[str, dict], hashes: d
 
     top_countries = [loc for loc in locations if loc["kind"] == "country"][:12]
     top_cities = [loc for loc in locations if loc["kind"] == "city"][:14]
-    country_chips = "".join(
-        f'<a class="chip-link" href="{esc(c["url"])}">{esc(c["name"])}</a>' for c in top_countries
-    )
-    city_chips = "".join(
-        f'<a class="chip-link" href="{esc(c["url"])}">{esc(c["name"])}</a>' for c in top_cities
+    country_chips = "".join(f'<a class="chip-link" href="{esc(c["url"])}">{esc(c["name"])}</a>' for c in top_countries)
+    city_chips = "".join(f'<a class="chip-link" href="{esc(c["url"])}">{esc(c["name"])}</a>' for c in top_cities)
+    pair_chips = "".join(
+        f'<a class="chip-link" href="/compare/{esc(slug)}/">{esc(na)} vs {esc(nb)}</a>'
+        for slug, na, _, nb, _, _ in BILATERAL_PAIRS[:8]
     )
 
     faq_html = "\n".join(
@@ -478,7 +854,9 @@ def build_homepage(locations: list[dict], loc_by_url: dict[str, dict], hashes: d
     )
 
     utc_str = BUILD_UTC.strftime("%H:%M:%S")
+    utc_12 = BUILD_UTC.strftime("%I:%M:%S %p").lstrip("0")
     utc_date = BUILD_UTC.strftime("%A, %B %d, %Y")
+    iso_week = BUILD_UTC.isocalendar()[1]
 
     json_graph = [
         {
@@ -486,7 +864,7 @@ def build_homepage(locations: list[dict], loc_by_url: dict[str, dict], hashes: d
             "@id": f"{SITE_URL}/#website",
             "url": f"{SITE_URL}/",
             "name": SITE_NAME,
-            "description": "Live world clock with seconds, interactive day/night map, and local time across 220+ global cities, states, and countries.",
+            "description": f"Live world clock with seconds, interactive day/night map, and local time across {len(locations)} global cities, states, and countries.",
             "potentialAction": {
                 "@type": "SearchAction",
                 "target": f"{SITE_URL}/cities/?q={{search_term_string}}",
@@ -502,30 +880,25 @@ def build_homepage(locations: list[dict], loc_by_url: dict[str, dict], hashes: d
             "browserRequirements": "Requires JavaScript",
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
             "featureList": [
-                "Live atomic-synced digital world clock with seconds",
+                "Live atomic-synced digital world clock with seconds and dual 12h/24h companion readout",
                 "Interactive -12h to +12h time scrubber across all pinned cities",
                 "Real-time SVG world day and night terminator map",
-                "Instant search across 220+ countries, regions, and global cities",
-                "NOAA solar sunrise, sunset, and DST transition tracking",
+                f"Instant search across {len(locations)} countries, regions, and global cities",
+                "Fullscreen wall clock mode and bilateral time comparison tool",
             ],
         },
         {
             "@type": "BreadcrumbList",
-            "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": "World Clock", "item": f"{SITE_URL}/"}
-            ],
+            "itemListElement": [{"@type": "ListItem", "position": 1, "name": "World Clock", "item": f"{SITE_URL}/"}],
         },
         {
             "@type": "FAQPage",
-            "mainEntity": [
-                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
-                for q, a in home_faqs
-            ],
+            "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in home_faqs],
         },
     ]
 
-    title = "What Time Is It Right Now? Live World Clock With Seconds & Map"
-    desc = "Check what time it is right now in 220+ cities, US states, and countries. Live world clock with seconds, 12h/24h switch, time scrubber, sunrise data, and day/night map."
+    title = "World Clock Now: What Time Is It Right Now? Live Clocks & Map | WhatTimeIsItIn"
+    desc = f"Check what time it is right now in {len(locations)} cities, US states, and countries. Live world clock with seconds, dual 12h/24h readout, fullscreen wall clock, time scrubber, and day/night map."
 
     head = render_head(title, desc, f"{SITE_URL}/", hashes["styles.css"], json_graph)
     header = render_header("home")
@@ -547,18 +920,23 @@ def build_homepage(locations: list[dict], loc_by_url: dict[str, dict], hashes: d
       <div class="card">
         <div class="clock-eyebrow">Your Local Reference Clock</div>
         <div class="digital-readout digital-lg" id="visitor-clock-time">{utc_str}</div>
+        <div class="clock-companion" id="visitor-clock-companion">12h: {utc_12} &middot; ISO Week {iso_week}</div>
         <div class="pin-card-sub" id="visitor-clock-date">{utc_date}</div>
         <div class="badge-row">
           <span class="badge badge-accent" id="visitor-clock-tz">Detecting local zone...</span>
+          <button type="button" class="btn-secondary" id="btn-fullscreen-clock">Fullscreen Clock</button>
         </div>
+        <div class="sync-pill" id="sync-precision-pill">Device Clock Synced &middot; ISO Week {iso_week}</div>
       </div>
       <div class="card">
         <div class="clock-eyebrow">Coordinated Universal Time (UTC)</div>
         <div class="digital-readout digital-lg" id="utc-clock-time">{utc_str}</div>
+        <div class="clock-companion" id="utc-clock-companion">12h: {utc_12} &middot; ISO Week {iso_week}</div>
         <div class="pin-card-sub" id="utc-clock-date">{utc_date}</div>
         <div class="badge-row">
           <span class="badge">UTC+00:00</span>
           <span class="badge badge-solar">Prime Meridian Reference</span>
+          <a href="/compare/" class="badge badge-accent">Compare Two Zones &rarr;</a>
         </div>
       </div>
     </div>
@@ -575,11 +953,12 @@ def build_homepage(locations: list[dict], loc_by_url: dict[str, dict], hashes: d
 
     <div class="card">
       <div class="section-head-row" style="margin-top:0">
-        <h3>Quick Jump to Popular Countries &amp; Cities</h3>
-        <div><a href="/countries/">Browse All Countries &rarr;</a> &nbsp; <a href="/cities/">Browse All Cities &rarr;</a></div>
+        <h3>Quick Jump to Countries, Cities &amp; Bilateral Comparisons</h3>
+        <div><a href="/countries/">All Countries &rarr;</a> &nbsp; <a href="/cities/">All Cities &rarr;</a> &nbsp; <a href="/world-time-zones/">World Time Zones &rarr;</a></div>
       </div>
       <div class="quick-chips">{country_chips}</div>
       <div class="quick-chips">{city_chips}</div>
+      <div class="quick-chips">{pair_chips}</div>
     </div>
   </section>
 
@@ -589,7 +968,7 @@ def build_homepage(locations: list[dict], loc_by_url: dict[str, dict], hashes: d
     <p>Every digital clock on {SITE_NAME} reads directly from your device hardware clock and formats each city through the IANA Time Zone Database (often called the tzdb or Olson database). Because all formatting runs locally inside your browser without round-trip server queries, ticking seconds stay synchronized across multiple continents simultaneously, even when you drag the interactive Time Scrubber forward or backward to preview a call tomorrow morning.</p>
 
     <div class="insight-box">
-      <strong>100% Client-Side Precision:</strong> Searching, pinning cities, switching between 12-hour and 24-hour notation, and inspecting daylight boundaries happen entirely inside your browser. Zero tracking cookies or geolocation prompts are required.
+      <strong>100% Client-Side Precision:</strong> Searching, pinning cities, switching between 12-hour and 24-hour notation, viewing fullscreen wall clock mode, and inspecting daylight boundaries happen entirely inside your browser. Zero tracking cookies or geolocation prompts are required.
     </div>
 
     <h2>How Coordinated Universal Time and Meridian Offsets Work</h2>
@@ -651,7 +1030,7 @@ def build_homepage(locations: list[dict], loc_by_url: dict[str, dict], hashes: d
     </div>
 
     <h2>Practical Global Calling and Business Overlap Windows</h2>
-    <p>Finding a clean calling window across oceans comes down to identifying shared waking hours and local business schedules. Every location page on {SITE_NAME} computes live local business-hours status (respecting regional Mon-Fri schedules as well as Sun-Thu workweeks in Gulf nations such as Qatar and Saudi Arabia) alongside an international time-difference comparison matrix.</p>
+    <p>Finding a clean calling window across oceans comes down to identifying shared waking hours and local business schedules. Every location page on {SITE_NAME} computes live local business-hours status alongside an international time-difference comparison matrix, or you can test any pair directly inside our <a href="/compare/">World Time Comparator</a>.</p>
     <ul>
       <li><strong>Transatlantic Corridor (New York to London &amp; Europe):</strong> New York (UTC-05:00) and London (UTC+00:00) share five full overlapping office hours every weekday between 09:00 and 12:00 EST (14:00 to 17:00 GMT). Central European hubs like <a href="/time/paris/">Paris</a>, <a href="/time/berlin/">Berlin</a>, and <a href="/time/zurich/">Zurich</a> sit one hour ahead of London, making 09:00 to 11:30 EST ideal.</li>
       <li><strong>Europe to Middle East &amp; India:</strong> <a href="/time/dubai/">Dubai</a> (UTC+04:00) and <a href="/time/delhi/">New Delhi</a> (UTC+05:30) align smoothly with European mornings. When London opens at 09:00 GMT, it is 13:00 in Dubai and 14:30 in India, offering four to five hours of same-day collaboration.</li>
@@ -668,10 +1047,6 @@ def build_homepage(locations: list[dict], loc_by_url: dict[str, dict], hashes: d
 
     <h3>Crossing the International Date Line</h3>
     <p>Opposite the Greenwich Prime Meridian near 180 degrees longitude runs the International Date Line across the Pacific Ocean. Traveling westward from <a href="/time/honolulu/">Honolulu</a> (UTC-10:00) or <a href="/time/los-angeles/">Los Angeles</a> (UTC-08:00) toward <a href="/time/tokyo/">Tokyo</a> (UTC+09:00) or <a href="/time/sydney/">Sydney</a> (UTC+10:00) advances your calendar by one full day upon crossing the line. Conversely, flying eastward from <a href="/time/auckland/">Auckland</a> (UTC+12:00) toward California repeats the same calendar date, often letting passengers land before the local clock hour they departed.</p>
-    <p>Rather than running along a rigid straight meridian, the International Date Line bends around <a href="/time/fiji/">Fiji</a>, Tonga, Samoa, and Kiribati so island nations share the same calendar day as their major Pacific trading partners. Kiribati's eastern Line Islands sit at UTC+14:00, creating a 26-hour spread between the earliest inhabited zone on Earth (UTC+14:00) and Baker or Howland Island (UTC-12:00) just across the boundary.</p>
-
-    <h3>How Multi-Zone Countries Coordinate Domestic Schedules</h3>
-    <p>Large nations spanning wide longitudes face a choice between a single unified clock and multiple regional zones. The <a href="/time/united-states/">United States</a> (6 primary zones from Eastern to Hawaii-Aleutian), <a href="/time/canada/">Canada</a> (6 zones including Newfoundland's half-hour UTC-03:30), <a href="/time/australia/">Australia</a> (3 mainland zones), <a href="/time/brazil/">Brazil</a> (4 zones), and <a href="/time/russia/">Russia</a> (11 zones) assign distinct regional clocks so morning daylight aligns with local school and office commutes. On any multi-zone country page across {SITE_NAME}, every official zone renders side-by-side in a synchronized live grid so you never mistake Sydney time for Perth or Miami time for San Francisco.</p>
 
     <h2>World Clock Frequently Asked Questions</h2>
     <div class="faq-list">
@@ -688,14 +1063,10 @@ def build_homepage(locations: list[dict], loc_by_url: dict[str, dict], hashes: d
 {footer}"""
 
 
-def build_directory_page(
-    kind_mode: str,
-    locations: list[dict],
-    hashes: dict[str, str],
-) -> str:
+def build_directory_page(kind_mode: str, locations: list[dict], hashes: dict[str, str]) -> str:
     if kind_mode == "countries":
         items = [loc for loc in locations if loc["kind"] in ("country", "region")]
-        title = "World Clock by Country & Region: Live Local Time Directory"
+        title = "World Clock by Country & Region: Live Local Time Directory | WhatTimeIsItIn"
         desc = f"Browse live local time across {len(items)} countries and multi-zone regions worldwide. Filter by continent or search instantly."
         h1 = "World Clock Directory by Country and Region"
         sub = f"Select any of the {len(items)} sovereign countries and multi-zone states below to view live ticking clocks, regional zones, sunrise data, and DST schedules."
@@ -704,7 +1075,7 @@ def build_directory_page(
         nav_key = "countries"
     else:
         items = [loc for loc in locations if loc["kind"] == "city"]
-        title = "World Clock by Major Global City: Live Local Time Index"
+        title = "World Clock by Major Global City: Live Local Time Index | WhatTimeIsItIn"
         desc = f"Check current local time in {len(items)} major global cities grouped by continent. Live ticking clocks, airport codes, and UTC offsets."
         h1 = "World Clock Directory by Major Global City"
         sub = f"Explore live local time, solar daylight, and international offsets across {len(items)} major cities around the world."
@@ -721,7 +1092,7 @@ def build_directory_page(
 
     cards = []
     for loc in sorted(items, key=lambda x: x["name"]):
-        off_min, abbr, _ = get_offset_minutes(loc["iana"], BUILD_UTC)
+        off_min, _, _ = get_offset_minutes(loc["iana"], BUILD_UTC)
         local_dt = BUILD_UTC.astimezone(ZoneInfo(loc["iana"]))
         search_blob = " ".join([loc["name"], loc["full_name"], loc["country"], loc.get("airport", ""), " ".join(loc.get("aliases", []))]).lower()
         sub_label = f"{loc['continent']} &middot; {format_offset(off_min)}"
@@ -738,12 +1109,7 @@ def build_directory_page(
         )
 
     json_graph = [
-        {
-            "@type": "CollectionPage",
-            "name": h1,
-            "url": canon,
-            "description": desc,
-        },
+        {"@type": "CollectionPage", "name": h1, "url": canon, "description": desc},
         {
             "@type": "BreadcrumbList",
             "itemListElement": [
@@ -776,7 +1142,7 @@ def build_directory_page(
   <article class="content-section">
     <h2>How Countries Standardize Legal Time Across Continents</h2>
     <p>Every sovereign nation establishes legal civil time through statutory legislation rather than pure solar longitude alone. While planetary rotation creates a 1-hour solar shift every 15 degrees of longitude, national governments weigh rail networks, stock market open hours, cross-border trade blocs, and population distribution when assigning official UTC offsets. Neighboring nations frequently align their clocks with major commercial partners, which explains why Spain, France, and the Benelux states follow Central European Time (UTC+01:00) alongside Germany and Italy despite sharing Atlantic longitudes closer to the United Kingdom and Portugal (UTC+00:00).</p>
-    <p>Understanding national boundaries prevents scheduling errors on international calls, logistics dispatches, and remote team standups. Across our directory of {len(items)} countries and major multi-zone states or provinces, each dedicated page tracks the country's canonical IANA zone identifiers, telephone country dial code, currency context, standard local workweek (such as Monday through Friday versus Sunday through Thursday in Gulf and Levant economies), and upcoming Daylight Saving transition dates.</p>
+    <p>Understanding national boundaries prevents scheduling errors on international calls, logistics dispatches, and remote team standups. Across our directory of {len(items)} countries and major multi-zone states or provinces, each dedicated page tracks the country's canonical IANA zone identifiers, telephone country dial code, currency context, standard local workweek, and upcoming Daylight Saving transition dates.</p>
 
     <h2>Multi-Zone Countries vs Single-Zone Nations</h2>
     <p>Large continental federations commonly operate regional offsets so morning rush hours and school start times align naturally with sunrise from coast to coast. The United States runs seven primary zones across its states and Pacific holdings, Canada spans six zones including half-hour Newfoundland Time, Brazil uses four coastal and interior zones, and Australia operates three base zones (AWST, ACST, and AEST) that diverge further during southern summer months because Queensland and Western Australia do not adopt Daylight Saving Time.</p>
@@ -799,7 +1165,7 @@ def build_directory_page(
             ),
             (
                 "How are sunrise and sunset times calculated on each city clock page?",
-                "WhatTimeIsItIn computes solar declination and the equation of time directly from each city's latitude and longitude using NOAA astronomical equations in your browser, reporting local sunrise, sunset, solar noon, total daylight duration, and live sun altitude without server calls.",
+                "WhatTimeIsItIn computes solar declination and the equation of time directly from each city's latitude and longitude using NOAA astronomical equations in your browser, reporting local sunrise, sunset, solar noon, civil dusk, moon phase, and sun altitude without server calls.",
             ),
             (
                 "Can I pin multiple cities side by side for daily remote work?",
@@ -823,13 +1189,7 @@ def build_directory_page(
   </article>"""
 
     json_graph.append(
-        {
-            "@type": "FAQPage",
-            "mainEntity": [
-                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
-                for q, a in dir_faqs
-            ],
-        }
+        {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in dir_faqs]}
     )
 
     head = render_head(title, desc, canon, hashes["styles.css"], json_graph)
@@ -870,58 +1230,691 @@ def build_directory_page(
 {footer}"""
 
 
-_MINED_CACHE: dict[str, list[str]] | None = None
+def build_world_time_zones_page(locations: list[dict], hashes: dict[str, str]) -> str:
+    """Tier 0 Deep Informational Hub answering top 964 mined Learn / Question queries."""
+    canon = f"{SITE_URL}/world-time-zones/"
+    title = "World Time Zones Explained: Complete UTC-12 to UTC+14 Map & Reference | WhatTimeIsItIn"
+    desc = "Learn how many time zones exist in the world, which country has the most time zones, why China uses one zone, how the International Date Line works, and browse UTC-12 to UTC+14."
+    h1 = "World Time Zones Explained: How Global Time Works"
+
+    zone_faqs = [
+        (
+            "How many time zones are there in the world?",
+            "Geographically, Earth divides into 24 standard 15-degree longitudinal bands, each representing one hour. Politically, however, 37 to 38 distinct civil UTC offsets are in active use worldwide at any given season because several countries and islands adopt half-hour (+03:30, +05:30, +09:30) or quarter-hour (+05:45, +12:45) offsets plus UTC+13:00 and UTC+14:00 across the International Date Line.",
+        ),
+        (
+            "What country has the most time zones in the world?",
+            "France has the most total time zones at 12 (ranging from UTC-10:00 in French Polynesia to UTC+12:00 in Wallis and Futuna). Not including overseas territories, Russia has the most contiguous time zones at 11, stretching from Kaliningrad (UTC+02:00) to Kamchatka (UTC+12:00).",
+        ),
+        (
+            "Why does China have only one time zone?",
+            "Although China spans roughly 60 degrees of longitude across five geographical solar bands, the central government standardized the entire country onto Beijing Time (UTC+08:00) in 1949 to unify railways, telecom schedules, and national administration.",
+        ),
+        (
+            "How does a world clock work?",
+            "A world clock combines your device's hardware UTC timestamp with the IANA Time Zone Database (tzdb), applying each city's base UTC offset plus historical and current Daylight Saving legislation locally inside your browser.",
+        ),
+        (
+            "What is the difference between the 24-hour clock and the 12-hour AM/PM clock?",
+            "The 12-hour clock splits the day into two 12-hour cycles labeled AM (ante meridiem, before noon) and PM (post meridiem, after noon). The 24-hour clock counts continuously from 00:00 (midnight) to 23:59, eliminating morning versus evening ambiguity in aviation, hospitals, transit timetables, and international contracts.",
+        ),
+        (
+            "What happens when you cross the International Date Line?",
+            "Crossing the International Date Line near 180 degrees longitude in the Pacific Ocean changes the calendar date by one day. Traveling westward from Hawaii or California toward Tokyo or Sydney adds one day; traveling eastward from New Zealand toward North America repeats the same calendar date.",
+        ),
+        (
+            "Why do some time zones use 30-minute or 45-minute offsets?",
+            "Countries such as India (UTC+05:30), Iran (UTC+03:30), Myanmar (UTC+06:30), central Australia (UTC+09:30), and Nepal (UTC+05:45) sit halfway between standard 15-degree meridians and select fractional offsets so legal noon aligns more closely with true solar noon across their population centers.",
+        ),
+        (
+            "Why do New York and London only differ by 4 hours during two weeks in March and October?",
+            "North America begins Daylight Saving Time on the second Sunday of March and ends it on the first Sunday of November, whereas the UK and European Union shift on the last Sundays of March and October. During those transition gap weeks, the normal 5-hour difference shrinks temporarily to 4 hours.",
+        ),
+    ]
+
+    table_rows = []
+    for offset, abbr, hubs, dst_note, url in WORLD_ZONE_ROWS:
+        table_rows.append(
+            f'<tr><td><strong>{esc(offset)}</strong></td><td><code>{esc(abbr)}</code></td>'
+            f'<td><a href="{esc(url)}">{esc(hubs)}</a></td><td>{esc(dst_note)}</td></tr>'
+        )
+
+    faq_html = "\n".join(
+        f'<details class="faq-item"><summary>{esc(q)}</summary><div class="faq-body"><p>{esc(a)}</p></div></details>'
+        for q, a in zone_faqs
+    )
+
+    json_graph = [
+        {"@type": "Article", "headline": h1, "name": title, "url": canon, "description": desc, "dateModified": BUILD_DATE_ISO},
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "World Clock", "item": f"{SITE_URL}/"},
+                {"@type": "ListItem", "position": 2, "name": "World Time Zones", "item": canon},
+            ],
+        },
+        {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in zone_faqs]},
+    ]
+
+    head = render_head(title, desc, canon, hashes["styles.css"], json_graph)
+    header = render_header("zones")
+    footer = render_footer(hashes, include_data=True)
+
+    return f"""{head}
+<body>
+{header}
+<main class="container">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">World Clock</a> <span>/</span> <span>World Time Zones</span>
+  </nav>
+  <section class="hero-header">
+    <h1>{esc(h1)}</h1>
+    <p class="hero-sub">Understand how Earth's 24 solar meridians become 38 active civil time offsets from UTC-12:00 to UTC+14:00, why borders bend time lines, and how nations manage Daylight Saving Time across {len(locations)} tracked global clocks.</p>
+  </section>
+
+  {world_map_svg()}
+
+  <article class="content-section">
+    <h2>How Many Time Zones Are There in the World?</h2>
+    <p>At first glance, the mathematics of global timekeeping looks clean and symmetrical: Earth completes one full 360-degree rotation relative to the Sun in 24 hours, which works out to 15 degrees of longitude per hour (or 4 minutes of solar shift per degree). Under pure geometry, the planet would sit inside 24 neat north-to-south slices centered on multiples of 15 degrees east and west of Greenwich, England. In real civil law, however, nations adjust clocks to fit commerce, rail networks, and political borders, resulting in <strong>37 to 38 distinct observed UTC offsets</strong> across the globe depending on whether seasonal Daylight Saving Time is active.</p>
+    <p>That total exceeds 24 for two key reasons. First, several countries and island chains use 30-minute or 45-minute offsets rather than whole hours: <a href="/time/india/">India</a> runs on UTC+05:30, <a href="/time/iran/">Iran</a> keeps UTC+03:30, Newfoundland in <a href="/time/canada/">Canada</a> uses UTC-03:30, central <a href="/time/australia/">Australia</a> uses UTC+09:30, and <a href="/time/nepal/">Nepal</a> uses UTC+05:45. Second, Pacific nations east of the 180th meridian stretch the positive end of the calendar out to UTC+13:00 (Tonga, Samoa) and UTC+14:00 (Kiribati's Line Islands), giving Earth a 26-hour spread between its earliest and latest inhabited zones.</p>
+
+    <h2>What Country Has the Most Time Zones?</h2>
+    <p>Two answers apply depending on whether overseas territories are counted alongside mainland provinces:</p>
+    <ul>
+      <li><strong>Most Total Time Zones (12 Zones): <a href="/time/france/">France</a>.</strong> Mainland France operates on Central European Time (UTC+01:00 / UTC+02:00), while its overseas departments and territories across the Caribbean, South America, Indian Ocean, and South Pacific span 12 distinct zones from French Polynesia (UTC-10:00) to Wallis and Futuna (UTC+12:00).</li>
+      <li><strong>Most Contiguous Mainland Time Zones (11 Zones): <a href="/time/russia/">Russia</a>.</strong> Stretching across Eurasia from the Baltic Sea to the Bering Strait, Russia observes 11 consecutive hourly zones year-round from Kaliningrad Time (UTC+02:00) through Moscow Time (UTC+03:00) all the way to Kamchatka Time (UTC+12:00).</li>
+      <li><strong>Close Contenders: <a href="/time/united-states/">United States</a> (11 zones with territories / 6 across states) and <a href="/time/canada/">Canada</a> (6 zones).</strong> Across its 50 states, the US spans Eastern, Central, Mountain, Pacific, Alaska, and Hawaii-Aleutian zones, plus uninhabited Pacific holdings at UTC-12:00 and Atlantic/Pacific territories.</li>
+    </ul>
+
+    <h2>Why Does China Have One Time Zone While India Uses UTC+05:30?</h2>
+    <p>Country size alone does not dictate multiple civil clocks. <a href="/time/china/">China</a> spans roughly 60 degrees of longitude from Xinjiang in the far west to Heilongjiang in the northeast, covering five theoretical solar time zones. Prior to 1949, China operated five official regional zones (Kunlun, Sinkiang-Tibet, Kansu-Szechuan, Chungyuan, and Changpai). After 1949, the central government unified the entire country onto Beijing Time (China Standard Time, UTC+08:00). While this simplifies airline timetables, television broadcasts, and financial clearing across Shanghai and Beijing, solar noon in far-western cities such as Kashgar falls closer to 15:00 on civil watches, and winter sunrises arrive after 10:00.</p>
+    <p><a href="/time/india/">India</a> took a balanced compromise across its 30-degree east-to-west span from Gujarat to Arunachal Pradesh. Instead of picking an integer hour like UTC+05:00 or UTC+06:00, India anchored Indian Standard Time (IST) in 1906 to the 82.5-degree East meridian passing near Mirzapur and Prayagraj in Uttar Pradesh, producing UTC+05:30 nationwide. This keeps morning rush hour synchronized across Mumbai, New Delhi, Bengaluru, and Kolkata, though northeast states still experience early sunrises around 04:30 in summer.</p>
+
+    <h2>How Does a World Clock Work?</h2>
+    <p>Modern digital world clocks do not store static lists of hour offsets, because governments regularly pass legislation changing Daylight Saving rules or shifting provinces between zones (for instance, Mexico eliminated federal DST in 2022, and Brazil repealed DST in 2019). Instead, {SITE_NAME} pairs your device's millisecond UTC timestamp with the standardized <strong>IANA Time Zone Database (tzdb)</strong> built into your browser's <code>Intl.DateTimeFormat</code> engine.</p>
+    <p>Each city and country points to an area/location identifier such as <code>Europe/London</code>, <code>America/New_York</code>, or <code>Asia/Kolkata</code>. Whenever the clock ticks or you drag the Time Scrubber, JavaScript queries the exact historical and future offset rule for that instant in UTC, automatically flipping abbreviations (such as EST to EDT or GMT to BST) and updating live calling overlap windows without touching a remote server.</p>
+
+    <h2>24-Hour Clock vs 12-Hour AM/PM Notation</h2>
+    <p>Global users split sharply between 12-hour and 24-hour preferences, which is why {SITE_NAME} renders both notations side by side on every clock card via our dual companion readout:</p>
+    <ul>
+      <li><strong>12-Hour Clock (AM / PM):</strong> Predominant in everyday conversation across the United States, Canada, India, Australia, and the Philippines. It runs from 12:00 AM (midnight) through 11:59 AM, then 12:00 PM (noon) through 11:59 PM. Confusion most commonly arises around midnight (12:00 AM) and noon (12:00 PM) on flight itineraries and deadlines.</li>
+      <li><strong>24-Hour Clock (00:00 to 23:59):</strong> Standard across continental Europe, Latin America, East Asia, aviation timetables, railways, hospitals, and software logs. Midnight is cleanly written as 00:00 (start of day) and 13:00 through 23:59 map directly by subtracting 12 from the hour digit.</li>
+    </ul>
+
+    <h2>The International Date Line and the 26-Hour Global Spread</h2>
+    <p>Directly opposite Greenwich (0 degrees longitude) lies the 180th meridian in the middle of the Pacific Ocean, serving as the core path of the <strong>International Date Line (IDL)</strong>. Because moving eastward adds 1 hour per 15 degrees and moving westward subtracts 1 hour per 15 degrees, stepping all the way around Earth from Greenwich in opposite directions creates a 24-hour collision at 180 degrees. Crossing the IDL westward (for example, flying from Honolulu or Los Angeles to Tokyo or Sydney) jumps the calendar forward by one day. Crossing eastward (from Auckland to San Francisco) repeats the same calendar date.</p>
+    <p>To prevent split workweeks inside island nations, the IDL zigzags sharply eastward around Kiribati, Samoa, and Tonga. In 1995, Kiribati shifted its eastern Line Islands from UTC-10:00 to UTC+14:00 so the entire nation sits on the same side of the Date Line, creating Earth's earliest civil New Year celebrations each December 31 while Baker Island just across the line still sits on UTC-12:00.</p>
+
+    <h2>Half-Hour and Quarter-Hour Offsets Around the World</h2>
+    <p>While most jurisdictions pick integer-hour multiples of 15 degrees longitude, several densely populated regions and islands intentionally use 30-minute or 45-minute offsets so noon aligns closely with their geographic center. <a href="/time/india/">India</a> adopted UTC+05:30 based on the 82.5E meridian near Mirzapur, splitting the solar distance between Gujarat and Assam. <a href="/time/iran/">Iran</a> maintains UTC+03:30 centered near Tehran (52.5E), <a href="/time/afghanistan/">Afghanistan</a> uses UTC+04:30, Myanmar uses UTC+06:30, and <a href="/time/canada/">Newfoundland</a> uses UTC-03:30 (shifting to UTC-02:30 during summer DST).</p>
+    <p>Three places worldwide go one step further with 45-minute offsets: <a href="/time/nepal/">Nepal</a> sits permanently at UTC+05:45 (15 minutes ahead of India), New Zealand's Chatham Islands sit at UTC+12:45 (45 minutes ahead of Auckland and Wellington), and the small Western Australian highway settlement of Eucla unofficially observes UTC+08:45 halfway between Perth and Adelaide.</p>
+
+    <h2>History of Railway Time, Greenwich Mean Time, and Aviation Zulu Time</h2>
+    <p>Before steam locomotives and electric telegraphs connected cities in the mid-nineteenth century, every municipality kept its own local solar time calculated from a town sundial. As rail traffic accelerated, incompatible town clocks caused dangerous timetable conflicts. British railways pioneered standardized "Railway Time" synchronized to London in the 1840s, followed by North American railroads adopting four standard continental bands in November 1883 and the 1884 International Meridian Conference establishing Greenwich as 0 degrees longitude.</p>
+    <p>Today, global aviation, maritime weather routing, and military logistics extend that single-clock discipline through <strong>Zulu Time (Z)</strong>, the NATO phonetic label for UTC+00:00. Single-letter nautical zones step eastward from Alpha (+1) through Mike (+12, skipping Juliet for local device time) and westward from November (-1) through Yankee (-12), ensuring flight plans and air-traffic clearances never misread a local daylight transition.</p>
+
+    <h2>Complete Global Time Zone Reference (UTC-12:00 to UTC+14:00)</h2>
+    <p>Use the master table below to inspect every active standard UTC offset around the planet and jump directly to live clocks and solar telemetry for major hubs in each band.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>UTC Offset</th><th>Common Codes</th><th>Key Countries &amp; Cities</th><th>DST Behavior</th></tr>
+        </thead>
+        <tbody>
+          {"".join(table_rows)}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>World Time Zones Frequently Asked Questions</h2>
+    <div class="faq-list">
+      {faq_html}
+    </div>
+  </article>
+</main>
+{footer}"""
 
 
-def load_mined_queries() -> dict[str, list[str]]:
-    """Load real observed search phrases per URL from keyword mining output cleanly."""
-    global _MINED_CACHE
-    if _MINED_CACHE is not None:
-        return _MINED_CACHE
-    out: dict[str, list[str]] = {}
-    sug_path = ROOT.parent / "keyword_mining_worldclock" / "suggest_raw.json"
-    if sug_path.exists():
-        try:
-            raw = json.loads(sug_path.read_text(encoding="utf-8"))
-            buckets: dict[str, list[tuple[int, str]]] = {}
-            for row in raw.get("queries", []):
-                u = row.get("recommended_url")
-                q = clean_prose(row.get("query", ""))
-                freq = int(row.get("freq", 1))
-                if u and q:
-                    buckets.setdefault(u, []).append((freq, q))
-            for u, items in buckets.items():
-                seen_q: set[str] = set()
-                top_q: list[str] = []
-                for _, q in sorted(items, reverse=True):
-                    ql = q.lower()
-                    if ql not in seen_q:
-                        seen_q.add(ql)
-                        top_q.append(q)
-                    if len(top_q) >= 4:
-                        break
-                out[u] = top_q
-        except Exception:
-            out = {}
-    _MINED_CACHE = out
-    return out
+def build_compare_page(
+    pair_slug: str | None,
+    name_a: str,
+    url_a: str,
+    name_b: str,
+    url_b: str,
+    page_title: str | None,
+    locations: list[dict],
+    loc_by_url: dict[str, dict],
+    hashes: dict[str, str],
+) -> str:
+    """Build /compare/ (Tier 0) or /compare/<pair>/ (Tier 3 Bilateral Comparison Page)."""
+    loc_a = loc_by_url.get(url_a) or locations[0]
+    loc_b = loc_by_url.get(url_b) or locations[1]
+    iana_a, iana_b = loc_a["iana"], loc_b["iana"]
+    off_a, abbr_a, _ = get_offset_minutes(iana_a, BUILD_UTC)
+    off_b, abbr_b, _ = get_offset_minutes(iana_b, BUILD_UTC)
+    dt_a = BUILD_UTC.astimezone(ZoneInfo(iana_a))
+    dt_b = BUILD_UTC.astimezone(ZoneInfo(iana_b))
+    diff_ab = off_a - off_b
+    gap_str = format_delta(diff_ab)
+    overlap_str = compute_overlap_summary(off_a, off_b, name_a, name_b, abbr_a, abbr_b)
+
+    if pair_slug is None:
+        canon = f"{SITE_URL}/compare/"
+        title = "Compare Time Zones & Countries Live: Side-by-Side World Clock | WhatTimeIsItIn"
+        desc = "Compare live local time between any two countries, US states, or global cities side by side. Includes 24-hour conversion chart, shared office overlap hours, and DST shift calendar."
+        h1 = "Compare Live Local Time Between Two Countries or Cities"
+        crumbs = '<a href="/">World Clock</a> <span>/</span> <span>Compare</span>'
+        crumb_graph = [
+            {"@type": "ListItem", "position": 1, "name": "World Clock", "item": f"{SITE_URL}/"},
+            {"@type": "ListItem", "position": 2, "name": "Compare", "item": canon},
+        ]
+    else:
+        canon = f"{SITE_URL}/compare/{pair_slug}/"
+        title = f"{page_title} | {SITE_NAME}"
+        desc = f"Live {name_a} vs {name_b} time difference right now ({gap_str}). Side-by-side ticking clocks, 24-hour chart, 09:00-17:30 office overlap, and 2026-2027 DST shift dates."
+        h1 = f"{name_a} vs {name_b}: Live Time Difference & Overlap"
+        crumbs = f'<a href="/">World Clock</a> <span>/</span> <a href="/compare/">Compare</a> <span>/</span> <span>{esc(name_a)} vs {esc(name_b)}</span>'
+        crumb_graph = [
+            {"@type": "ListItem", "position": 1, "name": "World Clock", "item": f"{SITE_URL}/"},
+            {"@type": "ListItem", "position": 2, "name": "Compare", "item": f"{SITE_URL}/compare/"},
+            {"@type": "ListItem", "position": 3, "name": f"{name_a} vs {name_b}", "item": canon},
+        ]
+
+    # Select dropdown options sorted by name
+    sorted_locs = sorted(locations, key=lambda x: x["full_name"])
+    opts_a = "".join(
+        f'<option value="{esc(x["url"])}"{" selected" if x["url"] == loc_a["url"] else ""}>{esc(x["full_name"])} ({esc(x["iana"])})</option>'
+        for x in sorted_locs
+    )
+    opts_b = "".join(
+        f'<option value="{esc(x["url"])}"{" selected" if x["url"] == loc_b["url"] else ""}>{esc(x["full_name"])} ({esc(x["iana"])})</option>'
+        for x in sorted_locs
+    )
+
+    # Pre-rendered 24h conversion matrix rows (4 columns matching clock-ui.js)
+    matrix_rows = []
+    for hr in range(0, 24):
+        tb_min = hr * 60 + (off_b - off_a)
+        day_tag = "-1 day" if tb_min < 0 else ("+1 day" if tb_min >= 1440 else "Same day")
+        b_hr = (tb_min % 1440) // 60
+        a_open = 9 <= hr < 17
+        b_open = 9 <= b_hr < 17
+        badge_txt = "Shared Office" if (a_open and b_open) else ("Partial Shift" if (a_open or b_open) else "Off-Hours")
+        badge_cls = "badge badge-day" if (a_open and b_open) else ("badge badge-solar" if (a_open or b_open) else "badge")
+        matrix_rows.append(
+            f"<tr><td><strong>{hr:02d}:00</strong> ({esc(abbr_a)})</td>"
+            f"<td><strong>{format_hm(tb_min)}</strong> ({esc(abbr_b)})</td>"
+            f"<td>{day_tag}</td>"
+            f'<td><span class="{badge_cls}">{badge_txt}</span></td></tr>'
+        )
+
+    # Exact Bilateral DST Shift Calendar (2026-2027)
+    dst_events = compute_bilateral_dst_calendar(iana_a, iana_b, name_a, name_b)
+    if dst_events:
+        dst_rows = "".join(
+            f"<tr><td><strong>{esc(ev['date'])}</strong></td><td>{esc(ev['who'])}</td><td>{esc(ev['gap_before'])}</td><td>{esc(ev['gap_after'])}</td></tr>"
+            for ev in dst_events
+        )
+        dst_cal_html = f"""
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Transition Date</th><th>Clock Change Event</th><th>Gap Before</th><th>Gap After</th></tr></thead>
+        <tbody>{dst_rows}</tbody>
+      </table>
+    </div>"""
+        dst_summary = f"Because at least one side adjusts clocks seasonally, the hour difference between {name_a} and {name_b} shifts on {len(dst_events)} scheduled dates across 2026 and 2027 as listed below."
+    else:
+        dst_cal_html = f"""
+    <div class="insight-box">
+      <strong>Constant Year-Round Gap:</strong> Neither {esc(name_a)} ({esc(abbr_a)}) nor {esc(name_b)} ({esc(abbr_b)}) observes Daylight Saving Time. The offset stays permanently locked at <strong>{esc(gap_str)}</strong> across all 12 months of 2026 and 2027.
+    </div>"""
+        dst_summary = f"Neither {name_a} nor {name_b} moves clocks for Daylight Saving Time, so the gap remains completely fixed year-round."
+
+    pair_cards = []
+    for p_slug, pa_n, pa_u, pb_n, pb_u, _ in BILATERAL_PAIRS:
+        if p_slug == pair_slug:
+            continue
+        la = loc_by_url.get(pa_u)
+        lb = loc_by_url.get(pb_u)
+        gap_lbl = "Live Pair"
+        if la and lb:
+            oa, _, _ = get_offset_minutes(la["iana"], BUILD_UTC)
+            ob, _, _ = get_offset_minutes(lb["iana"], BUILD_UTC)
+            gap_lbl = format_delta(oa - ob)
+        pair_cards.append(
+            f'<a class="pair-card" href="/compare/{esc(p_slug)}/">'
+            f'<div><div class="pair-card-title">{esc(pa_n)} vs {esc(pb_n)}</div>'
+            f'<div class="pair-card-sub">Live dual clock &amp; DST shift calendar</div></div>'
+            f'<span class="badge badge-accent">{esc(gap_lbl)}</span>'
+            f"</a>"
+        )
+
+    cmp_faqs = [
+        (
+            f"What is the time difference between {name_a} and {name_b} right now?",
+            f"Right now, {name_a} ({abbr_a}, {format_offset(off_a)}) is {gap_str} relative to {name_b} ({abbr_b}, {format_offset(off_b)}). Use the live clocks and Time Scrubber above to test any future hour.",
+        ),
+        (
+            f"When is the best time to call between {name_a} and {name_b}?",
+            overlap_str,
+        ),
+        (
+            f"Does the time difference between {name_a} and {name_b} change during Daylight Saving Time?",
+            dst_summary,
+        ),
+        (
+            f"What is 9:00 AM in {name_a} compared to {name_b}?",
+            f"When it is 09:00 {abbr_a} in {name_a}, local clocks in {name_b} read {format_hm(9 * 60 + (off_b - off_a))} {abbr_b}. Drag the Time Scrubber above to check any meeting slot in 15-minute steps.",
+        ),
+        (
+            f"Can I compare other cities or US states with {name_a} or {name_b}?",
+            f"Yes. Use either location dropdown selector above to pick from all {len(locations)} tracked countries, US states, and major cities, or click Swap to reverse the comparison direction instantly.",
+        ),
+    ]
+    faq_html = "\n".join(
+        f'<details class="faq-item"><summary>{esc(q)}</summary><div class="faq-body"><p>{esc(a)}</p></div></details>'
+        for q, a in cmp_faqs
+    )
+
+    json_graph = [
+        {"@type": "WebPage", "name": title, "url": canon, "description": desc, "dateModified": BUILD_DATE_ISO},
+        {"@type": "BreadcrumbList", "itemListElement": crumb_graph},
+        {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in cmp_faqs]},
+    ]
+
+    head = render_head(title, desc, canon, hashes["styles.css"], json_graph)
+    header = render_header("compare")
+    footer = render_footer(hashes, include_data=True)
+
+    return f"""{head}
+<body>
+{header}
+<main class="container">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">{crumbs}</nav>
+  <section class="hero-header">
+    <h1>{esc(h1)}</h1>
+    <p class="hero-sub">Track side-by-side ticking seconds between {esc(name_a)} ({esc(abbr_a)}) and {esc(name_b)} ({esc(abbr_b)}), scrub any future hour up to 12 hours ahead or behind, and verify exact Daylight Saving transition weeks.</p>
+  </section>
+
+  <section id="clock-workbench" data-page-kind="compare" data-default-a="{esc(loc_a['url'])}" data-default-b="{esc(loc_b['url'])}">
+    <div class="workbench-toolbar">
+      <div class="compare-controls-bar" style="margin-bottom:0;width:100%">
+        <div class="compare-select-group">
+          <label for="cmp-select-a">Location A</label>
+          <select id="cmp-select-a">{opts_a}</select>
+        </div>
+        <button type="button" class="btn-secondary" id="cmp-swap-btn" aria-label="Swap locations">Swap &harr;</button>
+        <div class="compare-select-group">
+          <label for="cmp-select-b">Location B</label>
+          <select id="cmp-select-b">{opts_b}</select>
+        </div>
+      </div>
+      <div class="display-controls">
+        <div class="segmented" id="format-toggle" role="group" aria-label="Clock format">
+          <button type="button" data-format="12">12h</button>
+          <button type="button" data-format="24" class="is-active" aria-pressed="true">24h</button>
+        </div>
+        <button type="button" class="pill-toggle" id="toggle-seconds" aria-pressed="true">Seconds: On</button>
+      </div>
+    </div>
+
+    <div class="scrubber-bar">
+      <label class="scrubber-label" for="time-scrubber">Time Scrubber (-12h to +12h)</label>
+      <input type="range" id="time-scrubber" min="-720" max="720" step="15" value="0">
+      <span class="scrubber-readout" id="scrubber-readout">Live Now</span>
+      <button type="button" class="btn-secondary" id="scrubber-reset">Live Sync</button>
+    </div>
+
+    <div class="compare-grid">
+      <div class="compare-card">
+        <div class="clock-eyebrow"><a href="{esc(loc_a['url'])}">{esc(name_a)}</a> &middot; {esc(iana_a)}</div>
+        <div class="digital-readout digital-lg" id="cmp-clock-a">{dt_a.strftime("%H:%M:%S")}</div>
+        <div class="pin-card-sub" id="cmp-date-a">{dt_a.strftime("%A, %B %d, %Y")}</div>
+        <div class="badge-row">
+          <span class="badge badge-accent" id="cmp-offset-a">{format_offset(off_a)} ({esc(abbr_a)})</span>
+        </div>
+      </div>
+
+      <div class="compare-vs-col">
+        <div class="clock-eyebrow">Live Offset Gap</div>
+        <span class="badge badge-solar" id="cmp-diff-badge">{esc(gap_str)}</span>
+        <div class="pin-card-sub">A relative to B</div>
+      </div>
+
+      <div class="compare-card">
+        <div class="clock-eyebrow"><a href="{esc(loc_b['url'])}">{esc(name_b)}</a> &middot; {esc(iana_b)}</div>
+        <div class="digital-readout digital-lg" id="cmp-clock-b">{dt_b.strftime("%H:%M:%S")}</div>
+        <div class="pin-card-sub" id="cmp-date-b">{dt_b.strftime("%A, %B %d, %Y")}</div>
+        <div class="badge-row">
+          <span class="badge badge-accent" id="cmp-offset-b">{format_offset(off_b)} ({esc(abbr_b)})</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="compare-overlap-bar" id="cmp-overlap-text">{esc(overlap_str)}</div>
+
+    <div class="card">
+      <h2 style="margin-top:0">24-Hour Conversion Schedule: {esc(name_a)} to {esc(name_b)}</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>{esc(name_a)} ({esc(abbr_a)})</th><th>{esc(name_b)} ({esc(abbr_b)})</th><th>Day Shift</th><th>Window Context</th></tr></thead>
+          <tbody id="cmp-matrix-body">{"".join(matrix_rows)}</tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <article class="content-section">
+    <h2>Exact Bilateral Daylight Saving Shift Calendar (2026 to 2027)</h2>
+    <p>{esc(dst_summary)} Knowing exact calendar transition dates prevents accidental one-hour scheduling errors on recurring calls, financial market opens, and international flight connections.</p>
+    {dst_cal_html}
+
+    <h2>Shared Office Hours, Commuter Calls &amp; Travel Planning</h2>
+    <p>{esc(overlap_str)} When scheduling recurring standups between <a href="{esc(loc_a['url'])}">{esc(name_a)}</a> and <a href="{esc(loc_b['url'])}">{esc(name_b)}</a>, keep local workweek conventions in mind: {esc(name_a)} follows <strong>{esc(loc_a['workweek'])}</strong> while {esc(name_b)} follows <strong>{esc(loc_b['workweek'])}</strong>.</p>
+    <p>Air travelers flying between {esc(loc_a['airport'] if loc_a['airport'] != 'N/A' else loc_a['capital'])} and {esc(loc_b['airport'] if loc_b['airport'] != 'N/A' else loc_b['capital'])} cross a net legal offset difference of {esc(gap_str)}. Resetting watches at boarding and timing first-morning outdoor daylight exposure to the arrival city's sunrise schedule speeds circadian adaptation significantly.</p>
+
+    <h2>Curated Bilateral World Time Comparisons</h2>
+    <p>Jump straight into our highest-demand researched country and city time difference pairs below, each equipped with live dual clocks and exact 2026 to 2027 DST transition calendars.</p>
+    <div class="pair-cards-grid">
+      {"".join(pair_cards)}
+    </div>
+
+    <h2>{esc(name_a)} vs {esc(name_b)} Time Frequently Asked Questions</h2>
+    <div class="faq-list">
+      {faq_html}
+    </div>
+  </article>
+</main>
+{footer}"""
 
 
-def parse_day_len_min(dl_str: str) -> int:
-    if dl_str == "24h 00m":
-        return 1440
-    if dl_str == "0h 00m":
-        return 0
-    try:
-        parts = dl_str.replace("h", "").replace("m", "").split()
-        return int(parts[0]) * 60 + int(parts[1])
-    except Exception:
-        return 720
+def build_archetype_blocks(
+    loc: dict,
+    archetype: str,
+    tier: str,
+    locations: list[dict],
+    loc_by_url: dict[str, dict],
+    iana: str,
+    off_min: int,
+    abbr: str,
+    off_str: str,
+    solar: dict,
+) -> str:
+    """Render distinct structural sections across the 4 V2 archetypes + Tier 1 deep context."""
+    name = loc["name"]
+    slug = loc["slug"]
+    iso = loc.get("country_iso", "")
+    blocks = []
 
+    # Helper: child locations matching country_slug
+    child_cities = [x for x in locations if x.get("country_slug") == slug and x["url"] != loc["url"] and x["kind"] == "city"]
+    child_regions = [x for x in locations if x.get("country_slug") == slug and x["url"] != loc["url"] and x["kind"] == "region"]
 
-def format_hm(min_val: int) -> str:
-    min_mod = min_val % 1440
-    return f"{min_mod // 60:02d}:{min_mod % 60:02d}"
+    # Helper: Holiday table
+    h_list = HOLIDAY_CALENDARS.get(iso)
+    holiday_html = ""
+    if h_list:
+        h_rows = "".join(f"<tr><td><strong>{esc(hn)}</strong></td><td>{esc(hd)}</td><td>Banks &amp; Exchanges Closed / Reduced</td></tr>" for hn, hd in h_list)
+        holiday_html = f"""
+    <h3>Public Holidays &amp; Banking Closures in {esc(loc['country'])}</h3>
+    <div class="table-wrap">
+      <table class="holiday-table">
+        <thead><tr><th>Holiday</th><th>Typical Date</th><th>Business Impact</th></tr></thead>
+        <tbody>{h_rows}</tbody>
+      </table>
+    </div>"""
+
+    # Helper: market card if present
+    mkt = loc.get("market")
+    market_html = ""
+    if isinstance(mkt, dict) and mkt:
+        ex_n = mkt.get("name") or mkt.get("exchange") or "National Stock Exchange"
+        ex_h = mkt.get("hours") or "09:30-16:00"
+        ex_d = mkt.get("days") or "Mon-Fri"
+        market_html = (
+            f'<div class="insight-box"><strong>Financial Market Session ({esc(ex_n)}):</strong> '
+            f'Primary equities trading runs {esc(ex_h)} local time ({esc(ex_d)}) in {esc(name)} ({esc(abbr)}, {off_str}). '
+            f'Pre-market and settlement windows align to {esc(iana)}.</div>'
+        )
+
+    if archetype == "multi_zone_country":
+        # US interactive 6-band visual map
+        if slug == "united-states":
+            band_cards = []
+            for b_name, b_iana, b_cls, b_states in US_ZONE_BANDS:
+                b_dt = BUILD_UTC.astimezone(ZoneInfo(b_iana))
+                b_off, b_abbr, _ = get_offset_minutes(b_iana, BUILD_UTC)
+                band_cards.append(
+                    f'<div class="us-zone-band-card {b_cls}">'
+                    f'<div class="us-zone-band-name">{esc(b_name)}</div>'
+                    f'<div class="us-zone-band-time dir-live-time" data-live-iana="{esc(b_iana)}">{b_dt.strftime("%H:%M")}</div>'
+                    f'<div class="us-zone-band-states">{esc(b_abbr)} ({format_offset(b_off)})<br>{esc(b_states)}</div>'
+                    f"</div>"
+                )
+            blocks.append(f"""
+    <h2>United States Interactive Time Zone Band Map</h2>
+    <p>Across the 50 states, civil clocks step westward across six primary bands from Eastern Time to Hawaii-Aleutian Standard Time. Note that Hawaii and most of Arizona never shift clocks in March or November, while 13 states split across two zones internally.</p>
+    <div class="us-zone-map-band">{"".join(band_cards)}</div>""")
+
+        if child_regions:
+            reg_cards = []
+            for r in sorted(child_regions, key=lambda x: x["name"]):
+                rdt = BUILD_UTC.astimezone(ZoneInfo(r["iana"]))
+                _, rabbr, _ = get_offset_minutes(r["iana"], BUILD_UTC)
+                reg_cards.append(
+                    f'<a class="city-strip-card" href="{esc(r["url"])}">'
+                    f'<span><strong>{esc(r["name"])}</strong><br><small>{esc(rabbr)}</small></span>'
+                    f'<span class="dir-live-time" data-live-iana="{esc(r["iana"])}">{rdt.strftime("%H:%M")}</span></a>'
+                )
+            blocks.append(f"""
+    <h2>States, Provinces &amp; Regions in {esc(name)} ({len(child_regions)} Tracked)</h2>
+    <div class="city-directory-strip">{"".join(reg_cards)}</div>""")
+
+        if child_cities:
+            c_cards = []
+            for c in sorted(child_cities, key=lambda x: x["name"]):
+                cdt = BUILD_UTC.astimezone(ZoneInfo(c["iana"]))
+                _, cabbr, _ = get_offset_minutes(c["iana"], BUILD_UTC)
+                c_cards.append(
+                    f'<a class="city-strip-card" href="{esc(c["url"])}">'
+                    f'<span><strong>{esc(c["name"])}</strong><br><small>{esc(cabbr)}</small></span>'
+                    f'<span class="dir-live-time" data-live-iana="{esc(c["iana"])}">{cdt.strftime("%H:%M")}</span></a>'
+                )
+            blocks.append(f"""
+    <h2>Major Cities in {esc(name)} ({len(c_cards)} Live Clocks)</h2>
+    <div class="city-directory-strip">{"".join(c_cards)}</div>""")
+
+        # Tier-1 country-specific historical/statutory deep context
+        if slug == "brazil":
+            blocks.append("""
+    <h2>Brazil's 2019 DST Repeal and Four Regional Zones</h2>
+    <p>In April 2019, Brazil abolished seasonal Daylight Saving Time (Horario de Verao) nationwide via Presidential Decree 9.772 after grid-load studies showed air-conditioning demand peaks had shifted to mid-afternoon rather than early evening. Today all four official Brazilian time zones stay constant year-round: Fernando de Noronha (FNT, UTC-02:00), Brasilia Time (BRT, UTC-03:00, covering Sao Paulo, Rio de Janeiro, and over 90% of Brazil's population), Amazon Time (AMT, UTC-04:00, covering Manaus and Cuiaba), and Acre Time (ACT, UTC-05:00).</p>
+    <p>Because Brazil no longer springs forward in October or November while the United States and Europe do shift clocks, the time difference between Brasilia and New York moves from +2 hours during northern winter to +1 hour during northern summer.</p>""")
+        elif slug == "mexico":
+            blocks.append("""
+    <h2>Mexico's 2022 DST Elimination and Border Exceptions</h2>
+    <p>In October 2022, Mexico enacted the Ley de los Husos Horarios, permanently eliminating Daylight Saving Time across Mexico City, Guadalajara, Monterrey, Cancun, and Puerto Vallarta. Under the statute, most of the republic remains fixed year-round on Central Standard Time (UTC-06:00), Southeast Time in Quintana Roo (UTC-05:00), or Pacific Standard Time in Baja California Sur and Sonora (UTC-07:00).</p>
+    <p>One critical travel and logistics exception remains: northern border municipalities within 20 kilometers of the United States frontier (including Tijuana, Mexicali, Ciudad Juarez, Nuevo Laredo, Reynosa, and Matamoros) continue advancing clocks alongside US Daylight Saving dates from March to November so cross-border commuters and manufacturing shifts stay aligned.</p>""")
+        elif slug == "russia":
+            blocks.append("""
+    <h2>Russia's 11 Contiguous Time Zones Across Eurasia</h2>
+    <p>Russia spans more contiguous time zones than any other country on Earth, operating 11 year-round offsets from UTC+02:00 in Kaliningrad to UTC+12:00 in Kamchatka and Chukotka. Following legislation enacted in 2014 (and minor regional adjustments through 2020), Russia stays permanently on standard time with zero seasonal clock changes. Long-distance domestic rail timetables along the Trans-Siberian corridor traditionally display schedules in Moscow Time (MSK, UTC+03:00) alongside local station arrivals.</p>""")
+        elif slug == "canada":
+            blocks.append("""
+    <h2>Canada's Six Time Zones and Saskatchewan Exception</h2>
+    <p>Canada divides into six primary civil zones: Newfoundland Time (UTC-03:30 / UTC-02:30, a rare half-hour offset), Atlantic Time (UTC-04:00), Eastern Time (UTC-05:00, serving Toronto, Ottawa, and Montreal), Central Time (UTC-06:00), Mountain Time (UTC-07:00), and Pacific Time (UTC-08:00, serving Vancouver). Most provinces follow the North American DST calendar, except nearly all of Saskatchewan (fixed on UTC-06:00 year-round) and Yukon (fixed on UTC-07:00 year-round).</p>""")
+        elif slug == "australia":
+            blocks.append("""
+    <h2>Australia's Summer Split Between DST and Non-DST States</h2>
+    <p>Australia runs three standard bases: Western (AWST, UTC+08:00), Central (ACST, UTC+09:30), and Eastern (AEST, UTC+10:00). Between the first Sunday in October and the first Sunday in April, New South Wales, Victoria, Tasmania, South Australia, and the ACT advance one hour while Queensland, Western Australia, and the Northern Territory stay fixed, temporarily splitting Australia into five distinct civil offsets (plus Lord Howe Island at UTC+10:30 / UTC+11:00).</p>""")
+
+        blocks.append(market_html + holiday_html)
+
+    elif archetype == "single_zone_country":
+        if child_cities:
+            c_cards = []
+            for c in sorted(child_cities, key=lambda x: x["name"]):
+                cdt = BUILD_UTC.astimezone(ZoneInfo(c["iana"]))
+                _, cabbr, _ = get_offset_minutes(c["iana"], BUILD_UTC)
+                c_cards.append(
+                    f'<a class="city-strip-card" href="{esc(c["url"])}">'
+                    f'<span><strong>{esc(c["name"])}</strong><br><small>{esc(cabbr)}</small></span>'
+                    f'<span class="dir-live-time" data-live-iana="{esc(c["iana"])}">{cdt.strftime("%H:%M")}</span></a>'
+                )
+            blocks.append(f"""
+    <h2>Cities in {esc(name)} ({len(c_cards)} Live Clocks)</h2>
+    <div class="city-directory-strip">{"".join(c_cards)}</div>""")
+
+        if child_regions:
+            r_cards = []
+            for r in sorted(child_regions, key=lambda x: x["name"]):
+                rdt = BUILD_UTC.astimezone(ZoneInfo(r["iana"]))
+                r_cards.append(
+                    f'<a class="city-strip-card" href="{esc(r["url"])}">'
+                    f'<span><strong>{esc(r["name"])}</strong><br><small>{esc(r["iana"])}</small></span>'
+                    f'<span class="dir-live-time" data-live-iana="{esc(r["iana"])}">{rdt.strftime("%H:%M")}</span></a>'
+                )
+            blocks.append(f"""
+    <h2>Regions &amp; Constituent Nations in {esc(name)}</h2>
+    <div class="city-directory-strip">{"".join(r_cards)}</div>""")
+
+        if slug == "united-kingdom":
+            t_rows = []
+            for t_name, t_kind, t_iana, t_cap in UK_TERRITORIES:
+                t_off, t_abbr, _ = get_offset_minutes(t_iana, BUILD_UTC)
+                t_dt = BUILD_UTC.astimezone(ZoneInfo(t_iana))
+                t_rows.append(
+                    f'<tr><td><strong>{esc(t_name)}</strong></td><td>{esc(t_kind)}</td><td>{esc(t_cap)}</td>'
+                    f'<td><code>{esc(t_iana)}</code></td><td class="dir-live-time" data-live-iana="{esc(t_iana)}">{t_dt.strftime("%H:%M")}</td>'
+                    f'<td>{format_offset(t_off)} ({esc(t_abbr)})</td></tr>'
+                )
+            blocks.append(f"""
+    <h2>UK Crown Dependencies &amp; 15 Overseas Territories Across 9 Time Zones</h2>
+    <p>While Great Britain and Northern Ireland share Europe/London (GMT/BST), the United Kingdom's three Crown Dependencies and twelve inhabited or administered Overseas Territories span nine global time zones from Pitcairn Island (UTC-08:00) in the South Pacific to the British Indian Ocean Territory (UTC+06:00).</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Territory</th><th>Status</th><th>Capital / Base</th><th>IANA Zone</th><th>Live Time</th><th>UTC Offset</th></tr></thead>
+        <tbody>{"".join(t_rows)}</tbody>
+      </table>
+    </div>""")
+        elif slug == "india":
+            blocks.append("""
+    <h2>India's 82.5E Mirzapur Meridian and East-West Solar Span</h2>
+    <p>India stretches nearly 30 degrees of longitude from Guhar Moti in Gujarat (68.7E) to Kibithu in Arunachal Pradesh (97.4E), spanning almost two full hours of true solar sunrise difference. Rather than splitting domestic trains and financial markets across two clocks, India uses a single statutory offset: Indian Standard Time (IST, UTC+05:30), anchored to the 82.5 degrees East meridian passing near Mirzapur and Prayagraj in Uttar Pradesh.</p>
+    <p>Because legal time sits 30 minutes ahead of UTC+05:00, cities in western India such as Mumbai and Ahmedabad see late summer sunsets past 19:15, while tea gardens and offices in Assam and Arunachal Pradesh experience sunrise before 04:30 in June. The National Stock Exchange (NSE) and Bombay Stock Exchange (BSE) operate unified equity trading from 09:15 to 15:30 IST Monday through Friday.</p>""")
+        elif slug == "iran":
+            blocks.append("""
+    <h2>Iran Standard Time (IRST, UTC+03:30) and 2022 DST Abolition</h2>
+    <p>Iran observes Iran Standard Time (IRST) at UTC+03:30 year-round, centered on the 52.5 degrees East meridian running near Tehran. In September 2022, Iran's parliament abolished seasonal Daylight Saving Time (IRDT, UTC+04:30), locking Tehran, Mashhad, Isfahan, and Shiraz onto permanent UTC+03:30 throughout the calendar year. Note that local corporate offices, ministries, and banks in Iran typically follow a Saturday through Wednesday workweek (with Thursday half-days and Friday weekend closures).</p>""")
+        elif slug == "japan":
+            blocks.append("""
+    <h2>Japan Standard Time (JST, UTC+09:00) and the Akashi 135E Meridian</h2>
+    <p>Japan operates on a single unified national clock, Japan Standard Time (JST, UTC+09:00), synchronized to the 135 degrees East meridian at Akashi Municipal Planetarium in Hyogo Prefecture. Japan has not observed Daylight Saving Time since 1951, keeping Tokyo, Osaka, Sapporo, and Fukuoka permanently fixed at UTC+09:00 year-round. The Tokyo Stock Exchange trades Monday through Friday with morning and afternoon sessions closing at 15:30 JST.</p>""")
+
+        blocks.append(f"""
+    <h2>Unified National Clock Governance in {esc(name)}</h2>
+    <p>{esc(name)} runs on a single legal clock ({esc(iana)}, {esc(abbr)}, {off_str}), meaning domestic flights, intercity trains, government broadcasts, and financial settlements synchronize across every province without internal time boundaries. Note local workweek timing ({esc(loc['workweek'])}) when scheduling cross-border meetings.</p>
+    {market_html}{holiday_html}""")
+
+    elif archetype == "global_hub_city":
+        # Neighbor cities sharing same IANA or UTC offset
+        same_zone = [
+            x for x in locations
+            if x["url"] != loc["url"] and x["kind"] == "city" and x["iana"] == iana
+        ]
+        if len(same_zone) < 6:
+            extra = [
+                x for x in locations
+                if x["url"] != loc["url"] and x["kind"] == "city" and x not in same_zone
+                and get_offset_minutes(x["iana"], BUILD_UTC)[0] == off_min
+            ]
+            same_zone.extend(extra)
+        same_zone = same_zone[:10]
+        if same_zone:
+            sz_cards = []
+            for s in same_zone:
+                sdt = BUILD_UTC.astimezone(ZoneInfo(s["iana"]))
+                sz_cards.append(
+                    f'<a class="city-strip-card" href="{esc(s["url"])}">'
+                    f'<span><strong>{esc(s["name"])}</strong><br><small>{esc(s["country"])}</small></span>'
+                    f'<span class="dir-live-time" data-live-iana="{esc(s["iana"])}">{sdt.strftime("%H:%M")}</span></a>'
+                )
+            blocks.append(f"""
+    <h2>Cities Sharing This Time Zone ({esc(abbr)}, {off_str})</h2>
+    <div class="city-directory-strip">{"".join(sz_cards)}</div>""")
+
+        airports_txt = CITY_MULTI_AIRPORTS.get(slug, f"{loc['airport']} ({name} primary international gateway)")
+        blocks.append(f"""
+    <h2>Regional Transit, Airports &amp; Solar Horizon Telemetry in {esc(name)}</h2>
+    <p>Air passengers arriving in {esc(name)} route through <strong>{esc(airports_txt)}</strong>. Upon landing, mobile devices lock onto <code>{esc(iana)}</code> ({esc(abbr)}, {off_str}). Today civil twilight ends around <strong>{esc(solar['civil_dusk'])}</strong> (local dusk), with solar azimuth currently near <strong>{esc(solar['azimuth'])}</strong> and lunar illumination at <strong>{esc(solar['moon_phase'])}</strong>.</p>
+    {market_html}{holiday_html}""")
+
+    else:  # state_or_region
+        border_pair = STATE_BORDER_NOTES.get(slug)
+        if border_pair:
+            neighbors, b_detail = border_pair
+        else:
+            neighbors = f"Neighboring regions within {loc['country']}"
+            b_detail = f"{name} follows {iana} ({abbr}, {off_str}). Always check adjacent state or provincial lines when driving across regional boundaries."
+
+        blocks.append(f"""
+    <h2>Border-Crossing Time Differences &amp; Regional DST Exceptions</h2>
+    <div class="solar-callout">
+      <strong>Adjacent Jurisdictions:</strong> {esc(neighbors)}<br>
+      {esc(b_detail)}
+    </div>""")
+
+        if child_cities:
+            c_cards = []
+            for c in sorted(child_cities, key=lambda x: x["name"])[:12]:
+                cdt = BUILD_UTC.astimezone(ZoneInfo(c["iana"]))
+                c_cards.append(
+                    f'<a class="city-strip-card" href="{esc(c["url"])}">'
+                    f'<span><strong>{esc(c["name"])}</strong><br><small>{esc(c["iana"])}</small></span>'
+                    f'<span class="dir-live-time" data-live-iana="{esc(c["iana"])}">{cdt.strftime("%H:%M")}</span></a>'
+                )
+            blocks.append(f"""
+    <h2>Hub Cities in {esc(loc['country'])} Near {esc(name)}</h2>
+    <div class="city-directory-strip">{"".join(c_cards)}</div>""")
+
+        blocks.append(market_html + holiday_html)
+
+    # Tier-1 word depth boost when tier == "tier1"
+    if tier == "tier1":
+        t1_hubs = [
+            ("New York", "America/New_York", "/time/new-york/"),
+            ("London", "Europe/London", "/time/london/"),
+            ("Dubai", "Asia/Dubai", "/time/dubai/"),
+            ("New Delhi", "Asia/Kolkata", "/time/delhi/"),
+            ("Tokyo", "Asia/Tokyo", "/time/tokyo/"),
+        ]
+        t1_rows = []
+        for th_n, th_iana, th_u in t1_hubs:
+            if th_iana == iana:
+                continue
+            th_off, th_abbr, _ = get_offset_minutes(th_iana, BUILD_UTC)
+            ov_txt = compute_overlap_summary(off_min, th_off, name, th_n, abbr, th_abbr)
+            t1_rows.append(
+                f'<tr><td><a href="{esc(th_u)}">{esc(th_n)}</a> ({esc(th_abbr)})</td>'
+                f'<td>{esc(format_delta(off_min - th_off))}</td>'
+                f'<td>{esc(ov_txt)}</td></tr>'
+            )
+        blocks.append(f"""
+    <h2>International Dispatch, Remote Standups &amp; Seasonal Daylight Strategy for {esc(name)}</h2>
+    <p>Because {esc(name)} acts as a primary international anchor for aviation, software engineering teams, and cross-border commerce, maintaining exact alignment with {esc(iana)} ({off_str}) prevents cascading calendar errors. Remote coordinators scheduling recurring meetings with {esc(name)} should avoid anchoring invitations to static UTC offsets; instead, bind calendar invites directly to the canonical IANA zone <code>{esc(iana)}</code> so March, April, October, and November transitions propagate automatically across participant devices.</p>
+    <p>Across the annual solar cycle, civil daylight in {esc(name)} shapes commuter traffic, retail footfall, and solar telemetry. Morning golden hour opens right after {esc(solar['sunrise'])}, true solar noon peaks near {esc(solar['solar_noon'])}, sunset arrives at {esc(solar['sunset'])}, and civil dusk fades around {esc(solar['civil_dusk'])} with current sun bearings near {esc(solar['azimuth'])}. Combining our dual 12h/24h readout with the live Quick-Compare bar, fullscreen wall clock mode, and -12h to +12h Time Scrubber gives dispatchers a single zero-latency cockpit for every continent.</p>
+    <h3>Cross-Border Collaboration Matrix for {esc(name)}</h3>
+    <p>Use the reference matrix below when setting up recurring engineering standups, customer support handoffs, or executive briefings anchored to {esc(name)} ({esc(abbr)}). For side-by-side 24-hour scrubbing with any partner city, open the <a href="/compare/">World Time Comparator</a>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Partner Hub</th><th>{esc(name)} Gap</th><th>Recommended Weekday Window</th></tr></thead>
+        <tbody>{"".join(t1_rows)}</tbody>
+      </table>
+    </div>
+    <p>When managing multi-region operations out of {esc(name)}, note that seasonal clock adjustments in North America and Europe do not happen on identical weekends. Checking the Next DST shift indicator at the top of this page before locking recurring quarterly sprints ensures {esc(name)} teams never join client calls an hour early or late during spring and autumn transition weeks.</p>""")
+
+    return "\n".join(blocks)
 
 
 def build_location_deep_seo(
@@ -932,8 +1925,9 @@ def build_location_deep_seo(
     off_str: str,
     solar: dict,
     dst_info: dict,
+    tier: str,
 ) -> tuple[str, list[tuple[str, str]]]:
-    """Generate unique, researched astronomical, calling, DST, schedule, and travel SEO blocks."""
+    """Generate researched astronomical, calling, DST, schedule, and travel SEO blocks + mined FAQs."""
     name = loc["name"]
     lat = float(loc["lat"])
     lon = float(loc["lon"])
@@ -941,7 +1935,6 @@ def build_location_deep_seo(
     mined_map = load_mined_queries()
     top_queries = mined_map.get(loc["url"], [])
 
-    # 1. Astronomical meridian physics
     std_meridian = (off_min / 60.0) * 15.0
     meridian_dir = "East" if std_meridian >= 0 else "West"
     solar_min = round(lon * 4.0)
@@ -965,12 +1958,8 @@ def build_location_deep_seo(
             f"sunrise and solar noon (near {solar['solar_noon']}) occur earlier on civil watches compared to standard meridian cities."
         )
 
-    zone_span_note = ""
     if len(loc["zones"]) > 1:
-        zone_offsets = []
-        for z in loc["zones"]:
-            zo, _, _ = get_offset_minutes(z["iana"], BUILD_UTC)
-            zone_offsets.append(zo)
+        zone_offsets = [get_offset_minutes(z["iana"], BUILD_UTC)[0] for z in loc["zones"]]
         zone_span_note = (
             f"{name} spans {len(loc['zones'])} official regional zones ranging from "
             f"{format_offset(min(zone_offsets))} on its western flank to {format_offset(max(zone_offsets))} in the east. "
@@ -982,7 +1971,6 @@ def build_location_deep_seo(
             f"and aviation gates operate on one synchronized national or regional clock without internal time borders."
         )
 
-    # 2. Seasonal Solstice & Equinox calculations (March Equinox, June Solstice, Dec Solstice)
     dt_mar = datetime(2026, 3, 20, 12, 0, tzinfo=timezone.utc)
     dt_jun = datetime(2026, 6, 21, 12, 0, tzinfo=timezone.utc)
     dt_dec = datetime(2026, 12, 21, 12, 0, tzinfo=timezone.utc)
@@ -1026,7 +2014,6 @@ def build_location_deep_seo(
             f"Annual daylight varies by only {swing_min // 60}h {swing_min % 60:02d}m, staying steady near 12 hours every month regardless of Northern or Southern seasons."
         )
 
-    # 3. Calling Overlap & Worked Hourly Conversion Matrix
     is_sun_thu = "sun-thu" in workweek.lower() or "sun - thu" in workweek.lower()
     work_days_note = (
         "Most corporate offices, ministries, and financial banks operate Sunday through Thursday rather than Monday through Friday, making Monday through Thursday the safest cross-border meeting days."
@@ -1047,10 +2034,8 @@ def build_location_deep_seo(
         if h_iana == iana:
             continue
         h_off, h_abbr, _ = get_offset_minutes(h_iana, BUILD_UTC)
-        # Overlap of [9:00..17:30] in local vs [9:00..17:30] in target hub (in local minutes)
         target_start_in_local = 9 * 60 + (off_min - h_off)
         target_end_in_local = 17 * 60 + 30 + (off_min - h_off)
-        # Normalize mod 1440 check cleanly by shifting -1440, 0, +1440
         best_a, best_b = None, None
         for shift in (-1440, 0, 1440):
             s = max(9 * 60, target_start_in_local + shift)
@@ -1066,7 +2051,6 @@ def build_location_deep_seo(
             if h_name in ("London", "New York") and "Early morning" in overlap_best_str:
                 overlap_best_str = f"{format_hm(best_a)} to {format_hm(best_b)} {abbr} (matches {h_name} business hours)"
         else:
-            # Best shoulder call (08:30-10:30 AM local vs evening or vice versa)
             alt_hub = 9 * 60 - (off_min - h_off)
             seg = f"Direct 09:00 to 17:30 desk overlap with {h_name} ({h_abbr}) does not align on the same shift; teams normally schedule morning 09:00 {abbr} ({format_hm(alt_hub)} in {h_name}) or evening wrap-up calls."
         overlap_sentences.append(seg)
@@ -1080,19 +2064,12 @@ def build_location_deep_seo(
                 continue
             h_off, _, _ = get_offset_minutes(h_iana, BUILD_UTC)
             h_min = hr * 60 + (h_off - off_min)
-            day_tag = ""
-            if h_min < 0:
-                day_tag = " <small>(-1d)</small>"
-            elif h_min >= 1440:
-                day_tag = " <small>(+1d)</small>"
+            day_tag = " <small>(-1d)</small>" if h_min < 0 else (" <small>(+1d)</small>" if h_min >= 1440 else "")
             cells.append(f"<td>{format_hm(h_min)}{day_tag}</td>")
         sched_rows.append(f"<tr>{''.join(cells)}</tr>")
 
-    sched_headers = "".join(
-        f"<th>{esc(h_name)}</th>" for h_name, h_iana, _, _ in hub_targets if h_iana != iana
-    )
+    sched_headers = "".join(f"<th>{esc(h_name)}</th>" for h_name, h_iana, _, _ in hub_targets if h_iana != iana)
 
-    # 4. DST Rules tailored to hemisphere / region
     if loc["observes_dst"]:
         if lat < 0:
             dst_prose = (
@@ -1119,7 +2096,6 @@ def build_location_deep_seo(
             f"The interactive Time Scrubber above lets you verify future dates directly without manually tracking foreign DST calendar shifts."
         )
 
-    # 5. Travel, aviation, telecom & mined search context
     query_note = ""
     if top_queries:
         shown = ", ".join(f'"{q}"' for q in top_queries[:3])
@@ -1139,8 +2115,8 @@ def build_location_deep_seo(
     <p>Legal time in {esc(loc['full_name'])} operates on the canonical IANA timezone database zone <code>{esc(iana)}</code> ({esc(abbr)}, {off_str}), anchored around reference meridian {abs(std_meridian):.2f} degrees {meridian_dir}. Geographically situated at latitude {lat:.4f} degrees and longitude {lon:.4f} degrees, {esc(name)} experiences true local mean solar time at approximately {solar_min:+} minutes from Greenwich Mean Time. {esc(meridian_behavior)}</p>
     <p>{esc(loc['unique_fact'])} {esc(zone_span_note)}{esc(query_note)}</p>
 
-    <h2>Seasonal Sunlight, Solstice Windows &amp; Daylight Swing in {esc(name)}</h2>
-    <p>Classed geographically within the {esc(band_desc)}, solar schedules shape commuting, solar generation, and retail opening hours throughout the year. {esc(season_prose)} Use the live Solar &amp; Local Telemetry panel at the top of this page alongside our seasonal benchmark table below to inspect sunrise, sunset, solar noon, and day length across key points of the year.</p>
+    <h2>Seasonal Sunlight, Civil Dusk &amp; Solstice Daylight Swing in {esc(name)}</h2>
+    <p>Classed geographically within the {esc(band_desc)}, solar schedules shape commuting, solar generation, and retail opening hours throughout the year. {esc(season_prose)} Today civil twilight ends around <strong>{esc(solar['civil_dusk'])}</strong>, daily daylight is changing by <strong>{esc(solar['daylight_delta'])}</strong>, and lunar illumination stands at <strong>{esc(solar['moon_phase'])}</strong>.</p>
     <div class="table-wrap">
       <table>
         <thead>
@@ -1181,6 +2157,7 @@ def build_location_deep_seo(
     ny_off, _, _ = get_offset_minutes("America/New_York", BUILD_UTC)
     ldn_off, _, _ = get_offset_minutes("Europe/London", BUILD_UTC)
     tyo_off, _, _ = get_offset_minutes("Asia/Tokyo", BUILD_UTC)
+    ind_off, _, _ = get_offset_minutes("Asia/Kolkata", BUILD_UTC)
     if name == "London":
         cmp_q = "What is the time difference between London, New York, and Tokyo?"
         cmp_a = f"Right now, London ({off_str}) is {format_delta(off_min - ny_off)} compared to New York, and {format_delta(off_min - tyo_off)} compared to Tokyo. Drag the Time Scrubber on this page to verify future dates across DST changes."
@@ -1203,17 +2180,15 @@ def build_location_deep_seo(
             f"{name} uses the IANA zone {iana}, currently operating on {abbr} ({off_str}). "
             + (f"As a multi-zone location, it spans {len(loc['zones'])} official regional zones listed above." if len(loc["zones"]) > 1 else f"All areas in {name} share this primary offset."),
         ),
-        (
-            f"Does {name} observe Daylight Saving Time?",
-            dst_answer,
-        ),
-        (
-            cmp_q,
-            cmp_a,
-        ),
+        (f"Does {name} observe Daylight Saving Time?", dst_answer),
+        (cmp_q, cmp_a),
         (
             f"When is the best time to call {name} during business hours?",
             f"Standard offices follow {workweek}. A practical window for cross-border calls is {overlap_best_str}, or use the conversion schedule table above to match New York, London, Dubai, New Delhi, and Tokyo.",
+        ),
+        (
+            f"What time does it get dark in {name} today?",
+            f"Sunset in {name} occurs at {solar['sunset']}, and civil dusk (when outdoor light fades completely) arrives around {solar['civil_dusk']}. Total daylight today is {solar['day_length']} ({solar['daylight_delta']}).",
         ),
         (
             f"How long is daylight between longest and shortest days in {name}?",
@@ -1225,35 +2200,150 @@ def build_location_deep_seo(
         ),
     ]
 
+    # Incorporate real mined Learn/Question queries if matched
+    mined_qs = get_mined_questions_for_location(loc, limit=3 if tier == "tier1" else 2)
+    existing_q_lower = {q.lower() for q, _ in loc_faqs}
+    for mq in mined_qs:
+        if mq.lower() in existing_q_lower:
+            continue
+        mql = mq.lower()
+        if "vs" in mql or "ahead" in mql or "behind" in mql:
+            ans = (
+                f"Right now, {name} ({abbr}, {off_str}) is {format_delta(off_min - ny_off)} vs New York (EST/EDT), "
+                f"{format_delta(off_min - ldn_off)} vs London (GMT/BST), and {format_delta(off_min - ind_off)} vs India (IST). "
+                f"Use the Quick-Compare pills or our Compare tool to inspect live side-by-side seconds."
+            )
+        elif "daylight" in mql or "change" in mql:
+            ans = dst_answer
+        else:
+            ans = (
+                f"The current live time in {name} follows {iana} ({abbr}, {off_str}), displayed with ticking seconds and dual 12-hour AM/PM plus 24-hour notation at the top of this page."
+            )
+        loc_faqs.append((mq, ans))
+        existing_q_lower.add(mq.lower())
+
     return sections_html, loc_faqs
 
 
-def build_location_page(loc: dict, loc_by_url: dict[str, dict], hashes: dict[str, str]) -> str:
+def pick_quick_compare_targets(loc: dict, loc_by_url: dict[str, dict]) -> list[tuple[str, str]]:
+    candidates = [
+        ("/time/new-york/", "EST / New York"),
+        ("/time/united-kingdom/", "UK"),
+        ("/time/united-states/", "USA"),
+        ("/time/dubai/", "Dubai"),
+        ("/time/india/", "India"),
+        ("/time/tokyo/", "Tokyo"),
+    ]
+    out = []
+    for u, lbl in candidates:
+        if u == loc["url"] or (loc["kind"] == "country" and u == f"/time/{loc['slug']}/"):
+            continue
+        if u in loc_by_url:
+            out.append((u, lbl))
+        if len(out) >= 4:
+            break
+    return out
+
+
+def build_location_page(
+    loc: dict,
+    locations: list[dict],
+    loc_by_url: dict[str, dict],
+    name_counts: Counter,
+    hashes: dict[str, str],
+) -> str:
     iana = loc["iana"]
     off_min, abbr, is_dst = get_offset_minutes(iana, BUILD_UTC)
     off_str = format_offset(off_min)
     local_dt = BUILD_UTC.astimezone(ZoneInfo(iana))
+    iso_week = local_dt.isocalendar()[1]
     solar = compute_solar_noaa(loc["lat"], loc["lon"], iana, BUILD_UTC)
     dst_info = find_next_dst(iana, BUILD_UTC)
+
+    tier = loc.get("tier") or ("tier1" if loc["slug"] in TIER1_SLUGS else "tier2")
+    archetype = loc.get("archetype")
+    if not archetype:
+        if loc["kind"] == "region":
+            archetype = "state_or_region"
+        elif loc["kind"] == "city":
+            archetype = "global_hub_city"
+        elif len(loc.get("zones", [])) > 1:
+            archetype = "multi_zone_country"
+        else:
+            archetype = "single_zone_country"
 
     day_cls = "badge-day" if solar["is_daylight"] else "badge-night"
     day_lbl = "Daylight Now" if solar["is_daylight"] else "Nighttime Now"
     dst_lbl = f"DST Active ({abbr})" if is_dst else (f"Standard Time ({abbr})" if loc["observes_dst"] else f"No DST ({abbr})")
 
-    # Unique title, desc, h1 per location
-    if loc["kind"] == "city":
-        h1 = f"What Time Is It in {loc['name']} Right Now?"
-        title = f"Time in {loc['name']}, {loc['country']} Right Now ({abbr}) | {SITE_NAME}"
-        desc = f"Check current local time in {loc['name']}, {loc['country']} with live seconds, {off_str} offset, sunrise ({solar['sunrise']}), sunset ({solar['sunset']}), and DST rules."
-    elif loc["kind"] == "region":
-        h1 = f"What Time Is It in {loc['full_name']} Right Now?"
-        title = f"Current Time in {loc['full_name']} ({abbr}, {off_str}) | {SITE_NAME}"
-        desc = f"Live local time in {loc['full_name']} right now. Includes regional time zones, sunrise and sunset telemetry, workweek hours, and international time differences."
+    # Short-Form Title Winners + Question H1 (with collision guard)
+    disp_name = loc["full_name"] if (name_counts[loc["name"]] > 1 and loc["kind"] != "country") else loc["name"]
+    h1 = f"What Time Is It in {disp_name} Right Now?"
+    if loc["kind"] == "country":
+        zone_or_off = f"{len(loc['zones'])} Time Zones" if len(loc["zones"]) > 1 else f"{abbr}, {off_str}"
+        title = f"{loc['name']} Time Now: Current Time in {loc['name']} ({zone_or_off}) | {SITE_NAME}"
+        desc = f"Current time in {loc['name']} ({loc['continent']}) with live seconds, dual 12h/24h readout, {zone_or_off}, solar sunrise/sunset, dialing code {loc['dial_code']}, and global comparison."
     else:
-        h1 = f"What Time Is It in {loc['name']} Right Now?"
-        zone_note = f"{len(loc['zones'])} Time Zones" if len(loc["zones"]) > 1 else f"{abbr}, {off_str}"
-        title = f"Current Time in {loc['name']} Right Now ({zone_note}) | {SITE_NAME}"
-        desc = f"Live clock for {loc['name']} ({loc['continent']}) with ticking seconds, {zone_note}, solar sunrise/sunset, dialing code {loc['dial_code']}, and global offset comparison."
+        title = f"{disp_name} Time Now: What Time Is It in {disp_name} ({abbr}) | {SITE_NAME}"
+        desc = f"Check current local time in {loc['full_name']} with live seconds, {off_str} offset, sunrise ({solar['sunrise']}), sunset ({solar['sunset']}), civil dusk, and DST rules."
+
+    # Market badge if loc.get("market") exists
+    market_badge_html = ""
+    mkt = loc.get("market")
+    if isinstance(mkt, dict) and mkt:
+        ex_name = mkt.get("name") or mkt.get("exchange") or "Market"
+        ex_hours = mkt.get("hours") or "09:30-16:00"
+        ex_days = mkt.get("days") or "Mon-Fri"
+        ex_iana = mkt.get("iana") or iana
+        market_badge_html = (
+            f'<span class="badge badge-accent" id="hero-market-badge" '
+            f'data-exchange-name="{esc(ex_name)}" data-exchange-hours="{esc(ex_hours)}" '
+            f'data-exchange-days="{esc(ex_days)}" data-iana="{esc(ex_iana)}">'
+            f'{esc(ex_name)}: {esc(ex_hours)}</span>'
+        )
+
+    # Disambiguation banner if loc.get("disambig") exists
+    disambig_html = ""
+    disambig = loc.get("disambig")
+    if disambig:
+        d_items = disambig if isinstance(disambig, list) else [disambig]
+        links_d = []
+        for d in d_items:
+            if isinstance(d, dict) and d.get("url"):
+                links_d.append(f'<a class="chip-link" href="{esc(d["url"])}">{esc(d.get("label", d["url"]))} &rarr;</a>')
+            elif isinstance(d, str) and d in loc_by_url:
+                t_loc = loc_by_url[d]
+                links_d.append(f'<a class="chip-link" href="{esc(t_loc["url"])}">{esc(t_loc["full_name"])} &rarr;</a>')
+        if links_d:
+            disambig_html = (
+                f'<div id="disambig-banner">'
+                f'<span><strong>Disambiguation:</strong> Viewing <strong>{esc(loc["full_name"])}</strong> ({esc(iana)}). Looking for another match?</span>'
+                f'<div>{" ".join(links_d)}</div>'
+                f"</div>"
+            )
+
+    # Quick-compare pills
+    cmp_targets = pick_quick_compare_targets(loc, loc_by_url)
+    cmp_btns = "".join(
+        f'<button type="button" data-compare-url="{esc(cu)}">vs {esc(clbl)}</button>'
+        for cu, clbl in cmp_targets
+    )
+    quick_cmp_html = f"""
+        <div id="quick-compare-bar">
+          <span class="quick-cmp-label">Quick Compare:</span>
+          {cmp_btns}
+        </div>
+        <div id="inline-compare-panel" hidden>
+          <div>
+            <div id="cmp-inline-title">Live Comparison</div>
+            <div id="cmp-inline-delta"></div>
+            <div id="cmp-inline-overlap"></div>
+          </div>
+          <div style="text-align:right">
+            <div id="cmp-inline-time">00:00:00</div>
+            <a id="cmp-inline-link" href="/compare/">Open Full Comparison &rarr;</a>
+          </div>
+        </div>"""
 
     # Multi-Zone Grid if zones.length > 1
     multi_zone_html = ""
@@ -1285,7 +2375,6 @@ def build_location_page(loc: dict, loc_by_url: dict[str, dict], hashes: dict[str
     {"".join(zcards)}
   </div>"""
 
-    # International comparison matrix
     matrix_rows = []
     for hub_name, hub_iana, hub_url in REFERENCE_HUBS:
         if hub_url == loc["url"]:
@@ -1302,79 +2391,75 @@ def build_location_page(loc: dict, loc_by_url: dict[str, dict], hashes: dict[str
             f'</tr>'
         )
 
-    # Deep researched location-specific SEO prose + 6 unique Q&As
-    deep_seo_html, loc_faqs = build_location_deep_seo(loc, iana, off_min, abbr, off_str, solar, dst_info)
+    archetype_html = build_archetype_blocks(loc, archetype, tier, locations, loc_by_url, iana, off_min, abbr, off_str, solar)
+    deep_seo_html, loc_faqs = build_location_deep_seo(loc, iana, off_min, abbr, off_str, solar, dst_info, tier)
     faq_html = "\n".join(
         f'<details class="faq-item"><summary>{esc(q)}</summary><div class="faq-body"><p>{esc(a)}</p></div></details>'
         for q, a in loc_faqs
     )
 
-    # Related internal links
     rel_links = []
     for rurl in loc.get("related_urls", []):
         rel_item = loc_by_url.get(rurl)
         if rel_item:
             rel_links.append(f'<a class="chip-link" href="{esc(rel_item["url"])}">{esc(rel_item["name"])}</a>')
-    if loc["kind"] != "country":
-        country_url = f"/time/{loc['country_slug']}/"
-        if country_url in loc_by_url and country_url not in loc.get("related_urls", []):
-            c_item = loc_by_url[country_url]
-            rel_links.insert(0, f'<a class="chip-link" href="{esc(c_item["url"])}">All {esc(c_item["name"])} Zones</a>')
+    country_url = f"/time/{loc['country_slug']}/"
+    if loc["kind"] != "country" and country_url in loc_by_url and country_url not in loc.get("related_urls", []):
+        c_item = loc_by_url[country_url]
+        rel_links.insert(0, f'<a class="chip-link" href="{esc(c_item["url"])}">All {esc(c_item["name"])} Zones</a>')
 
     parent_hub = "/countries/" if loc["kind"] in ("country", "region") else "/cities/"
     parent_label = "Countries" if loc["kind"] in ("country", "region") else "Cities"
     canonical = f"{SITE_URL}{loc['url']}"
 
+    # Hierarchical breadcrumbs on Cities & Regions
+    if loc["kind"] != "country" and country_url in loc_by_url:
+        c_obj = loc_by_url[country_url]
+        crumb_html = (
+            f'<a href="/">World Clock</a> <span>/</span> '
+            f'<a href="{esc(c_obj["url"])}">{esc(c_obj["name"])}</a> <span>/</span> '
+            f'<span>{esc(loc["name"])}</span>'
+        )
+        crumb_items = [
+            {"@type": "ListItem", "position": 1, "name": "World Clock", "item": f"{SITE_URL}/"},
+            {"@type": "ListItem", "position": 2, "name": c_obj["name"], "item": f"{SITE_URL}{c_obj['url']}"},
+            {"@type": "ListItem", "position": 3, "name": loc["name"], "item": canonical},
+        ]
+    else:
+        crumb_html = f'<a href="/">World Clock</a> <span>/</span> <a href="{parent_hub}">{parent_label}</a> <span>/</span> <span>{esc(loc["name"])}</span>'
+        crumb_items = [
+            {"@type": "ListItem", "position": 1, "name": "World Clock", "item": f"{SITE_URL}/"},
+            {"@type": "ListItem", "position": 2, "name": parent_label, "item": f"{SITE_URL}{parent_hub}"},
+            {"@type": "ListItem", "position": 3, "name": loc["name"], "item": canonical},
+        ]
+
     json_graph = [
-        {
-            "@type": "WebPage",
-            "name": title,
-            "url": canonical,
-            "description": desc,
-            "dateModified": BUILD_DATE_ISO,
-        },
+        {"@type": "WebPage", "name": title, "url": canonical, "description": desc, "dateModified": BUILD_DATE_ISO},
         {
             "@type": "Place",
             "name": loc["full_name"],
             "url": canonical,
-            "geo": {
-                "@type": "GeoCoordinates",
-                "latitude": loc["lat"],
-                "longitude": loc["lon"],
-            },
+            "geo": {"@type": "GeoCoordinates", "latitude": loc["lat"], "longitude": loc["lon"]},
         },
-        {
-            "@type": "BreadcrumbList",
-            "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": "World Clock", "item": f"{SITE_URL}/"},
-                {"@type": "ListItem", "position": 2, "name": parent_label, "item": f"{SITE_URL}{parent_hub}"},
-                {"@type": "ListItem", "position": 3, "name": loc["name"], "item": canonical},
-            ],
-        },
-        {
-            "@type": "FAQPage",
-            "mainEntity": [
-                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
-                for q, a in loc_faqs
-            ],
-        },
+        {"@type": "BreadcrumbList", "itemListElement": crumb_items},
+        {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in loc_faqs]},
     ]
 
     head = render_head(title, desc, canonical, hashes["styles.css"], json_graph)
     header = render_header("countries" if loc["kind"] != "city" else "cities")
     footer = render_footer(hashes, include_data=True)
+    companion_12 = local_dt.strftime("%I:%M:%S %p").lstrip("0")
 
     return f"""{head}
 <body>
 {header}
 <main class="container">
-  <nav class="breadcrumbs" aria-label="Breadcrumb">
-    <a href="/">World Clock</a> <span>/</span> <a href="{parent_hub}">{parent_label}</a> <span>/</span> <span>{esc(loc["name"])}</span>
-  </nav>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">{crumb_html}</nav>
+  {disambig_html}
 
   <section class="hero-header">
     <h1>{esc(h1)}</h1>
-    <p class="hero-sub">Live local clock for {esc(loc["full_name"])} ({esc(iana)}, {off_str}) with ticking seconds, solar twilight metrics, and global offset comparison.</p>
+    <p class="hero-sub">Live local clock for {esc(loc["full_name"])} ({esc(iana)}, {off_str}) with ticking seconds, dual 12h/24h readout, solar twilight telemetry, and global offset comparison.</p>
   </section>
 
   <section id="clock-workbench"
@@ -1384,13 +2469,15 @@ def build_location_page(loc: dict, loc_by_url: dict[str, dict], hashes: dict[str
     data-lat="{loc["lat"]}"
     data-lon="{loc["lon"]}"
     data-workweek="{esc(loc["workweek"])}"
-    data-location-name="{esc(loc["name"])}">
+    data-location-name="{esc(loc["name"])}"
+    data-archetype="{esc(archetype)}">
 {render_workbench_bar()}
 
     <div class="hero-clock-grid">
       <div class="card" id="hero-clock-card">
         <div class="clock-eyebrow">{esc(loc["full_name"])} &middot; {esc(iana)}</div>
         <div class="digital-readout digital-lg" id="hero-clock-time">{local_dt.strftime("%H:%M:%S")}</div>
+        <div class="clock-companion" id="hero-clock-companion">12h: {companion_12} &middot; ISO Week {iso_week}</div>
         <div class="pin-card-sub" id="hero-clock-date">{local_dt.strftime("%A, %B %d, %Y")}</div>
         <div class="badge-row">
           <span class="badge badge-accent" id="hero-clock-tz">{esc(abbr)}</span>
@@ -1399,22 +2486,30 @@ def build_location_page(loc: dict, loc_by_url: dict[str, dict], hashes: dict[str
           <span class="badge {day_cls}" id="hero-day-badge">{day_lbl}</span>
           <span class="badge badge-solar" id="hero-biz-badge">{esc(loc["workweek"])}</span>
           <span class="badge" id="hero-dst-badge">{esc(dst_lbl)}</span>
+          {market_badge_html}
         </div>
         <div class="pin-card-sub" style="margin-top:10px">Next DST shift: <strong id="hero-dst-next">{esc(dst_info["date_str"])}</strong></div>
+        <div class="sync-pill" id="sync-precision-pill">Device Sync Active &middot; ISO Week {iso_week}</div>
         <div class="action-row">
           <button type="button" class="btn-primary" id="btn-copy-time">Copy Local Time</button>
           <button type="button" class="btn-secondary" id="btn-pin-current">Pin to Home Board</button>
+          <button type="button" class="btn-secondary" id="btn-fullscreen-clock">Fullscreen Clock</button>
         </div>
+        {quick_cmp_html}
       </div>
 
       <div class="card">
-        <div class="clock-eyebrow">Solar &amp; Local Telemetry</div>
+        <div class="clock-eyebrow">Solar, Civil Dusk &amp; Lunar Telemetry</div>
         <div class="telemetry-grid">
           <div class="tele-box"><div class="tele-k">Sunrise (Local)</div><div class="tele-v" id="solar-sunrise">{esc(solar["sunrise"])}</div></div>
           <div class="tele-box"><div class="tele-k">Sunset (Local)</div><div class="tele-v" id="solar-sunset">{esc(solar["sunset"])}</div></div>
+          <div class="tele-box"><div class="tele-k">Gets Dark / Civil Dusk</div><div class="tele-v" id="solar-dusk">{esc(solar["civil_dusk"])}</div></div>
           <div class="tele-box"><div class="tele-k">Solar Noon</div><div class="tele-v" id="solar-noon">{esc(solar["solar_noon"])}</div></div>
           <div class="tele-box"><div class="tele-k">Daylight Length</div><div class="tele-v" id="solar-daylen">{esc(solar["day_length"])}</div></div>
+          <div class="tele-box"><div class="tele-k">Daily Daylight Change</div><div class="tele-v" id="solar-delta">{esc(solar["daylight_delta"])}</div></div>
           <div class="tele-box"><div class="tele-k">Sun Altitude</div><div class="tele-v" id="solar-altitude">{esc(solar["altitude"])}</div></div>
+          <div class="tele-box"><div class="tele-k">Sun Bearings</div><div class="tele-v" id="solar-azimuth">{esc(solar["azimuth"])}</div></div>
+          <div class="tele-box"><div class="tele-k">Moon Phase</div><div class="tele-v" id="solar-moon">{esc(solar["moon_phase"])}</div></div>
           <div class="tele-box"><div class="tele-k">Dial Code / Currency</div><div class="tele-v">{esc(loc["dial_code"])} &middot; {esc(loc["currency"])}</div></div>
         </div>
         <div class="insight-box" style="margin-bottom:0">
@@ -1429,6 +2524,8 @@ def build_location_page(loc: dict, loc_by_url: dict[str, dict], hashes: dict[str
   </section>
 
   <article class="content-section">
+    {archetype_html}
+
     <h2>Astronomical, Geographic &amp; Timekeeping Reference for {esc(loc["name"])}</h2>
     <div class="table-wrap">
       <table>
@@ -1476,7 +2573,6 @@ def build_location_page(loc: dict, loc_by_url: dict[str, dict], hashes: dict[str
 def build_legal_pages(locations: list[dict], hashes: dict[str, str]) -> dict[str, str]:
     pages: dict[str, str] = {}
 
-    # 1. /about/ - Split Hero + Architecture Bento Cards + Verification Benchmark Table
     about_title = f"About {SITE_NAME}: Architecture, Accuracy & Editorial Standards"
     about_desc = f"Learn how {SITE_NAME} computes live client-side world clocks, IANA offsets, and NOAA solar twilight across {len(locations)} global locations."
     about_canon = f"{SITE_URL}/about/"
@@ -1514,7 +2610,7 @@ def build_legal_pages(locations: list[dict], hashes: dict[str, str]) -> dict[str
     </div>
     <div class="card">
       <h3>NOAA Solar Math</h3>
-      <p>Sunrise, sunset, solar noon, and the world day/night terminator curve are computed directly from latitude, longitude, and calendar day using pure client-side trigonometry.</p>
+      <p>Sunrise, sunset, civil dusk, solar noon, moon phase, and the world day/night terminator curve are computed directly from latitude, longitude, and calendar day using pure client-side trigonometry.</p>
     </div>
     <div class="card">
       <h3>Zero Server Tracking</h3>
@@ -1538,7 +2634,6 @@ def build_legal_pages(locations: list[dict], hashes: dict[str, str]) -> dict[str
 </main>
 {render_footer(hashes, include_data=False)}"""
 
-    # 2. /contact/ - Asymmetric 2-Column Pre-Flight Checklist + Interactive Mailto Form
     c_title = f"Contact {SITE_NAME}: Corrections, City Requests & Support"
     c_desc = f"Report a time zone update, request a new city page, or send technical feedback to the {SITE_NAME} engineering team."
     c_canon = f"{SITE_URL}/contact/"
@@ -1589,7 +2684,6 @@ def build_legal_pages(locations: list[dict], hashes: dict[str, str]) -> dict[str
 </main>
 {render_footer(hashes, include_data=False)}"""
 
-    # 3. /privacy-policy/ - Data Lifecycle Matrix + AdSense + GDPR/CCPA/COPPA
     p_title = f"Privacy Policy | {SITE_NAME}"
     p_desc = f"Read how {SITE_NAME} handles local browser storage, zero server clock tracking, Google AdSense cookies, GDPR, CCPA, and COPPA rights."
     p_canon = f"{SITE_URL}/privacy-policy/"
@@ -1639,7 +2733,6 @@ def build_legal_pages(locations: list[dict], hashes: dict[str, str]) -> dict[str
 </main>
 {render_footer(hashes, include_data=False)}"""
 
-    # 4. /disclaimer/ - Scope Callout + Civil vs Solar Boundary Table + Non-Affiliation
     d_title = f"Disclaimer | {SITE_NAME}"
     d_desc = f"Technical accuracy scope, solar twilight approximations, device clock dependency, and non-affiliation notice for {SITE_NAME}."
     d_canon = f"{SITE_URL}/disclaimer/"
@@ -1683,7 +2776,6 @@ def build_legal_pages(locations: list[dict], hashes: dict[str, str]) -> dict[str
 </main>
 {render_footer(hashes, include_data=False)}"""
 
-    # 5. /terms/ - Permitted vs Prohibited Grid + Governing Law India
     t_title = f"Terms and Conditions | {SITE_NAME}"
     t_desc = f"Terms of use, acceptable automated access guidelines, intellectual property, liability limits, and governing law for {SITE_NAME}."
     t_canon = f"{SITE_URL}/terms/"
@@ -1735,7 +2827,7 @@ def build_legal_pages(locations: list[dict], hashes: dict[str, str]) -> dict[str
     return pages
 
 
-def write_root_infra(urls: list[str], combined_ver: str) -> None:
+def write_root_infra(urls: list[str], combined_ver: str, loc_count: int) -> None:
     (ROOT / "CNAME").write_text("whattimeisitin.maharashtraboardsolutions.net\n", encoding="utf-8")
     (ROOT / "ads.txt").write_text(f"google.com, {ADSENSE_PUB}, DIRECT, f08c47fec0942fa0\n", encoding="utf-8")
     (ROOT / "robots.txt").write_text(
@@ -1774,7 +2866,7 @@ Sitemap: {SITE_URL}/sitemap.xml
     manifest = {
         "name": f"{SITE_NAME} - Live World Clock",
         "short_name": SITE_NAME,
-        "description": "Live world clock with seconds, interactive day/night terminator map, and local time across 220+ global cities and countries.",
+        "description": f"Live world clock with seconds, interactive day/night terminator map, and local time across {loc_count} global cities, states, and countries.",
         "start_url": "/",
         "display": "standalone",
         "background_color": "#f6f7fb",
@@ -1790,25 +2882,26 @@ Sitemap: {SITE_URL}/sitemap.xml
     (ROOT / "llms.txt").write_text(
         f"""# {SITE_NAME}
 
-> Live English-only Global World Clock for checking exact local time right now across 220+ countries, multi-zone states, and major cities.
+> Live English-only Global World Clock for checking exact local time right now across {loc_count} countries, multi-zone states, and major cities.
 
 ## Core Capabilities
-- Instant search across 220+ global locations, airport IATA codes, and aliases
-- Client-side IANA tzdb clocks with live seconds, 12h/24h switch, and -12h to +12h Time Scrubber
-- Interactive Day/Night SVG World Terminator Map and NOAA solar sunrise/sunset/daylight telemetry
-- Dedicated non-doorway country, region, and city clock pages with multi-zone sub-clocks and DST transition dates
+- Instant search across {loc_count} global locations, airport IATA codes, and aliases
+- Client-side IANA tzdb clocks with live seconds, dual 12h/24h companion readout, fullscreen wall clock, and -12h to +12h Time Scrubber
+- Interactive Day/Night SVG World Terminator Map and NOAA solar sunrise/sunset/civil dusk/moon telemetry
+- Dedicated bilateral comparison hub (/compare/) and 16 high-demand country/city time difference guides with 2026-2027 DST calendars
 
 ## Key Routes
 - Home Workbench: {SITE_URL}/
 - Countries & Regions Directory: {SITE_URL}/countries/
 - Major Cities Directory: {SITE_URL}/cities/
+- Interactive Time Comparator: {SITE_URL}/compare/
+- World Time Zones Reference: {SITE_URL}/world-time-zones/
 - About & Methodology: {SITE_URL}/about/
 - Sitemap: {SITE_URL}/sitemap.xml
 """,
         encoding="utf-8",
     )
 
-    # Network-First Service Worker with deterministic ASSET_VER
     (ROOT / "sw.js").write_text(
         f"""const ASSET_VER = "{combined_ver}";
 const CACHE_NAME = "wti-clock-" + ASSET_VER;
@@ -1848,7 +2941,14 @@ self.addEventListener("fetch", (event) => {{
 
     url_entries = []
     for u in urls:
-        prio = "1.0" if u == f"{SITE_URL}/" else ("0.9" if u.endswith(("/countries/", "/cities/")) else ("0.8" if "/time/" in u else "0.4"))
+        if u == f"{SITE_URL}/":
+            prio = "1.0"
+        elif u.endswith(("/countries/", "/cities/", "/compare/", "/world-time-zones/")):
+            prio = "0.9"
+        elif "/time/" in u or "/compare/" in u:
+            prio = "0.8"
+        else:
+            prio = "0.4"
         url_entries.append(
             f"  <url>\n    <loc>{esc(u)}</loc>\n    <lastmod>{BUILD_DATE_ISO}</lastmod>\n    <priority>{prio}</priority>\n  </url>"
         )
@@ -1863,13 +2963,13 @@ self.addEventListener("fetch", (event) => {{
 
 def main() -> None:
     if not DATA_FILE.is_file():
-        raise FileNotFoundError(f"Missing {DATA_FILE}; wait for @clock-engine-dev to generate locations_db.json")
+        raise FileNotFoundError(f"Missing {DATA_FILE}; wait for @v2-engine-data to generate locations_db.json")
 
     db = json.loads(DATA_FILE.read_text(encoding="utf-8"))
     locations: list[dict] = db["locations"] if isinstance(db, dict) and "locations" in db else db
     loc_by_url = {item["url"]: item for item in locations}
+    name_counts = Counter(item["name"] for item in locations)
 
-    # Compute asset SHA-256 hashes
     css_path = ROOT / "assets" / "css" / "styles.css"
     data_js_path = ROOT / "assets" / "js" / "locations-data.js"
     eng_js_path = ROOT / "assets" / "js" / "clock-engine.js"
@@ -1887,34 +2987,60 @@ def main() -> None:
     }
     combined_ver = hashlib.sha256("".join(hashes.values()).encode("utf-8")).hexdigest()[:8]
 
-    # Clean previously generated /time/, /countries/, /cities/ folders to avoid stale orphan HTMLs
-    for stale_dir in ["time", "countries", "cities"]:
+    for stale_dir in ["time", "countries", "cities", "compare", "world-time-zones"]:
         p = ROOT / stale_dir
         if p.exists():
             shutil.rmtree(p)
 
     all_urls: list[str] = []
 
-    # 1. Homepage
+    # 1. Tier 0 Homepage
     (ROOT / "index.html").write_text(build_homepage(locations, loc_by_url, hashes), encoding="utf-8")
     all_urls.append(f"{SITE_URL}/")
 
-    # 2. Directory hubs
+    # 2. Tier 0 Directory hubs
     for hub in ("countries", "cities"):
         hub_dir = ROOT / hub
         hub_dir.mkdir(parents=True, exist_ok=True)
         (hub_dir / "index.html").write_text(build_directory_page(hub, locations, hashes), encoding="utf-8")
         all_urls.append(f"{SITE_URL}/{hub}/")
 
-    # 3. Location pages
+    # 3. Tier 0 World Time Zones & Compare hubs
+    wtz_dir = ROOT / "world-time-zones"
+    wtz_dir.mkdir(parents=True, exist_ok=True)
+    (wtz_dir / "index.html").write_text(build_world_time_zones_page(locations, hashes), encoding="utf-8")
+    all_urls.append(f"{SITE_URL}/world-time-zones/")
+
+    cmp_dir = ROOT / "compare"
+    cmp_dir.mkdir(parents=True, exist_ok=True)
+    (cmp_dir / "index.html").write_text(
+        build_compare_page(None, "India", "/time/india/", "United States", "/time/united-states/", None, locations, loc_by_url, hashes),
+        encoding="utf-8",
+    )
+    all_urls.append(f"{SITE_URL}/compare/")
+
+    # 4. Tier 3 Curated Bilateral Comparison Pages (16 pairs)
+    for pair_slug, na, ua, nb, ub, p_title in BILATERAL_PAIRS:
+        pdir = cmp_dir / pair_slug
+        pdir.mkdir(parents=True, exist_ok=True)
+        (pdir / "index.html").write_text(
+            build_compare_page(pair_slug, na, ua, nb, ub, p_title, locations, loc_by_url, hashes),
+            encoding="utf-8",
+        )
+        all_urls.append(f"{SITE_URL}/compare/{pair_slug}/")
+
+    # 5. Tier 1 & Tier 2 Location pages
     for loc in locations:
         rel_dir = loc["url"].strip("/")
         out_dir = ROOT / rel_dir
         out_dir.mkdir(parents=True, exist_ok=True)
-        (out_dir / "index.html").write_text(build_location_page(loc, loc_by_url, hashes), encoding="utf-8")
+        (out_dir / "index.html").write_text(
+            build_location_page(loc, locations, loc_by_url, name_counts, hashes),
+            encoding="utf-8",
+        )
         all_urls.append(f"{SITE_URL}{loc['url']}")
 
-    # 4. Legal pages
+    # 6. Legal pages
     legal_pages = build_legal_pages(locations, hashes)
     for slug, html_str in legal_pages.items():
         ldir = ROOT / slug
@@ -1922,8 +3048,8 @@ def main() -> None:
         (ldir / "index.html").write_text(html_str, encoding="utf-8")
         all_urls.append(f"{SITE_URL}/{slug}/")
 
-    # 5. Root infra & sitemap
-    write_root_infra(all_urls, combined_ver)
+    # 7. Root infra & sitemap
+    write_root_infra(all_urls, combined_ver, len(locations))
 
     print(
         f"BUILD_SUCCESS locations={len(locations)} total_urls={len(all_urls)} "

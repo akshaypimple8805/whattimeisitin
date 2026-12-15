@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google-site-verification" content="oMStCj0zk7dWoqtt4HiTJuTRxqi1zZ3og45bGlebfhA">
   <title>About WhatTimeIsItIn: Architecture, Accuracy &amp; Editorial Standards</title>
-  <meta name="description" content="Learn how WhatTimeIsItIn computes live client-side world clocks, IANA offsets, and NOAA solar twilight across 271 global locations.">
+  <meta name="description" content="Learn how WhatTimeIsItIn computes live client-side world clocks, IANA offsets, and NOAA solar twilight across 306 global locations.">
   <link rel="canonical" href="https://whattimeisitin.maharashtraboardsolutions.net/about/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="WhatTimeIsItIn">
   <meta property="og:title" content="About WhatTimeIsItIn: Architecture, Accuracy &amp; Editorial Standards">
-  <meta property="og:description" content="Learn how WhatTimeIsItIn computes live client-side world clocks, IANA offsets, and NOAA solar twilight across 271 global locations.">
+  <meta property="og:description" content="Learn how WhatTimeIsItIn computes live client-side world clocks, IANA offsets, and NOAA solar twilight across 306 global locations.">
   <meta property="og:url" content="https://whattimeisitin.maharashtraboardsolutions.net/about/">
   <meta property="og:image" content="https://whattimeisitin.maharashtraboardsolutions.net/assets/img/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="About WhatTimeIsItIn: Architecture, Accuracy &amp; Editorial Standards">
-  <meta name="twitter:description" content="Learn how WhatTimeIsItIn computes live client-side world clocks, IANA offsets, and NOAA solar twilight across 271 global locations.">
+  <meta name="twitter:description" content="Learn how WhatTimeIsItIn computes live client-side world clocks, IANA offsets, and NOAA solar twilight across 306 global locations.">
   <meta name="twitter:image" content="https://whattimeisitin.maharashtraboardsolutions.net/assets/img/og-image.png">
   <meta name="theme-color" content="#3730a3">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -27,7 +27,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <script>try{var t=localStorage.getItem("wti_theme_v1");if(t==="night")document.documentElement.setAttribute("data-theme","night");}catch(e){}</script>
-  <link rel="stylesheet" href="/assets/css/styles.css?v=98f5c76f">
+  <link rel="stylesheet" href="/assets/css/styles.css?v=87775e0c">
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "AboutPage", "name": "About WhatTimeIsItIn: Architecture, Accuracy & Editorial Standards", "url": "https://whattimeisitin.maharashtraboardsolutions.net/about/", "dateModified": "2026-12-15"}, {"@type": "Person", "name": "Akshay Pimple", "url": "https://akshaypimple8805.github.io/", "sameAs": ["https://github.com/akshaypimple8805", "https://akshaypimple8805.github.io/"], "jobTitle": "Independent Software Engineer"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "World Clock", "item": "https://whattimeisitin.maharashtraboardsolutions.net/"}, {"@type": "ListItem", "position": 2, "name": "About", "item": "https://whattimeisitin.maharashtraboardsolutions.net/about/"}]}]}</script>
 </head>
 <body>
@@ -38,6 +38,8 @@
       <a href="/">World Clock</a>
       <a href="/countries/">Countries</a>
       <a href="/cities/">Cities</a>
+      <a href="/compare/">Compare</a>
+      <a href="/world-time-zones/">Time Zones</a>
       <a href="/about/" aria-current="page">About</a>
     </nav>
     <div class="header-actions">
@@ -67,7 +69,7 @@
     </div>
     <div class="card">
       <h3>NOAA Solar Math</h3>
-      <p>Sunrise, sunset, solar noon, and the world day/night terminator curve are computed directly from latitude, longitude, and calendar day using pure client-side trigonometry.</p>
+      <p>Sunrise, sunset, civil dusk, solar noon, moon phase, and the world day/night terminator curve are computed directly from latitude, longitude, and calendar day using pure client-side trigonometry.</p>
     </div>
     <div class="card">
       <h3>Zero Server Tracking</h3>
@@ -80,7 +82,7 @@
       <table>
         <thead><tr><th>Subsystem</th><th>Verification Standard</th><th>Update Cadence</th></tr></thead>
         <tbody>
-          <tr><td>Locations Database</td><td>271 verified entries validated against Python zoneinfo and Node Intl</td><td>Reviewed monthly &amp; on DST law changes</td></tr>
+          <tr><td>Locations Database</td><td>306 verified entries validated against Python zoneinfo and Node Intl</td><td>Reviewed monthly &amp; on DST law changes</td></tr>
           <tr><td>Solar Ephemeris</td><td>NOAA declination &amp; equation-of-time model (polar edge cases guarded)</td><td>Real-time on every scrubber tick</td></tr>
           <tr><td>Editorial Policy</td><td>Direct correction review via marathijosh143@gmail.com within 24 to 48 hours UTC</td><td>Continuous</td></tr>
         </tbody>
@@ -95,6 +97,8 @@
     <nav class="footer-links" aria-label="Footer navigation">
       <a href="/countries/">All Countries</a>
       <a href="/cities/">All Cities</a>
+      <a href="/compare/">Compare Times</a>
+      <a href="/world-time-zones/">Time Zones</a>
       <a href="/about/">About</a>
       <a href="/contact/">Contact</a>
       <a href="/privacy-policy/">Privacy Policy</a>
@@ -103,7 +107,16 @@
     </nav>
   </div>
 </footer>
-<script src="/assets/js/clock-engine.js?v=da4349ed" defer></script><script src="/assets/js/clock-ui.js?v=4301fd08" defer></script>
+<div id="fullscreen-overlay" hidden role="dialog" aria-modal="true" aria-label="Fullscreen Wall Clock">
+  <div class="fs-inner">
+    <div id="fs-place">World Clock</div>
+    <div id="fs-time">00:00:00</div>
+    <div id="fs-companion"></div>
+    <div id="fs-date"></div>
+    <button type="button" id="fs-close-btn">Exit Fullscreen (Esc)</button>
+  </div>
+</div>
+<script src="/assets/js/clock-engine.js?v=22b1c27c" defer></script><script src="/assets/js/clock-ui.js?v=f3d8a5dc" defer></script>
 <script>if("serviceWorker"in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){});});}</script>
 </body>
 </html>

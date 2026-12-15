@@ -111,6 +111,22 @@
     return showSeconds ? parts.time12 : parts.time12Short;
   }
 
+  function getIsoWeek(yearOrDate, month, day) {
+    var y = yearOrDate;
+    var m = month;
+    var d = day;
+    if (yearOrDate instanceof Date) {
+      y = yearOrDate.getUTCFullYear();
+      m = yearOrDate.getUTCMonth() + 1;
+      d = yearOrDate.getUTCDate();
+    }
+    var dt = new Date(Date.UTC(y, m - 1, d));
+    var dayNum = dt.getUTCDay() || 7;
+    dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
+    var yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+    return Math.ceil(((dt - yearStart) / DAY_MS + 1) / 7);
+  }
+
   function getOffsetAtMs(ms, iana) {
     var d = new Date(ms);
     var rawParts = getPartsFormatter(iana, false).formatToParts(d);
@@ -232,21 +248,48 @@
     return formatClockTime(parts, Boolean(use24h), false);
   }
 
-  function computeSolarInfo(lat, lon, date, iana, use24h) {
-    var d = date instanceof Date ? date : new Date(date || Date.now());
-    var zoned = getZonedParts(d, iana);
-    var utcMidnightMs = Date.UTC(zoned.year, zoned.month - 1, zoned.day, 0, 0, 0);
+  function formatCompassBearing(deg) {
+    var dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+    var norm = ((Math.round(deg) % 360) + 360) % 360;
+    var idx = Math.round(norm / 45) % 8;
+    return norm + " deg " + dirs[idx];
+  }
 
-    // Refine ephemeris around solar noon for the target local calendar date
+  function calcDaySolarMetrics(utcMidnightMs, latRad, lon) {
     var approxNoonMs = utcMidnightMs + (720 - 4 * lon) * 60000;
     var eph1 = calcSolarEphemeris(approxNoonMs / DAY_MS + 2440587.5);
     var solarNoonMinUTC = 720 - 4 * lon - eph1.eqTime;
     var noonMs = utcMidnightMs + solarNoonMinUTC * 60000;
     var ephNoon = calcSolarEphemeris(noonMs / DAY_MS + 2440587.5);
     solarNoonMinUTC = 720 - 4 * lon - ephNoon.eqTime;
-
-    var latRad = lat * DEG2RAD;
     var declRad = ephNoon.declRad;
+    var cosSun =
+      Math.cos(90.833 * DEG2RAD) / (Math.cos(latRad) * Math.cos(declRad)) -
+      Math.tan(latRad) * Math.tan(declRad);
+    var dayLenSec = 0;
+    if (cosSun < -1) {
+      dayLenSec = 86400;
+    } else if (cosSun <= 1) {
+      dayLenSec = Math.acos(cosSun) * RAD2DEG * 480;
+    }
+    return {
+      solarNoonMinUTC: solarNoonMinUTC,
+      declRad: declRad,
+      cosSun: cosSun,
+      dayLenSec: dayLenSec,
+    };
+  }
+
+  function computeSolarInfo(lat, lon, date, iana, use24h) {
+    var d = date instanceof Date ? date : new Date(date || Date.now());
+    var zoned = getZonedParts(d, iana);
+    var utcMidnightMs = Date.UTC(zoned.year, zoned.month - 1, zoned.day, 0, 0, 0);
+    var latRad = lat * DEG2RAD;
+
+    var todayMetrics = calcDaySolarMetrics(utcMidnightMs, latRad, lon);
+    var prevMetrics = calcDaySolarMetrics(utcMidnightMs - DAY_MS, latRad, lon);
+    var solarNoonMinUTC = todayMetrics.solarNoonMinUTC;
+    var declRad = todayMetrics.declRad;
 
     function calcHourAngle(zenithDeg) {
       var cosHA =
@@ -255,12 +298,14 @@
       return cosHA;
     }
 
-    var cosSun = calcHourAngle(90.833);
+    var cosSun = todayMetrics.cosSun;
     var sunriseStr;
     var sunsetStr;
     var dayLengthStr;
     var dayLengthMin;
     var polarState = null;
+    var sunriseAzimuth = "N/A";
+    var sunsetAzimuth = "N/A";
 
     if (cosSun > 1) {
       polarState = "Polar Night";
@@ -282,24 +327,67 @@
       dayLengthStr = formatDurationMinutes(dayLengthMin);
       sunriseStr = formatUtcDayMinutesInZone(utcMidnightMs, sunriseMinUTC, iana, use24h);
       sunsetStr = formatUtcDayMinutesInZone(utcMidnightMs, sunsetMinUTC, iana, use24h);
+
+      var cosLat = Math.cos(latRad);
+      if (Math.abs(cosLat) > 1e-6) {
+        var cosAz =
+          (Math.sin(declRad) - Math.sin(latRad) * Math.cos(90.833 * DEG2RAD)) /
+          (cosLat * Math.sin(90.833 * DEG2RAD));
+        var riseAzDeg = Math.acos(clamp(cosAz, -1, 1)) * RAD2DEG;
+        var setAzDeg = (360 - riseAzDeg) % 360;
+        sunriseAzimuth = formatCompassBearing(riseAzDeg);
+        sunsetAzimuth = formatCompassBearing(setAzDeg);
+      }
     }
+
+    var dayLengthDeltaSec = Math.round(todayMetrics.dayLenSec - prevMetrics.dayLenSec);
+    var dayLengthDeltaLabel =
+      dayLengthDeltaSec > 0
+        ? "+" + dayLengthDeltaSec + "s longer"
+        : dayLengthDeltaSec < 0
+        ? dayLengthDeltaSec + "s shorter"
+        : "0s steady";
 
     var cosCivil = calcHourAngle(96.0);
     var civilDawnStr;
     var civilDuskStr;
+    var duskCountdown;
+    var nowMinFromUtcMidnight = (d.getTime() - utcMidnightMs) / 60000;
+
     if (cosCivil > 1) {
       civilDawnStr = "Polar Night";
       civilDuskStr = "Polar Night";
+      duskCountdown = "Dark now";
     } else if (cosCivil < -1) {
       civilDawnStr = "Continuous Twilight";
       civilDuskStr = "Continuous Twilight";
+      duskCountdown = "Before sunset";
     } else {
       var civilHaDeg = Math.acos(cosCivil) * RAD2DEG;
-      civilDawnStr = formatUtcDayMinutesInZone(utcMidnightMs, solarNoonMinUTC - 4 * civilHaDeg, iana, use24h);
-      civilDuskStr = formatUtcDayMinutesInZone(utcMidnightMs, solarNoonMinUTC + 4 * civilHaDeg, iana, use24h);
+      var civilDawnMinUTC = solarNoonMinUTC - 4 * civilHaDeg;
+      var civilDuskMinUTC = solarNoonMinUTC + 4 * civilHaDeg;
+      civilDawnStr = formatUtcDayMinutesInZone(utcMidnightMs, civilDawnMinUTC, iana, use24h);
+      civilDuskStr = formatUtcDayMinutesInZone(utcMidnightMs, civilDuskMinUTC, iana, use24h);
+
+      if (nowMinFromUtcMidnight >= civilDawnMinUTC && nowMinFromUtcMidnight < civilDuskMinUTC) {
+        var minsToDusk = civilDuskMinUTC - nowMinFromUtcMidnight;
+        duskCountdown = minsToDusk < 1 ? "Gets dark in <1m" : "Gets dark in " + formatDurationMinutes(minsToDusk);
+      } else {
+        duskCountdown = "Dark now";
+      }
     }
 
     var solarNoonStr = formatUtcDayMinutesInZone(utcMidnightMs, solarNoonMinUTC, iana, use24h);
+    var solarNoonLocalMin = (((solarNoonMinUTC + zoned.offsetMinutes) % 1440) + 1440) % 1440;
+    var solarDeltaMin = Math.round(720 - solarNoonLocalMin);
+    var solarNoonDiffMin =
+      solarDeltaMin === 0
+        ? "Aligned with solar time"
+        : solarDeltaMin > 0
+        ? solarDeltaMin + "m behind solar time"
+        : Math.abs(solarDeltaMin) + "m ahead of solar time";
+    var solarDiffShort =
+      (solarDeltaMin >= 0 ? "+" : "-") + Math.abs(solarDeltaMin) + "m";
 
     // Instantaneous solar altitude at the exact requested timestamp d
     var ephNow = calcSolarEphemeris(d.getTime() / DAY_MS + 2440587.5);
@@ -312,6 +400,7 @@
     var zenDeg = Math.acos(clamp(cosZen, -1, 1)) * RAD2DEG;
     var sunAltitudeDeg = Number((90 - zenDeg).toFixed(1));
     var isDaylight = sunAltitudeDeg > -0.833;
+    var isoWeek = getIsoWeek(zoned.year, zoned.month, zoned.day);
 
     return {
       sunrise: sunriseStr,
@@ -319,11 +408,53 @@
       solarNoon: solarNoonStr,
       dayLength: dayLengthStr,
       dayLengthMinutes: dayLengthMin,
+      dayLengthDeltaSec: dayLengthDeltaSec,
+      dayLengthDeltaLabel: dayLengthDeltaLabel,
+      sunriseAzimuth: sunriseAzimuth,
+      sunsetAzimuth: sunsetAzimuth,
       civilDawn: civilDawnStr,
       civilDusk: civilDuskStr,
+      duskCountdown: duskCountdown,
+      isoWeek: isoWeek,
+      solarNoonDiffMin: solarNoonDiffMin,
+      solarDiffShort: solarDiffShort,
       sunAltitudeDeg: sunAltitudeDeg,
       isDaylight: isDaylight,
       polarState: polarState,
+    };
+  }
+
+  function computeLunarInfo(date) {
+    var d = date instanceof Date ? date : new Date(date || Date.now());
+    var synodicDays = 29.53058867;
+    var epochNewMoonMs = Date.UTC(2000, 0, 6, 18, 14, 0);
+    var daysSince = (d.getTime() - epochNewMoonMs) / DAY_MS;
+    var ageDays = ((daysSince % synodicDays) + synodicDays) % synodicDays;
+    var cycle = ageDays / synodicDays;
+    var illuminationPct = Math.round(((1 - Math.cos(cycle * 2 * Math.PI)) / 2) * 100);
+    var phaseName;
+    if (cycle < 0.0625 || cycle >= 0.9375) {
+      phaseName = "New Moon";
+    } else if (cycle < 0.1875) {
+      phaseName = "Waxing Crescent";
+    } else if (cycle < 0.3125) {
+      phaseName = "First Quarter";
+    } else if (cycle < 0.4375) {
+      phaseName = "Waxing Gibbous";
+    } else if (cycle < 0.5625) {
+      phaseName = "Full Moon";
+    } else if (cycle < 0.6875) {
+      phaseName = "Waning Gibbous";
+    } else if (cycle < 0.8125) {
+      phaseName = "Last Quarter";
+    } else {
+      phaseName = "Waning Crescent";
+    }
+    return {
+      ageDays: Number(ageDays.toFixed(1)),
+      phaseName: phaseName,
+      illuminationPct: illuminationPct,
+      label: phaseName + " (" + illuminationPct + "%)",
     };
   }
 
@@ -430,6 +561,80 @@
     };
   }
 
+  function formatMinutesHHMM(min) {
+    var norm = ((Math.round(min) % 1440) + 1440) % 1440;
+    var h = Math.floor(norm / 60);
+    var m = norm % 60;
+    return pad2(h) + ":" + pad2(m);
+  }
+
+  function computeCallingOverlap(ianaA, ianaB, workweekA, workweekB, date) {
+    var d = date instanceof Date ? date : new Date(date || Date.now());
+    var partsA = getZonedParts(d, ianaA);
+    var partsB = getZonedParts(d, ianaB);
+    var specA = parseWorkweek(workweekA);
+    var specB = parseWorkweek(workweekB);
+    var diffAB = partsA.offsetMinutes - partsB.offsetMinutes;
+
+    var sharedDays = 0;
+    for (var i = 0; i < specA.days.length; i++) {
+      if (specB.days.indexOf(specA.days[i]) !== -1) {
+        sharedDays += 1;
+      }
+    }
+
+    var bestMin = 0;
+    var bestStartA = 0;
+    var bestEndA = 0;
+    var bestShift = 0;
+    if (sharedDays > 0) {
+      var shifts = [-1440, 0, 1440];
+      for (var s = 0; s < shifts.length; s++) {
+        var shift = shifts[s];
+        var bStartInA = specB.startMin + diffAB + shift;
+        var bEndInA = specB.endMin + diffAB + shift;
+        var ovStart = Math.max(specA.startMin, bStartInA);
+        var ovEnd = Math.min(specA.endMin, bEndInA);
+        var span = ovEnd - ovStart;
+        if (span > bestMin) {
+          bestMin = span;
+          bestStartA = ovStart;
+          bestEndA = ovEnd;
+          bestShift = shift;
+        }
+      }
+    }
+
+    if (bestMin <= 0) {
+      return {
+        hasOverlap: false,
+        overlapMinutes: 0,
+        overlapHours: 0,
+        sharedWorkdays: sharedDays,
+        windowA: null,
+        windowB: null,
+        summary: "No same-shift 9-to-5 overlap",
+        diffMinutes: diffAB,
+      };
+    }
+
+    var startB = bestStartA - diffAB - bestShift;
+    var endB = bestEndA - diffAB - bestShift;
+    var winA = formatMinutesHHMM(bestStartA) + "-" + formatMinutesHHMM(bestEndA) + " " + partsA.abbr;
+    var winB = formatMinutesHHMM(startB) + "-" + formatMinutesHHMM(endB) + " " + partsB.abbr;
+
+    return {
+      hasOverlap: true,
+      overlapMinutes: bestMin,
+      overlapHours: Number((bestMin / 60).toFixed(2)),
+      sharedWorkdays: sharedDays,
+      windowA: winA,
+      windowB: winB,
+      summary: winA + " / " + winB,
+      diffMinutes: diffAB,
+    };
+  }
+
   function searchLocations(query, list, limit) {
     var arr = Array.isArray(list) ? list : [];
     var maxResults = typeof limit === "number" && limit > 0 ? limit : 10;
@@ -513,11 +718,14 @@
     getZonedParts: getZonedParts,
     formatClockTime: formatClockTime,
     formatUtcOffset: formatUtcOffset,
+    getIsoWeek: getIsoWeek,
     findNextDstTransition: findNextDstTransition,
     computeSolarInfo: computeSolarInfo,
+    computeLunarInfo: computeLunarInfo,
     computeTerminatorPolygon: computeTerminatorPolygon,
     formatDiffFromLocal: formatDiffFromLocal,
     getBusinessStatus: getBusinessStatus,
+    computeCallingOverlap: computeCallingOverlap,
     searchLocations: searchLocations,
   };
 

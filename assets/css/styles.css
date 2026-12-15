@@ -218,7 +218,7 @@ a:hover {
   cursor: pointer;
 }
 
-@media (max-width: 780px) {
+@media (max-width: 900px) {
   .header-inner {
     flex-wrap: wrap;
     row-gap: 8px;
@@ -258,14 +258,37 @@ a:hover {
     padding: 0 12px;
   }
 
+  .header-inner {
+    gap: 6px;
+  }
+
+  .brand {
+    gap: 7px;
+    font-size: 0.94rem;
+  }
+
+  .brand svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .header-actions {
+    gap: 5px;
+  }
+
   .btn-start {
-    padding: 7px 11px;
-    font-size: 0.82rem;
+    padding: 6px 10px;
+    font-size: 0.8rem;
   }
 
   .btn-icon {
-    padding: 7px 9px;
-    font-size: 0.8rem;
+    padding: 6px 8px;
+    font-size: 0.78rem;
+  }
+
+  .nav-toggle {
+    width: 34px;
+    height: 34px;
   }
 }
 
@@ -789,7 +812,7 @@ a:hover {
 .map-tooltip {
   position: absolute;
   z-index: 20;
-  pointer-events: none;
+  pointer-events: auto;
   background: var(--ink);
   color: var(--bg);
   font-size: 0.78rem;
@@ -798,6 +821,12 @@ a:hover {
   border-radius: 6px;
   white-space: nowrap;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.map-tip-link {
+  color: #fbbf24;
+  margin-left: 6px;
+  text-decoration: underline;
 }
 
 /* Pinned World Clocks Grid */
@@ -1210,4 +1239,400 @@ tr:last-child td {
 
 .footer-links a:hover {
   color: var(--accent);
+}
+
+/* V2 Companion Clock, Sync Pill & Fullscreen Wall Clock */
+.clock-companion {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 4px 0 6px;
+}
+
+#sync-precision-pill,
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--day-soft);
+  color: var(--day-green);
+  font-size: 0.79rem;
+  font-weight: 700;
+  margin-top: 8px;
+}
+
+#fullscreen-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: #060b16;
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+
+.fs-inner {
+  max-width: 900px;
+  width: 100%;
+}
+
+#fs-place {
+  font-size: clamp(1.1rem, 2.6vw, 1.65rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  margin-bottom: 12px;
+}
+
+#fs-time {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(3.1rem, 12vw, 7.6rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+#fs-companion {
+  font-family: var(--font-mono);
+  font-size: clamp(1rem, 2.4vw, 1.45rem);
+  color: #fbbf24;
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+#fs-date {
+  font-size: clamp(1rem, 2.2vw, 1.35rem);
+  color: #cbd5e1;
+  margin-top: 8px;
+}
+
+#fs-close-btn {
+  margin-top: 28px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #f8fafc;
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+#fs-close-btn:hover {
+  border-color: #818cf8;
+  background: #312e81;
+}
+
+/* V2 Disambiguation Strip & Quick Compare */
+#disambig-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin: 8px 0 6px;
+  border-radius: var(--radius-sm);
+  background: var(--solar-soft);
+  border: 1px solid rgba(217, 119, 6, 0.32);
+  font-size: 0.9rem;
+}
+
+#disambig-banner strong {
+  color: var(--ink);
+}
+
+#quick-compare-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.quick-cmp-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-right: 2px;
+}
+
+#quick-compare-bar [data-compare-url] {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 0.81rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+#quick-compare-bar [data-compare-url]:hover,
+#quick-compare-bar [data-compare-url].is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+#inline-compare-panel {
+  margin-top: 12px;
+  padding: 13px 15px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--accent);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 14px;
+  align-items: center;
+}
+
+@media (max-width: 600px) {
+  #inline-compare-panel {
+    grid-template-columns: 1fr;
+  }
+}
+
+#cmp-inline-title {
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+#cmp-inline-time {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+#cmp-inline-delta,
+#cmp-inline-overlap {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+/* V2 Bilateral Comparator Workbench & Pair Cards */
+.compare-controls-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: end;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 720px) {
+  .compare-controls-bar {
+    grid-template-columns: 1fr;
+  }
+}
+
+.compare-select-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.compare-select-group label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.compare-select-group select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 820px) {
+  .compare-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.compare-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+
+.compare-vs-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+  min-width: 140px;
+}
+
+.compare-overlap-bar {
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  font-size: 0.94rem;
+}
+
+.pair-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 22px;
+}
+
+@media (max-width: 680px) {
+  .pair-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pair-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 15px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.pair-card:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.pair-card-title {
+  font-weight: 800;
+  font-size: 0.98rem;
+}
+
+.pair-card-sub {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* V2 City Directory Strip, Holiday Table & US Zone Map Band */
+.city-directory-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+
+.city-strip-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.city-strip-card:hover {
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.holiday-table th,
+.holiday-table td {
+  font-size: 0.88rem;
+  padding: 9px 11px;
+}
+
+.us-zone-map-band {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0 18px;
+}
+
+@media (max-width: 920px) {
+  .us-zone-map-band {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 540px) {
+  .us-zone-map-band {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.us-zone-band-card {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  padding: 11px 10px;
+  background: var(--surface-2);
+  border-top: 4px solid var(--accent);
+}
+
+.us-zone-band-card.band-solar {
+  border-top-color: var(--solar);
+}
+
+.us-zone-band-card.band-day {
+  border-top-color: var(--day-green);
+}
+
+.us-zone-band-name {
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.us-zone-band-time {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  font-size: 1.15rem;
+  margin: 3px 0;
+}
+
+.us-zone-band-states {
+  font-size: 0.77rem;
+  color: var(--muted);
+  line-height: 1.35;
 }

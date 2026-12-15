@@ -38,7 +38,53 @@
     dirQuery: "",
     dstCache: {},
     lastTerminatorKey: "",
+    fullscreenOpen: false,
+    quickCompareUrl: "",
+    cmpUrlA: "",
+    cmpUrlB: "",
+    lastCmpMatrixKey: "",
+    activePinUrl: "",
   };
+
+  var SLUG_ALIASES = {
+    usa: "/time/united-states/",
+    us: "/time/united-states/",
+    uk: "/time/united-kingdom/",
+    gb: "/time/united-kingdom/",
+    uae: "/time/uae/",
+    est: "/time/new-york/",
+    edt: "/time/new-york/",
+    cst: "/time/chicago/",
+    cdt: "/time/chicago/",
+    mst: "/time/denver/",
+    mdt: "/time/denver/",
+    pst: "/time/los-angeles/",
+    pdt: "/time/los-angeles/",
+    ist: "/time/india/",
+    gmt: "/time/london/",
+    bst: "/time/london/",
+  };
+
+  function resolveLocation(token) {
+    if (!token) return null;
+    var raw = String(token).trim();
+    if (!raw) return null;
+    if (locByUrl[raw]) return locByUrl[raw];
+    var lower = raw.toLowerCase();
+    if (SLUG_ALIASES[lower] && locByUrl[SLUG_ALIASES[lower]]) {
+      return locByUrl[SLUG_ALIASES[lower]];
+    }
+    var direct = "/time/" + lower.replace(/^\/+|\/+$/g, "") + "/";
+    if (locByUrl[direct]) return locByUrl[direct];
+    var suffix = "/" + lower.replace(/^\/+|\/+$/g, "") + "/";
+    for (var idx = 0; idx < locations.length; idx++) {
+      if (locations[idx].u.slice(-suffix.length) === suffix) {
+        return locations[idx];
+      }
+    }
+    var found = engine.searchLocations(raw, locations, 1);
+    return found.length > 0 ? found[0] : null;
+  }
 
   function safeGetStorage(key) {
     try {
@@ -196,19 +242,39 @@
 
   function renderVisitorAndUtc(now, visitorParts) {
     var vTime = document.getElementById("visitor-clock-time");
+    var vComp = document.getElementById("visitor-clock-companion");
     var vDate = document.getElementById("visitor-clock-date");
     var vTz = document.getElementById("visitor-clock-tz");
     var uTime = document.getElementById("utc-clock-time");
+    var uComp = document.getElementById("utc-clock-companion");
     var uDate = document.getElementById("utc-clock-date");
+    var syncPill = document.getElementById("sync-precision-pill");
 
     if (vTime) vTime.textContent = engine.formatClockTime(visitorParts, state.use24h, state.showSeconds);
+    if (vComp) {
+      var vWeek = engine.getIsoWeek(visitorParts.year, visitorParts.month, visitorParts.day);
+      vComp.textContent =
+        engine.formatClockTime(visitorParts, !state.use24h, state.showSeconds) + " \u00b7 Week " + vWeek;
+    }
     if (vDate) vDate.textContent = visitorParts.dateLabel;
     if (vTz) vTz.textContent = getVisitorIana() + " (" + visitorParts.utcOffsetStr + ")";
 
-    if (uTime || uDate) {
+    if (uTime || uDate || uComp) {
       var utcParts = engine.getZonedParts(now, "UTC");
       if (uTime) uTime.textContent = engine.formatClockTime(utcParts, state.use24h, state.showSeconds);
+      if (uComp) {
+        var uWeek = engine.getIsoWeek(utcParts.year, utcParts.month, utcParts.day);
+        uComp.textContent =
+          engine.formatClockTime(utcParts, !state.use24h, state.showSeconds) + " \u00b7 Week " + uWeek;
+      }
       if (uDate) uDate.textContent = utcParts.dateLabel;
+    }
+
+    if (syncPill) {
+      syncPill.textContent =
+        state.previewOffsetMin === 0
+          ? "Synced \u00b7 +/-0.1s client drift"
+          : "Preview mode \u00b7 Scrubber active";
     }
   }
 
@@ -225,10 +291,12 @@
     var workweek = wb.getAttribute("data-workweek") || "Mon-Fri (09:00-17:30)";
 
     var elTime = document.getElementById("hero-clock-time");
+    var elComp = document.getElementById("hero-clock-companion");
     var elDate = document.getElementById("hero-clock-date");
     var elTz = document.getElementById("hero-clock-tz");
     var elOffset = document.getElementById("hero-clock-offset");
     var elDelta = document.getElementById("hero-clock-delta");
+    var elMoon = document.getElementById("solar-moon");
 
     if (elTime) elTime.textContent = engine.formatClockTime(parts, state.use24h, state.showSeconds);
     if (elDate) elDate.textContent = parts.dateLabel;
@@ -236,8 +304,12 @@
     if (elOffset) elOffset.textContent = parts.utcOffsetStr;
     if (elDelta) elDelta.textContent = engine.formatDiffFromLocal(parts.offsetMinutes, visitorParts.offsetMinutes);
 
+    var lunar = engine.computeLunarInfo(now);
+    if (elMoon) elMoon.textContent = lunar.label;
+
+    var solar = null;
     if (!isNaN(lat) && !isNaN(lon)) {
-      var solar = engine.computeSolarInfo(lat, lon, now, iana, state.use24h);
+      solar = engine.computeSolarInfo(lat, lon, now, iana, state.use24h);
       var dayBadge = document.getElementById("hero-day-badge");
       if (dayBadge) {
         dayBadge.textContent = solar.isDaylight ? "Daylight" : "Nighttime";
@@ -250,11 +322,24 @@
       var sNoon = document.getElementById("solar-noon");
       var sLen = document.getElementById("solar-daylen");
       var sAlt = document.getElementById("solar-altitude");
+      var sDusk = document.getElementById("solar-dusk");
+      var sDelta = document.getElementById("solar-delta");
+      var sAz = document.getElementById("solar-azimuth");
       if (sRise) sRise.textContent = solar.sunrise;
       if (sSet) sSet.textContent = solar.sunset;
       if (sNoon) sNoon.textContent = solar.solarNoon;
       if (sLen) sLen.textContent = solar.dayLength;
       if (sAlt) sAlt.textContent = solar.sunAltitudeDeg + " deg";
+      if (sDusk) sDusk.textContent = solar.civilDusk + " (" + solar.duskCountdown + ")";
+      if (sDelta) sDelta.textContent = solar.dayLengthDeltaLabel;
+      if (sAz) sAz.textContent = "Rise " + solar.sunriseAzimuth + " / Set " + solar.sunsetAzimuth;
+    }
+
+    if (elComp) {
+      var oppTime = engine.formatClockTime(parts, !state.use24h, state.showSeconds);
+      var weekNum = solar ? solar.isoWeek : engine.getIsoWeek(parts.year, parts.month, parts.day);
+      var solarNote = solar ? " \u00b7 Solar " + solar.solarDiffShort : "";
+      elComp.textContent = oppTime + " \u00b7 Week " + weekNum + solarNote;
     }
 
     var bizBadge = document.getElementById("hero-biz-badge");
@@ -263,6 +348,19 @@
       bizBadge.textContent = biz.label;
       bizBadge.classList.toggle("badge-day", biz.isOpen);
       bizBadge.classList.toggle("badge-solar", !biz.isOpen);
+    }
+
+    var mktBadge = document.getElementById("hero-market-badge");
+    if (mktBadge) {
+      var mIana = mktBadge.getAttribute("data-iana") || iana;
+      var mName = mktBadge.getAttribute("data-exchange-name") || "Market";
+      var mHours = mktBadge.getAttribute("data-exchange-hours") || "09:30-16:00";
+      var mDays = mktBadge.getAttribute("data-exchange-days") || "Mon-Fri";
+      var mStatus = engine.getBusinessStatus(now, mIana, mDays + " (" + mHours + ")");
+      var shortMkt = mName.split("(")[0].trim();
+      mktBadge.textContent = shortMkt + ": " + (mStatus.isOpen ? "Open" : "Closed");
+      mktBadge.classList.toggle("badge-day", mStatus.isOpen);
+      mktBadge.classList.toggle("badge-solar", !mStatus.isOpen);
     }
 
     var dstBadge = document.getElementById("hero-dst-badge");
@@ -280,6 +378,201 @@
     }
 
     syncPinCurrentButton();
+  }
+
+  function renderQuickCompare(now, visitorParts) {
+    var panel = document.getElementById("inline-compare-panel");
+    if (!panel || !state.quickCompareUrl || panel.hasAttribute("hidden")) return;
+
+    var targetLoc = locByUrl[state.quickCompareUrl] || resolveLocation(state.quickCompareUrl);
+    if (!targetLoc) return;
+
+    var wb = document.getElementById("clock-workbench");
+    var pageKind = wb ? wb.getAttribute("data-page-kind") : "";
+    var baseIana = pageKind === "location" && wb.getAttribute("data-iana") ? wb.getAttribute("data-iana") : getVisitorIana();
+    var baseName = pageKind === "location" && wb.getAttribute("data-location-name") ? wb.getAttribute("data-location-name") : "Local Time";
+    var baseUrl = pageKind === "location" && wb.getAttribute("data-location-url") ? wb.getAttribute("data-location-url") : "";
+    var baseWorkweek = (wb && wb.getAttribute("data-workweek")) || "Mon-Fri (09:00-17:30)";
+    var baseParts = pageKind === "location" ? engine.getZonedParts(now, baseIana) : visitorParts;
+
+    var targetParts = engine.getZonedParts(now, targetLoc.i);
+    var overlap = engine.computeCallingOverlap(baseIana, targetLoc.i, baseWorkweek, targetLoc.ww, now);
+    var diffLabel = engine.formatDiffFromLocal(targetParts.offsetMinutes, baseParts.offsetMinutes);
+
+    var elTitle = document.getElementById("cmp-inline-title");
+    var elTime = document.getElementById("cmp-inline-time");
+    var elDelta = document.getElementById("cmp-inline-delta");
+    var elOverlap = document.getElementById("cmp-inline-overlap");
+    var elLink = document.getElementById("cmp-inline-link");
+
+    if (elTitle) elTitle.textContent = targetLoc.n + " (" + targetParts.abbr + ", " + targetParts.utcOffsetStr + ")";
+    if (elTime) {
+      elTime.textContent =
+        engine.formatClockTime(targetParts, state.use24h, state.showSeconds) + " \u00b7 " + targetParts.dateLabel;
+    }
+    if (elDelta) {
+      elDelta.textContent =
+        diffLabel === "Same as local time" ? "Same clock as " + baseName : diffLabel + " vs " + baseName;
+    }
+    if (elOverlap) elOverlap.textContent = overlap.summary;
+    if (elLink) {
+      var baseLoc = baseUrl ? locByUrl[baseUrl] : null;
+      var aParam = baseLoc ? baseLoc.u.replace(/^\/time\/|\/$/g, "") : "united-states";
+      var bParam = targetLoc.u.replace(/^\/time\/|\/$/g, "");
+      elLink.setAttribute("href", "/compare/?a=" + encodeURIComponent(aParam) + "&b=" + encodeURIComponent(bParam));
+    }
+  }
+
+  function populateCompareSelect(selectEl, selectedUrl) {
+    if (!selectEl) return;
+    if (selectEl.options.length <= 1) {
+      var sorted = locations.slice().sort(function (a, b) {
+        return a.n.localeCompare(b.n);
+      });
+      var opts = [];
+      for (var i = 0; i < sorted.length; i++) {
+        var it = sorted[i];
+        opts.push(
+          '<option value="' +
+            escapeHtml(it.u) +
+            '">' +
+            escapeHtml(it.f) +
+            " (" +
+            escapeHtml(it.i) +
+            ")</option>"
+        );
+      }
+      selectEl.innerHTML = opts.join("");
+    }
+    if (selectedUrl) {
+      for (var j = 0; j < selectEl.options.length; j++) {
+        if (selectEl.options[j].value === selectedUrl) {
+          selectEl.selectedIndex = j;
+          return;
+        }
+      }
+      var slug = selectedUrl.replace(/^\/time\/|\/$/g, "");
+      for (var k = 0; k < selectEl.options.length; k++) {
+        if (selectEl.options[k].value === slug) {
+          selectEl.selectedIndex = k;
+          return;
+        }
+      }
+    }
+  }
+
+  function renderCompareWorkbench(now) {
+    var wb = document.getElementById("clock-workbench");
+    if (!wb || wb.getAttribute("data-page-kind") !== "compare") return;
+
+    var locA = resolveLocation(state.cmpUrlA) || locByUrl["/time/india/"] || locations[0];
+    var locB = resolveLocation(state.cmpUrlB) || locByUrl["/time/united-states/"] || locations[1];
+    if (!locA || !locB) return;
+
+    state.cmpUrlA = locA.u;
+    state.cmpUrlB = locB.u;
+
+    var partsA = engine.getZonedParts(now, locA.i);
+    var partsB = engine.getZonedParts(now, locB.i);
+
+    var elClockA = document.getElementById("cmp-clock-a");
+    var elDateA = document.getElementById("cmp-date-a");
+    var elOffA = document.getElementById("cmp-offset-a");
+    var elClockB = document.getElementById("cmp-clock-b");
+    var elDateB = document.getElementById("cmp-date-b");
+    var elOffB = document.getElementById("cmp-offset-b");
+    var elDiff = document.getElementById("cmp-diff-badge");
+    var elOverlap = document.getElementById("cmp-overlap-text");
+
+    if (elClockA) elClockA.textContent = engine.formatClockTime(partsA, state.use24h, state.showSeconds);
+    if (elDateA) elDateA.textContent = partsA.dateLabel + " \u00b7 " + locA.n;
+    if (elOffA) elOffA.textContent = partsA.utcOffsetStr + " (" + partsA.abbr + ")";
+
+    if (elClockB) elClockB.textContent = engine.formatClockTime(partsB, state.use24h, state.showSeconds);
+    if (elDateB) elDateB.textContent = partsB.dateLabel + " \u00b7 " + locB.n;
+    if (elOffB) elOffB.textContent = partsB.utcOffsetStr + " (" + partsB.abbr + ")";
+
+    if (elDiff) {
+      var diffText = engine.formatDiffFromLocal(partsA.offsetMinutes, partsB.offsetMinutes);
+      elDiff.textContent =
+        diffText === "Same as local time"
+          ? locA.n + " and " + locB.n + " share the same clock time"
+          : locA.n + " is " + diffText + " of " + locB.n;
+    }
+
+    if (elOverlap) {
+      var ov = engine.computeCallingOverlap(locA.i, locB.i, locA.ww, locB.ww, now);
+      elOverlap.textContent = ov.summary;
+    }
+
+    var tbody = document.getElementById("cmp-matrix-body");
+    if (tbody) {
+      var mKey =
+        locA.u + "|" + locB.u + "|" + (state.use24h ? "24" : "12") + "|" + partsA.isoDate + "|" + partsA.offsetMinutes + "|" + partsB.offsetMinutes;
+      if (mKey !== state.lastCmpMatrixKey) {
+        state.lastCmpMatrixKey = mKey;
+        var baseMidnightUtcMs = Date.UTC(partsA.year, partsA.month - 1, partsA.day, 0, 0, 0) - partsA.offsetMinutes * 60000;
+        var rowsHtml = [];
+        for (var h = 0; h < 24; h++) {
+          var rowDate = new Date(baseMidnightUtcMs + h * 3600000);
+          var pA = engine.getZonedParts(rowDate, locA.i);
+          var pB = engine.getZonedParts(rowDate, locB.i);
+          var tA = engine.formatClockTime(pA, state.use24h, false);
+          var tB = engine.formatClockTime(pB, state.use24h, false);
+          var dayTag = pB.isoDate === pA.isoDate ? "Same day" : pB.isoDate > pA.isoDate ? "+1 day" : "-1 day";
+          var bA = engine.getBusinessStatus(rowDate, locA.i, locA.ww);
+          var bB = engine.getBusinessStatus(rowDate, locB.i, locB.ww);
+          var badgeText = bA.isOpen && bB.isOpen ? "Shared Office" : bA.isOpen || bB.isOpen ? "Partial Shift" : "Off-Hours";
+          var badgeClass = bA.isOpen && bB.isOpen ? "badge badge-day" : bA.isOpen || bB.isOpen ? "badge badge-solar" : "badge";
+          rowsHtml.push(
+            "<tr>" +
+              "<td><strong>" + escapeHtml(tA) + "</strong> (" + escapeHtml(pA.abbr) + ")</td>" +
+              "<td><strong>" + escapeHtml(tB) + "</strong> (" + escapeHtml(pB.abbr) + ")</td>" +
+              "<td>" + escapeHtml(dayTag) + "</td>" +
+              '<td><span class="' + badgeClass + '">' + escapeHtml(badgeText) + "</span></td>" +
+              "</tr>"
+          );
+        }
+        tbody.innerHTML = rowsHtml.join("");
+      }
+    }
+  }
+
+  function renderFullscreenOverlay(now, visitorParts) {
+    var overlay = document.getElementById("fullscreen-overlay");
+    if (!overlay || overlay.hasAttribute("hidden")) return;
+
+    var wb = document.getElementById("clock-workbench");
+    var pageKind = wb ? wb.getAttribute("data-page-kind") : "";
+    var parts = visitorParts;
+    var place = "Local Time (" + getVisitorIana() + ")";
+
+    if (pageKind === "location" && wb.getAttribute("data-iana")) {
+      parts = engine.getZonedParts(now, wb.getAttribute("data-iana"));
+      place = wb.getAttribute("data-location-name") || wb.getAttribute("data-iana");
+    } else if (pageKind === "compare" && state.cmpUrlA) {
+      var locA = resolveLocation(state.cmpUrlA);
+      if (locA) {
+        parts = engine.getZonedParts(now, locA.i);
+        place = locA.n;
+      }
+    }
+
+    var fsPlace = document.getElementById("fs-place");
+    var fsTime = document.getElementById("fs-time");
+    var fsComp = document.getElementById("fs-companion");
+    var fsDate = document.getElementById("fs-date");
+    var fsWeek = engine.getIsoWeek(parts.year, parts.month, parts.day);
+
+    if (fsPlace) fsPlace.textContent = place;
+    if (fsTime) fsTime.textContent = engine.formatClockTime(parts, state.use24h, state.showSeconds);
+    if (fsComp) {
+      fsComp.textContent =
+        engine.formatClockTime(parts, !state.use24h, state.showSeconds) + " \u00b7 Week " + fsWeek;
+    }
+    if (fsDate) {
+      fsDate.textContent = parts.dateLabel + " \u00b7 " + parts.utcOffsetStr + " (" + parts.abbr + ")";
+    }
   }
 
   function renderMultiZones(now) {
@@ -528,6 +821,9 @@
 
     renderVisitorAndUtc(now, visitorParts);
     renderLocationHero(now, visitorParts);
+    renderQuickCompare(now, visitorParts);
+    renderCompareWorkbench(now);
+    renderFullscreenOverlay(now, visitorParts);
     renderMultiZones(now);
     renderMatrixAndDirectoryTimes(now, visitorParts);
     renderPinnedBoard(now, visitorParts);
@@ -896,16 +1192,23 @@
         var now = getNowDate();
         var parts = engine.getZonedParts(now, item.i);
         var timeStr = engine.formatClockTime(parts, state.use24h, false);
-        tooltip.textContent = item.n + " (" + timeStr + ", " + parts.utcOffsetStr + ")";
+        tooltip.innerHTML =
+          "<span>" +
+          escapeHtml(item.n + " (" + timeStr + ", " + parts.utcOffsetStr + ")") +
+          '</span> <a class="map-tip-link" href="' +
+          escapeHtml(item.u) +
+          '">Open ' +
+          escapeHtml(item.n) +
+          " Clock -&gt;</a>";
         var px = parseFloat(pinEl.getAttribute("data-pin-x")) || 500;
         var py = parseFloat(pinEl.getAttribute("data-pin-y")) || 250;
-        tooltip.style.left = Math.min(86, Math.max(12, px / 10)) + "%";
+        tooltip.style.left = Math.min(84, Math.max(12, px / 10)) + "%";
         tooltip.style.top = Math.min(82, Math.max(10, py / 5 - 8)) + "%";
         tooltip.removeAttribute("hidden");
       }
 
       function hidePinTip() {
-        if (tooltip) tooltip.setAttribute("hidden", "");
+        if (tooltip && !state.activePinUrl) tooltip.setAttribute("hidden", "");
       }
 
       mapSvg.addEventListener("mouseover", function (ev) {
@@ -927,7 +1230,13 @@
         var pin = ev.target.closest ? ev.target.closest(".map-pin") : null;
         if (!pin) return;
         var url = pin.getAttribute("data-pin-url");
-        if (url) window.location.href = url;
+        if (!url) return;
+        if (state.activePinUrl === url) {
+          window.location.href = url;
+        } else {
+          state.activePinUrl = url;
+          showPinTip(pin);
+        }
       });
       mapSvg.addEventListener("keydown", function (ev) {
         if (ev.key !== "Enter") return;
@@ -935,6 +1244,122 @@
         if (!pin) return;
         var url = pin.getAttribute("data-pin-url");
         if (url) window.location.href = url;
+      });
+      document.addEventListener("click", function (ev) {
+        if (
+          state.activePinUrl &&
+          !mapSvg.contains(ev.target) &&
+          (!tooltip || !tooltip.contains(ev.target))
+        ) {
+          state.activePinUrl = "";
+          if (tooltip) tooltip.setAttribute("hidden", "");
+        }
+      });
+    }
+
+    var fsBtn = document.getElementById("btn-fullscreen-clock");
+    var fsOverlay = document.getElementById("fullscreen-overlay");
+    var fsCloseBtn = document.getElementById("fs-close-btn");
+
+    function closeFullscreenOverlay() {
+      state.fullscreenOpen = false;
+      if (fsOverlay) fsOverlay.setAttribute("hidden", "");
+      if (document.fullscreenElement && document.exitFullscreen) {
+        try {
+          var p = document.exitFullscreen();
+          if (p && typeof p.catch === "function") p.catch(function () {});
+        } catch (e) {}
+      }
+    }
+
+    if (fsBtn && fsOverlay) {
+      fsBtn.addEventListener("click", function () {
+        state.fullscreenOpen = true;
+        fsOverlay.removeAttribute("hidden");
+        renderAllClocks(false);
+        if (document.documentElement && document.documentElement.requestFullscreen) {
+          try {
+            var p = document.documentElement.requestFullscreen();
+            if (p && typeof p.catch === "function") p.catch(function () {});
+          } catch (e) {}
+        }
+      });
+    }
+    if (fsCloseBtn) {
+      fsCloseBtn.addEventListener("click", closeFullscreenOverlay);
+    }
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && state.fullscreenOpen) {
+        closeFullscreenOverlay();
+      }
+    });
+
+    var quickCompareBar = document.getElementById("quick-compare-bar");
+    var inlinePanel = document.getElementById("inline-compare-panel");
+    if (quickCompareBar && inlinePanel) {
+      quickCompareBar.addEventListener("click", function (ev) {
+        var btn = ev.target.closest ? ev.target.closest("[data-compare-url]") : null;
+        if (!btn) return;
+        var url = btn.getAttribute("data-compare-url");
+        if (!url) return;
+        var isSame = state.quickCompareUrl === url && !inlinePanel.hasAttribute("hidden");
+        var allBtns = quickCompareBar.querySelectorAll("[data-compare-url]");
+        for (var q = 0; q < allBtns.length; q++) {
+          allBtns[q].classList.remove("is-active");
+          allBtns[q].setAttribute("aria-pressed", "false");
+        }
+        if (isSame) {
+          state.quickCompareUrl = "";
+          inlinePanel.setAttribute("hidden", "");
+          return;
+        }
+        state.quickCompareUrl = url;
+        btn.classList.add("is-active");
+        btn.setAttribute("aria-pressed", "true");
+        inlinePanel.removeAttribute("hidden");
+        renderAllClocks(false);
+      });
+    }
+
+    var cmpSelectA = document.getElementById("cmp-select-a");
+    var cmpSelectB = document.getElementById("cmp-select-b");
+    var cmpSwapBtn = document.getElementById("cmp-swap-btn");
+    function syncCompareUrlQuery() {
+      if (window.location.pathname === "/compare/" && window.history && window.history.replaceState) {
+        var aSlug = state.cmpUrlA.replace(/^\/time\/|\/$/g, "");
+        var bSlug = state.cmpUrlB.replace(/^\/time\/|\/$/g, "");
+        window.history.replaceState(null, "", "/compare/?a=" + encodeURIComponent(aSlug) + "&b=" + encodeURIComponent(bSlug));
+      }
+    }
+    if (cmpSelectA) {
+      cmpSelectA.addEventListener("change", function () {
+        var resolved = resolveLocation(cmpSelectA.value);
+        if (resolved) {
+          state.cmpUrlA = resolved.u;
+          syncCompareUrlQuery();
+          renderAllClocks(false);
+        }
+      });
+    }
+    if (cmpSelectB) {
+      cmpSelectB.addEventListener("change", function () {
+        var resolved = resolveLocation(cmpSelectB.value);
+        if (resolved) {
+          state.cmpUrlB = resolved.u;
+          syncCompareUrlQuery();
+          renderAllClocks(false);
+        }
+      });
+    }
+    if (cmpSwapBtn) {
+      cmpSwapBtn.addEventListener("click", function () {
+        var tmp = state.cmpUrlA;
+        state.cmpUrlA = state.cmpUrlB;
+        state.cmpUrlB = tmp;
+        populateCompareSelect(cmpSelectA, state.cmpUrlA);
+        populateCompareSelect(cmpSelectB, state.cmpUrlB);
+        syncCompareUrlQuery();
+        renderAllClocks(false);
       });
     }
 
@@ -979,11 +1404,35 @@
     });
   }
 
+  function initCompareWorkbench() {
+    var wb = document.getElementById("clock-workbench");
+    if (!wb || wb.getAttribute("data-page-kind") !== "compare") return;
+
+    var defA = wb.getAttribute("data-default-a") || "/time/india/";
+    var defB = wb.getAttribute("data-default-b") || "/time/united-states/";
+    if (window.location.search) {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get("a")) defA = params.get("a");
+        if (params.get("b")) defB = params.get("b");
+      } catch (e) {}
+    }
+
+    var locA = resolveLocation(defA) || locByUrl["/time/india/"] || locations[0];
+    var locB = resolveLocation(defB) || locByUrl["/time/united-states/"] || locations[1];
+    state.cmpUrlA = locA ? locA.u : "";
+    state.cmpUrlB = locB ? locB.u : "";
+
+    populateCompareSelect(document.getElementById("cmp-select-a"), state.cmpUrlA);
+    populateCompareSelect(document.getElementById("cmp-select-b"), state.cmpUrlB);
+  }
+
   function init() {
     loadPreferences();
     applyTheme(state.theme);
     syncSettingsUI();
     updateScrubberReadout();
+    initCompareWorkbench();
     bindEvents();
 
     // Hydrate directory search input from ?q= URL parameter (WebSite SearchAction)

@@ -1,10 +1,12 @@
 {
-  "generated_utc": "2026-12-15T06:51:21.325847+00:00",
+  "generated_utc": "2026-12-15T13:08:45.159328+00:00",
   "counts": {
-    "total": 271,
-    "country": 116,
-    "region": 24,
-    "city": 131
+    "total": 306,
+    "country": 125,
+    "region": 48,
+    "city": 133,
+    "tier1": 27,
+    "tier2": 279
   },
   "locations": [
     {
@@ -51,13 +53,24 @@
       ],
       "unique_fact": "Greenwich Mean Time originates from the Royal Observatory in London at zero degrees longitude, serving as the historical baseline for global timekeeping.",
       "related_urls": [
+        "/time/united-kingdom/scotland/",
         "/time/london/",
         "/time/liverpool/",
         "/time/manchester/",
         "/time/birmingham/",
-        "/time/newcastle/",
-        "/time/edinburgh/"
-      ]
+        "/time/newcastle/"
+      ],
+      "tier": "tier1",
+      "archetype": "single_zone_country",
+      "disambig": {
+        "label": "Jump directly to London local time, solar telemetry, and LSE hours",
+        "url": "/time/london/"
+      },
+      "market": {
+        "exchange": "LSE (London Stock Exchange)",
+        "hours": "08:00-16:30",
+        "days": "Mon-Fri"
+      }
     },
     {
       "slug": "germany",
@@ -105,7 +118,9 @@
         "/time/united-kingdom/",
         "/time/france/",
         "/time/italy/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "france",
@@ -152,7 +167,9 @@
         "/time/italy/",
         "/time/spain/",
         "/time/ukraine/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "italy",
@@ -200,7 +217,9 @@
         "/time/germany/",
         "/time/france/",
         "/time/spain/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "spain",
@@ -253,7 +272,9 @@
         "/time/germany/",
         "/time/france/",
         "/time/italy/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "multi_zone_country"
     },
     {
       "slug": "ukraine",
@@ -300,7 +321,9 @@
         "/time/france/",
         "/time/italy/",
         "/time/spain/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "romania",
@@ -347,7 +370,9 @@
         "/time/france/",
         "/time/italy/",
         "/time/spain/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "greece",
@@ -395,7 +420,9 @@
         "/time/france/",
         "/time/italy/",
         "/time/spain/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "ireland",
@@ -443,7 +470,9 @@
         "/time/france/",
         "/time/italy/",
         "/time/spain/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "finland",
@@ -491,7 +520,9 @@
         "/time/france/",
         "/time/italy/",
         "/time/spain/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "portugal",
@@ -544,7 +575,9 @@
         "/time/france/",
         "/time/italy/",
         "/time/spain/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "multi_zone_country"
     },
     {
       "slug": "netherlands",
@@ -592,7 +625,9 @@
         "/time/france/",
         "/time/italy/",
         "/time/spain/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "switzerland",
@@ -640,7 +675,9 @@
         "/time/germany/",
         "/time/france/",
         "/time/italy/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "austria",
@@ -688,7 +725,9 @@
         "/time/france/",
         "/time/italy/",
         "/time/spain/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "belgium",
@@ -735,7 +774,9 @@
         "/time/france/",
         "/time/italy/",
         "/time/spain/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "sweden",
@@ -783,7 +824,9 @@
         "/time/france/",
         "/time/italy/",
         "/time/spain/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "norway",
@@ -831,7 +874,9 @@
         "/time/france/",
         "/time/italy/",
         "/time/spain/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "denmark",
@@ -879,7 +924,9 @@
         "/time/france/",
         "/time/italy/",
         "/time/spain/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "poland",
@@ -927,7 +974,9 @@
         "/time/france/",
         "/time/italy/",
         "/time/spain/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "czechia",
@@ -975,7 +1024,9 @@
         "/time/france/",
         "/time/italy/",
         "/time/spain/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "hungary",
@@ -1023,7 +1074,9 @@
         "/time/france/",
         "/time/italy/",
         "/time/spain/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "estonia",
@@ -1071,7 +1124,9 @@
         "/time/italy/",
         "/time/spain/",
         "/time/ukraine/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "croatia",
@@ -1119,7 +1174,9 @@
         "/time/france/",
         "/time/italy/",
         "/time/spain/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "russia",
@@ -1216,7 +1273,9 @@
         "/time/france/",
         "/time/italy/",
         "/time/spain/"
-      ]
+      ],
+      "tier": "tier1",
+      "archetype": "multi_zone_country"
     },
     {
       "slug": "iceland",
@@ -1263,7 +1322,9 @@
         "/time/france/",
         "/time/italy/",
         "/time/spain/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "bulgaria",
@@ -1310,7 +1371,9 @@
         "/time/italy/",
         "/time/spain/",
         "/time/ukraine/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "serbia",
@@ -1357,7 +1420,9 @@
         "/time/italy/",
         "/time/spain/",
         "/time/ukraine/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "latvia",
@@ -1404,7 +1469,9 @@
         "/time/italy/",
         "/time/spain/",
         "/time/ukraine/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "lithuania",
@@ -1451,7 +1518,9 @@
         "/time/italy/",
         "/time/spain/",
         "/time/ukraine/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "slovakia",
@@ -1498,7 +1567,9 @@
         "/time/italy/",
         "/time/spain/",
         "/time/ukraine/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "luxembourg",
@@ -1544,7 +1615,107 @@
         "/time/italy/",
         "/time/spain/",
         "/time/ukraine/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
+    },
+    {
+      "slug": "moldova",
+      "url": "/time/moldova/",
+      "kind": "country",
+      "name": "Moldova",
+      "full_name": "Moldova",
+      "country": "Moldova",
+      "country_slug": "moldova",
+      "country_iso": "MD",
+      "continent": "Europe",
+      "iana": "Europe/Chisinau",
+      "zones": [
+        {
+          "iana": "Europe/Chisinau",
+          "label": "Moldova Time",
+          "cities": "Chisinau"
+        }
+      ],
+      "lat": 47.0105,
+      "lon": 28.8638,
+      "dial_code": "+373",
+      "currency": "MDL (Leu)",
+      "airport": "RMO",
+      "capital": "Chisinau",
+      "population": "2.5M",
+      "workweek": "Mon-Fri (09:00-18:00)",
+      "dst_rule": "Last Sun Mar to Last Sun Oct (EEST)",
+      "observes_dst": true,
+      "aliases": [
+        "Moldova",
+        "moldova",
+        "MD",
+        "Chisinau",
+        "RMO",
+        "EET",
+        "EEST"
+      ],
+      "unique_fact": "Moldova follows Eastern European Time (UTC+02:00) in winter and shifts to UTC+03:00 on the same European schedule as Romania and Ukraine.",
+      "related_urls": [
+        "/time/united-kingdom/",
+        "/time/germany/",
+        "/time/france/",
+        "/time/italy/",
+        "/time/spain/",
+        "/time/ukraine/"
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
+    },
+    {
+      "slug": "belarus",
+      "url": "/time/belarus/",
+      "kind": "country",
+      "name": "Belarus",
+      "full_name": "Belarus",
+      "country": "Belarus",
+      "country_slug": "belarus",
+      "country_iso": "BY",
+      "continent": "Europe",
+      "iana": "Europe/Minsk",
+      "zones": [
+        {
+          "iana": "Europe/Minsk",
+          "label": "Belarus Time",
+          "cities": "Minsk"
+        }
+      ],
+      "lat": 53.9006,
+      "lon": 27.559,
+      "dial_code": "+375",
+      "currency": "BYN (Ruble)",
+      "airport": "MSQ",
+      "capital": "Minsk",
+      "population": "9.2M",
+      "workweek": "Mon-Fri (09:00-18:00)",
+      "dst_rule": "No DST (FET UTC+03:00 year-round)",
+      "observes_dst": false,
+      "aliases": [
+        "Belarus",
+        "belarus",
+        "BY",
+        "Minsk",
+        "MSQ",
+        "MSK",
+        "FET"
+      ],
+      "unique_fact": "Belarus stays on Further-Eastern European Time (UTC+03:00) permanently, matching Moscow and Istanbul year-round after ending DST in 2011.",
+      "related_urls": [
+        "/time/united-kingdom/",
+        "/time/germany/",
+        "/time/france/",
+        "/time/italy/",
+        "/time/spain/",
+        "/time/ukraine/"
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "malta",
@@ -1591,7 +1762,9 @@
         "/time/italy/",
         "/time/spain/",
         "/time/ukraine/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "united-states",
@@ -1672,7 +1845,14 @@
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/",
         "/time/united-states/virginia/"
-      ]
+      ],
+      "tier": "tier1",
+      "archetype": "multi_zone_country",
+      "market": {
+        "exchange": "NYSE & NASDAQ",
+        "hours": "09:30-16:00",
+        "days": "Mon-Fri"
+      }
     },
     {
       "slug": "canada",
@@ -1747,7 +1927,9 @@
         "/time/canada/alberta/",
         "/time/vancouver/",
         "/time/toronto/"
-      ]
+      ],
+      "tier": "tier1",
+      "archetype": "multi_zone_country"
     },
     {
       "slug": "mexico",
@@ -1805,11 +1987,13 @@
       "related_urls": [
         "/time/mexico-city/",
         "/time/cancun/",
+        "/time/puerto-vallarta/",
+        "/time/guadalajara/",
         "/time/united-states/",
-        "/time/canada/",
-        "/time/jamaica/",
-        "/time/costa-rica/"
-      ]
+        "/time/canada/"
+      ],
+      "tier": "tier1",
+      "archetype": "multi_zone_country"
     },
     {
       "slug": "jamaica",
@@ -1855,7 +2039,9 @@
         "/time/costa-rica/",
         "/time/dominican-republic/",
         "/time/guatemala/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "costa-rica",
@@ -1901,7 +2087,9 @@
         "/time/jamaica/",
         "/time/dominican-republic/",
         "/time/guatemala/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "dominican-republic",
@@ -1947,7 +2135,9 @@
         "/time/jamaica/",
         "/time/costa-rica/",
         "/time/guatemala/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "guatemala",
@@ -1993,7 +2183,9 @@
         "/time/jamaica/",
         "/time/costa-rica/",
         "/time/dominican-republic/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "honduras",
@@ -2039,7 +2231,9 @@
         "/time/jamaica/",
         "/time/costa-rica/",
         "/time/dominican-republic/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "panama",
@@ -2085,7 +2279,9 @@
         "/time/jamaica/",
         "/time/costa-rica/",
         "/time/dominican-republic/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "cuba",
@@ -2132,7 +2328,9 @@
         "/time/jamaica/",
         "/time/costa-rica/",
         "/time/dominican-republic/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "bahamas",
@@ -2179,7 +2377,9 @@
         "/time/jamaica/",
         "/time/costa-rica/",
         "/time/dominican-republic/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "barbados",
@@ -2225,7 +2425,9 @@
         "/time/jamaica/",
         "/time/costa-rica/",
         "/time/dominican-republic/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "puerto-rico",
@@ -2271,7 +2473,154 @@
         "/time/jamaica/",
         "/time/costa-rica/",
         "/time/dominican-republic/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
+    },
+    {
+      "slug": "el-salvador",
+      "url": "/time/el-salvador/",
+      "kind": "country",
+      "name": "El Salvador",
+      "full_name": "El Salvador",
+      "country": "El Salvador",
+      "country_slug": "el-salvador",
+      "country_iso": "SV",
+      "continent": "North America",
+      "iana": "America/El_Salvador",
+      "zones": [
+        {
+          "iana": "America/El_Salvador",
+          "label": "El Salvador Time",
+          "cities": "San Salvador"
+        }
+      ],
+      "lat": 13.6929,
+      "lon": -89.2182,
+      "dial_code": "+503",
+      "currency": "USD ($)",
+      "airport": "SAL",
+      "capital": "San Salvador",
+      "population": "6.3M",
+      "workweek": "Mon-Fri (08:00-17:00)",
+      "dst_rule": "No DST (CST UTC-06:00 year-round)",
+      "observes_dst": false,
+      "aliases": [
+        "El Salvador",
+        "el salvador",
+        "SV",
+        "San Salvador",
+        "SAL",
+        "CST"
+      ],
+      "unique_fact": "El Salvador maintains fixed Central Standard Time (UTC-06:00) year-round across San Salvador, Santa Ana, and coastal La Libertad.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/canada/",
+        "/time/mexico/",
+        "/time/jamaica/",
+        "/time/costa-rica/",
+        "/time/dominican-republic/"
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
+    },
+    {
+      "slug": "bermuda",
+      "url": "/time/bermuda/",
+      "kind": "country",
+      "name": "Bermuda",
+      "full_name": "Bermuda",
+      "country": "Bermuda",
+      "country_slug": "bermuda",
+      "country_iso": "BM",
+      "continent": "North America",
+      "iana": "Atlantic/Bermuda",
+      "zones": [
+        {
+          "iana": "Atlantic/Bermuda",
+          "label": "Bermuda Time",
+          "cities": "Hamilton"
+        }
+      ],
+      "lat": 32.3078,
+      "lon": -64.7505,
+      "dial_code": "+1-441",
+      "currency": "BMD ($)",
+      "airport": "BDA",
+      "capital": "Hamilton",
+      "population": "0.06M",
+      "workweek": "Mon-Fri (09:00-17:00)",
+      "dst_rule": "2nd Sun Mar to 1st Sun Nov (ADT)",
+      "observes_dst": true,
+      "aliases": [
+        "Bermuda",
+        "bermuda",
+        "BM",
+        "Hamilton",
+        "BDA",
+        "AST",
+        "ADT"
+      ],
+      "unique_fact": "Positioned in the North Atlantic near 65 degrees west, Bermuda keeps Atlantic Time one hour ahead of New York across both standard and daylight seasons.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/canada/",
+        "/time/mexico/",
+        "/time/jamaica/",
+        "/time/costa-rica/",
+        "/time/dominican-republic/"
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
+    },
+    {
+      "slug": "trinidad-and-tobago",
+      "url": "/time/trinidad-and-tobago/",
+      "kind": "country",
+      "name": "Trinidad and Tobago",
+      "full_name": "Trinidad and Tobago",
+      "country": "Trinidad and Tobago",
+      "country_slug": "trinidad-and-tobago",
+      "country_iso": "TT",
+      "continent": "North America",
+      "iana": "America/Port_of_Spain",
+      "zones": [
+        {
+          "iana": "America/Port_of_Spain",
+          "label": "Trinidad and Tobago Time",
+          "cities": "Port of Spain"
+        }
+      ],
+      "lat": 10.6918,
+      "lon": -61.2225,
+      "dial_code": "+1-868",
+      "currency": "TTD ($)",
+      "airport": "POS",
+      "capital": "Port of Spain",
+      "population": "1.5M",
+      "workweek": "Mon-Fri (08:00-16:30)",
+      "dst_rule": "No DST (AST UTC-04:00 year-round)",
+      "observes_dst": false,
+      "aliases": [
+        "Trinidad and Tobago",
+        "trinidad and tobago",
+        "TT",
+        "Port of Spain",
+        "POS",
+        "AST"
+      ],
+      "unique_fact": "Trinidad and Tobago runs on permanent Atlantic Standard Time (UTC-04:00), aligning Port of Spain with Caracas and eastern Caribbean finance.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/canada/",
+        "/time/mexico/",
+        "/time/jamaica/",
+        "/time/costa-rica/",
+        "/time/dominican-republic/"
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "brazil",
@@ -2333,7 +2682,9 @@
         "/time/chile/",
         "/time/colombia/",
         "/time/peru/"
-      ]
+      ],
+      "tier": "tier1",
+      "archetype": "multi_zone_country"
     },
     {
       "slug": "argentina",
@@ -2379,7 +2730,9 @@
         "/time/colombia/",
         "/time/peru/",
         "/time/ecuador/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "chile",
@@ -2436,7 +2789,9 @@
         "/time/colombia/",
         "/time/peru/",
         "/time/ecuador/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "multi_zone_country"
     },
     {
       "slug": "colombia",
@@ -2482,7 +2837,9 @@
         "/time/chile/",
         "/time/peru/",
         "/time/ecuador/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "peru",
@@ -2528,7 +2885,9 @@
         "/time/chile/",
         "/time/colombia/",
         "/time/ecuador/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "ecuador",
@@ -2580,7 +2939,9 @@
         "/time/colombia/",
         "/time/peru/",
         "/time/venezuela/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "multi_zone_country"
     },
     {
       "slug": "venezuela",
@@ -2626,7 +2987,9 @@
         "/time/colombia/",
         "/time/peru/",
         "/time/ecuador/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "uruguay",
@@ -2672,7 +3035,9 @@
         "/time/colombia/",
         "/time/peru/",
         "/time/ecuador/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "bolivia",
@@ -2718,7 +3083,9 @@
         "/time/colombia/",
         "/time/peru/",
         "/time/ecuador/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "paraguay",
@@ -2764,7 +3131,9 @@
         "/time/colombia/",
         "/time/peru/",
         "/time/ecuador/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "india",
@@ -2811,7 +3180,14 @@
         "/time/bengaluru/",
         "/time/pune/",
         "/time/kolkata/"
-      ]
+      ],
+      "tier": "tier1",
+      "archetype": "single_zone_country",
+      "market": {
+        "exchange": "NSE & BSE",
+        "hours": "09:15-15:30",
+        "days": "Mon-Fri"
+      }
     },
     {
       "slug": "japan",
@@ -2858,7 +3234,14 @@
         "/time/china/",
         "/time/singapore/",
         "/time/philippines/"
-      ]
+      ],
+      "tier": "tier1",
+      "archetype": "single_zone_country",
+      "market": {
+        "exchange": "TSE (Tokyo Stock Exchange)",
+        "hours": "09:00-15:30",
+        "days": "Mon-Fri"
+      }
     },
     {
       "slug": "china",
@@ -2906,7 +3289,9 @@
         "/time/india/",
         "/time/japan/",
         "/time/singapore/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "singapore",
@@ -2951,7 +3336,14 @@
         "/time/philippines/",
         "/time/pakistan/",
         "/time/hong-kong/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country",
+      "market": {
+        "exchange": "SGX",
+        "hours": "09:00-17:00",
+        "days": "Mon-Fri"
+      }
     },
     {
       "slug": "philippines",
@@ -2998,7 +3390,9 @@
         "/time/china/",
         "/time/singapore/",
         "/time/pakistan/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "pakistan",
@@ -3044,7 +3438,9 @@
         "/time/india/",
         "/time/japan/",
         "/time/china/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "hong-kong",
@@ -3089,7 +3485,14 @@
         "/time/singapore/",
         "/time/philippines/",
         "/time/pakistan/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country",
+      "market": {
+        "exchange": "HKEX",
+        "hours": "09:30-16:00",
+        "days": "Mon-Fri"
+      }
     },
     {
       "slug": "thailand",
@@ -3135,7 +3538,9 @@
         "/time/china/",
         "/time/singapore/",
         "/time/philippines/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "georgia",
@@ -3181,7 +3586,13 @@
         "/time/singapore/",
         "/time/philippines/",
         "/time/pakistan/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country",
+      "disambig": {
+        "label": "Looking for Georgia, United States (US Eastern Time)?",
+        "url": "/time/united-states/georgia/"
+      }
     },
     {
       "slug": "south-korea",
@@ -3228,7 +3639,9 @@
         "/time/china/",
         "/time/singapore/",
         "/time/philippines/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "vietnam",
@@ -3274,7 +3687,9 @@
         "/time/japan/",
         "/time/china/",
         "/time/singapore/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "bangladesh",
@@ -3320,7 +3735,9 @@
         "/time/china/",
         "/time/singapore/",
         "/time/philippines/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "sri-lanka",
@@ -3367,7 +3784,9 @@
         "/time/china/",
         "/time/singapore/",
         "/time/philippines/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "nepal",
@@ -3413,7 +3832,9 @@
         "/time/china/",
         "/time/singapore/",
         "/time/philippines/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "malaysia",
@@ -3459,7 +3880,9 @@
         "/time/china/",
         "/time/singapore/",
         "/time/philippines/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "indonesia",
@@ -3517,7 +3940,9 @@
         "/time/japan/",
         "/time/china/",
         "/time/singapore/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "multi_zone_country"
     },
     {
       "slug": "taiwan",
@@ -3562,7 +3987,9 @@
         "/time/china/",
         "/time/singapore/",
         "/time/philippines/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "kazakhstan",
@@ -3614,7 +4041,9 @@
         "/time/singapore/",
         "/time/philippines/",
         "/time/pakistan/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "multi_zone_country"
     },
     {
       "slug": "armenia",
@@ -3660,7 +4089,9 @@
         "/time/china/",
         "/time/singapore/",
         "/time/philippines/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "azerbaijan",
@@ -3706,7 +4137,9 @@
         "/time/singapore/",
         "/time/philippines/",
         "/time/pakistan/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "uzbekistan",
@@ -3752,7 +4185,9 @@
         "/time/singapore/",
         "/time/philippines/",
         "/time/pakistan/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "cambodia",
@@ -3798,7 +4233,9 @@
         "/time/singapore/",
         "/time/philippines/",
         "/time/pakistan/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "myanmar",
@@ -3845,7 +4282,9 @@
         "/time/singapore/",
         "/time/philippines/",
         "/time/pakistan/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "maldives",
@@ -3891,7 +4330,9 @@
         "/time/singapore/",
         "/time/philippines/",
         "/time/pakistan/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "mongolia",
@@ -3942,7 +4383,154 @@
         "/time/singapore/",
         "/time/philippines/",
         "/time/pakistan/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "multi_zone_country"
+    },
+    {
+      "slug": "afghanistan",
+      "url": "/time/afghanistan/",
+      "kind": "country",
+      "name": "Afghanistan",
+      "full_name": "Afghanistan",
+      "country": "Afghanistan",
+      "country_slug": "afghanistan",
+      "country_iso": "AF",
+      "continent": "Asia",
+      "iana": "Asia/Kabul",
+      "zones": [
+        {
+          "iana": "Asia/Kabul",
+          "label": "Afghanistan Time",
+          "cities": "Kabul"
+        }
+      ],
+      "lat": 34.5553,
+      "lon": 69.2075,
+      "dial_code": "+93",
+      "currency": "AFN (Afghani)",
+      "airport": "KBL",
+      "capital": "Kabul",
+      "population": "42.2M",
+      "workweek": "Sat-Wed (08:30-16:30)",
+      "dst_rule": "No DST (AFT UTC+04:30 year-round)",
+      "observes_dst": false,
+      "aliases": [
+        "Afghanistan",
+        "afghanistan",
+        "AF",
+        "Kabul",
+        "KBL",
+        "AFT"
+      ],
+      "unique_fact": "Afghanistan Standard Time (UTC+04:30) sits on a dedicated half-hour meridian, placing Kabul one hour ahead of Iran and one hour behind India.",
+      "related_urls": [
+        "/time/india/",
+        "/time/japan/",
+        "/time/china/",
+        "/time/singapore/",
+        "/time/philippines/",
+        "/time/pakistan/"
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
+    },
+    {
+      "slug": "laos",
+      "url": "/time/laos/",
+      "kind": "country",
+      "name": "Laos",
+      "full_name": "Laos",
+      "country": "Laos",
+      "country_slug": "laos",
+      "country_iso": "LA",
+      "continent": "Asia",
+      "iana": "Asia/Vientiane",
+      "zones": [
+        {
+          "iana": "Asia/Vientiane",
+          "label": "Laos Time",
+          "cities": "Vientiane"
+        }
+      ],
+      "lat": 17.9757,
+      "lon": 102.6331,
+      "dial_code": "+856",
+      "currency": "LAK (Kip)",
+      "airport": "VTE",
+      "capital": "Vientiane",
+      "population": "7.6M",
+      "workweek": "Mon-Fri (08:00-17:00)",
+      "dst_rule": "No DST (ICT UTC+07:00 year-round)",
+      "observes_dst": false,
+      "aliases": [
+        "Laos",
+        "laos",
+        "LA",
+        "Vientiane",
+        "VTE",
+        "ICT"
+      ],
+      "unique_fact": "Laos runs on Indochina Time (UTC+07:00) year-round, sharing identical clock hours with neighboring Thailand, Vietnam, and Cambodia.",
+      "related_urls": [
+        "/time/india/",
+        "/time/japan/",
+        "/time/china/",
+        "/time/singapore/",
+        "/time/philippines/",
+        "/time/pakistan/"
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
+    },
+    {
+      "slug": "iran",
+      "url": "/time/iran/",
+      "kind": "country",
+      "name": "Iran",
+      "full_name": "Iran",
+      "country": "Iran",
+      "country_slug": "iran",
+      "country_iso": "IR",
+      "continent": "Middle East",
+      "iana": "Asia/Tehran",
+      "zones": [
+        {
+          "iana": "Asia/Tehran",
+          "label": "Iran Time",
+          "cities": "Tehran"
+        }
+      ],
+      "lat": 35.6892,
+      "lon": 51.389,
+      "dial_code": "+98",
+      "currency": "Iranian Rial (IRR)",
+      "airport": "IKA",
+      "capital": "Tehran",
+      "population": "89.2M",
+      "workweek": "Sat-Wed (08:30-16:30)",
+      "dst_rule": "No DST (IRST UTC+03:30 year-round since 2022)",
+      "observes_dst": false,
+      "aliases": [
+        "Iran",
+        "iran",
+        "IR",
+        "Tehran",
+        "IKA",
+        "IRST",
+        "IRDT"
+      ],
+      "unique_fact": "Iran Standard Time (UTC+03:30) sits on the 52.5 degree east meridian, placing Tehran permanently thirty minutes behind Dubai and one hour behind Afghanistan after abolishing DST in 2022.",
+      "related_urls": [
+        "/time/uae/",
+        "/time/saudi-arabia/",
+        "/time/qatar/",
+        "/time/kuwait/",
+        "/time/israel/",
+        "/time/jordan/"
+      ],
+      "tier": "tier1",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "uae",
@@ -3986,11 +4574,13 @@
       "related_urls": [
         "/time/dubai/",
         "/time/abu-dhabi/",
+        "/time/iran/",
         "/time/saudi-arabia/",
         "/time/qatar/",
-        "/time/kuwait/",
-        "/time/israel/"
-      ]
+        "/time/kuwait/"
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "saudi-arabia",
@@ -4033,11 +4623,13 @@
       "related_urls": [
         "/time/riyadh/",
         "/time/jeddah/",
+        "/time/iran/",
         "/time/uae/",
         "/time/qatar/",
-        "/time/kuwait/",
-        "/time/israel/"
-      ]
+        "/time/kuwait/"
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "qatar",
@@ -4078,12 +4670,14 @@
       "unique_fact": "Qatar follows Arabia Standard Time (UTC+03:00) year-round without daylight saving changes.",
       "related_urls": [
         "/time/doha/",
+        "/time/iran/",
         "/time/uae/",
         "/time/saudi-arabia/",
         "/time/kuwait/",
-        "/time/israel/",
-        "/time/jordan/"
-      ]
+        "/time/israel/"
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "kuwait",
@@ -4123,13 +4717,15 @@
       ],
       "unique_fact": "Kuwait stays fixed on Arabia Standard Time (UTC+03:00) across all seasons.",
       "related_urls": [
+        "/time/iran/",
         "/time/uae/",
         "/time/saudi-arabia/",
         "/time/qatar/",
         "/time/israel/",
-        "/time/jordan/",
-        "/time/turkey/"
-      ]
+        "/time/jordan/"
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "israel",
@@ -4172,11 +4768,13 @@
       "related_urls": [
         "/time/jerusalem/",
         "/time/tel-aviv/",
+        "/time/iran/",
         "/time/uae/",
         "/time/saudi-arabia/",
-        "/time/qatar/",
-        "/time/kuwait/"
-      ]
+        "/time/qatar/"
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "jordan",
@@ -4217,13 +4815,15 @@
       ],
       "unique_fact": "Jordan adopted permanent UTC+03:00 in late 2022, aligning Amman year-round with Saudi Arabia and Qatar.",
       "related_urls": [
+        "/time/iran/",
         "/time/uae/",
         "/time/saudi-arabia/",
         "/time/qatar/",
         "/time/kuwait/",
-        "/time/israel/",
-        "/time/turkey/"
-      ]
+        "/time/israel/"
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "turkey",
@@ -4265,12 +4865,14 @@
       "unique_fact": "Turkey moved to permanent UTC+03:00 in 2016, keeping Ankara and Istanbul aligned with Moscow and Riyadh year-round.",
       "related_urls": [
         "/time/istanbul/",
+        "/time/iran/",
         "/time/uae/",
         "/time/saudi-arabia/",
         "/time/qatar/",
-        "/time/kuwait/",
-        "/time/israel/"
-      ]
+        "/time/kuwait/"
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "yemen",
@@ -4310,13 +4912,15 @@
       ],
       "unique_fact": "Yemen maintains Arabia Standard Time (UTC+03:00) across Sanaa, Aden, and Socotra without daylight saving.",
       "related_urls": [
+        "/time/iran/",
         "/time/uae/",
         "/time/saudi-arabia/",
         "/time/qatar/",
         "/time/kuwait/",
-        "/time/israel/",
-        "/time/jordan/"
-      ]
+        "/time/israel/"
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "oman",
@@ -4356,13 +4960,15 @@
       ],
       "unique_fact": "Oman sits at the eastern tip of the Arabian Peninsula on Gulf Standard Time (UTC+04:00), matching Dubai and Abu Dhabi.",
       "related_urls": [
+        "/time/iran/",
         "/time/uae/",
         "/time/saudi-arabia/",
         "/time/qatar/",
         "/time/kuwait/",
-        "/time/israel/",
-        "/time/jordan/"
-      ]
+        "/time/israel/"
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "bahrain",
@@ -4402,13 +5008,15 @@
       ],
       "unique_fact": "Bahrain follows Arabia Standard Time (UTC+03:00), keeping Manama financial hours one hour behind Dubai.",
       "related_urls": [
+        "/time/iran/",
         "/time/uae/",
         "/time/saudi-arabia/",
         "/time/qatar/",
         "/time/kuwait/",
-        "/time/israel/",
-        "/time/jordan/"
-      ]
+        "/time/israel/"
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "cyprus",
@@ -4449,13 +5057,15 @@
       ],
       "unique_fact": "Cyprus uses Eastern European Time with EU summer clock changes, matching Athens and Bucharest.",
       "related_urls": [
+        "/time/iran/",
         "/time/uae/",
         "/time/saudi-arabia/",
         "/time/qatar/",
         "/time/kuwait/",
-        "/time/israel/",
-        "/time/jordan/"
-      ]
+        "/time/israel/"
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "lebanon",
@@ -4496,13 +5106,15 @@
       ],
       "unique_fact": "Lebanon shifts between Eastern European Time (UTC+02:00) in winter and UTC+03:00 during summer months.",
       "related_urls": [
+        "/time/iran/",
         "/time/uae/",
         "/time/saudi-arabia/",
         "/time/qatar/",
         "/time/kuwait/",
-        "/time/israel/",
-        "/time/jordan/"
-      ]
+        "/time/israel/"
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "iraq",
@@ -4542,13 +5154,15 @@
       ],
       "unique_fact": "Iraq uses Arabia Standard Time (UTC+03:00) year-round after abolishing daylight saving in 2008.",
       "related_urls": [
+        "/time/iran/",
         "/time/uae/",
         "/time/saudi-arabia/",
         "/time/qatar/",
         "/time/kuwait/",
-        "/time/israel/",
-        "/time/jordan/"
-      ]
+        "/time/israel/"
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "nigeria",
@@ -4594,7 +5208,9 @@
         "/time/kenya/",
         "/time/ghana/",
         "/time/zimbabwe/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "egypt",
@@ -4641,7 +5257,9 @@
         "/time/kenya/",
         "/time/ghana/",
         "/time/zimbabwe/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "south-africa",
@@ -4688,7 +5306,9 @@
         "/time/egypt/",
         "/time/kenya/",
         "/time/ghana/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "kenya",
@@ -4734,7 +5354,9 @@
         "/time/south-africa/",
         "/time/ghana/",
         "/time/zimbabwe/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "ghana",
@@ -4780,7 +5402,9 @@
         "/time/south-africa/",
         "/time/kenya/",
         "/time/zimbabwe/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "zimbabwe",
@@ -4826,7 +5450,9 @@
         "/time/kenya/",
         "/time/ghana/",
         "/time/zambia/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "zambia",
@@ -4872,7 +5498,9 @@
         "/time/kenya/",
         "/time/ghana/",
         "/time/zimbabwe/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "morocco",
@@ -4918,7 +5546,9 @@
         "/time/south-africa/",
         "/time/kenya/",
         "/time/ghana/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "ethiopia",
@@ -4964,7 +5594,9 @@
         "/time/south-africa/",
         "/time/kenya/",
         "/time/ghana/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "tanzania",
@@ -5011,7 +5643,9 @@
         "/time/kenya/",
         "/time/ghana/",
         "/time/zimbabwe/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "uganda",
@@ -5057,7 +5691,9 @@
         "/time/kenya/",
         "/time/ghana/",
         "/time/zimbabwe/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "mozambique",
@@ -5103,7 +5739,9 @@
         "/time/south-africa/",
         "/time/kenya/",
         "/time/ghana/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "algeria",
@@ -5149,7 +5787,9 @@
         "/time/kenya/",
         "/time/ghana/",
         "/time/zimbabwe/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "tunisia",
@@ -5195,7 +5835,9 @@
         "/time/kenya/",
         "/time/ghana/",
         "/time/zimbabwe/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "senegal",
@@ -5241,7 +5883,9 @@
         "/time/kenya/",
         "/time/ghana/",
         "/time/zimbabwe/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "mauritius",
@@ -5287,7 +5931,58 @@
         "/time/kenya/",
         "/time/ghana/",
         "/time/zimbabwe/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
+    },
+    {
+      "slug": "cameroon",
+      "url": "/time/cameroon/",
+      "kind": "country",
+      "name": "Cameroon",
+      "full_name": "Cameroon",
+      "country": "Cameroon",
+      "country_slug": "cameroon",
+      "country_iso": "CM",
+      "continent": "Africa",
+      "iana": "Africa/Douala",
+      "zones": [
+        {
+          "iana": "Africa/Douala",
+          "label": "Cameroon Time",
+          "cities": "Yaounde"
+        }
+      ],
+      "lat": 3.848,
+      "lon": 11.5021,
+      "dial_code": "+237",
+      "currency": "XAF (CFA Franc)",
+      "airport": "NSI",
+      "capital": "Yaounde",
+      "population": "28.6M",
+      "workweek": "Mon-Fri (08:00-17:00)",
+      "dst_rule": "No DST (WAT UTC+01:00 year-round)",
+      "observes_dst": false,
+      "aliases": [
+        "Cameroon",
+        "cameroon",
+        "CM",
+        "Yaounde",
+        "NSI",
+        "WAT",
+        "Douala"
+      ],
+      "unique_fact": "Cameroon follows West Africa Time (UTC+01:00) all year across Douala and Yaounde, aligned with Nigeria and winter Central Europe.",
+      "related_urls": [
+        "/time/nigeria/",
+        "/time/egypt/",
+        "/time/south-africa/",
+        "/time/kenya/",
+        "/time/ghana/",
+        "/time/zimbabwe/"
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "australia",
@@ -5360,7 +6055,9 @@
         "/time/australia/western-australia/",
         "/time/sydney/",
         "/time/melbourne/"
-      ]
+      ],
+      "tier": "tier1",
+      "archetype": "multi_zone_country"
     },
     {
       "slug": "new-zealand",
@@ -5412,7 +6109,9 @@
         "/time/fiji/",
         "/time/guam/",
         "/time/kiribati/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "multi_zone_country"
     },
     {
       "slug": "fiji",
@@ -5458,7 +6157,9 @@
         "/time/kiribati/",
         "/time/papua-new-guinea/",
         "/time/samoa/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "guam",
@@ -5504,7 +6205,9 @@
         "/time/kiribati/",
         "/time/papua-new-guinea/",
         "/time/samoa/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "kiribati",
@@ -5561,7 +6264,9 @@
         "/time/guam/",
         "/time/papua-new-guinea/",
         "/time/samoa/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "multi_zone_country"
     },
     {
       "slug": "papua-new-guinea",
@@ -5612,7 +6317,9 @@
         "/time/guam/",
         "/time/kiribati/",
         "/time/samoa/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "multi_zone_country"
     },
     {
       "slug": "samoa",
@@ -5658,7 +6365,9 @@
         "/time/guam/",
         "/time/kiribati/",
         "/time/papua-new-guinea/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "single_zone_country"
     },
     {
       "slug": "california",
@@ -5708,7 +6417,9 @@
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/",
         "/time/united-states/virginia/"
-      ]
+      ],
+      "tier": "tier1",
+      "archetype": "state_or_region"
     },
     {
       "slug": "texas",
@@ -5761,7 +6472,9 @@
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/",
         "/time/united-states/virginia/"
-      ]
+      ],
+      "tier": "tier1",
+      "archetype": "state_or_region"
     },
     {
       "slug": "florida",
@@ -5814,7 +6527,9 @@
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/",
         "/time/united-states/virginia/"
-      ]
+      ],
+      "tier": "tier1",
+      "archetype": "state_or_region"
     },
     {
       "slug": "ohio",
@@ -5862,7 +6577,9 @@
         "/time/united-states/florida/",
         "/time/united-states/hawaii/",
         "/time/united-states/virginia/"
-      ]
+      ],
+      "tier": "tier1",
+      "archetype": "state_or_region"
     },
     {
       "slug": "hawaii",
@@ -5909,7 +6626,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/virginia/"
-      ]
+      ],
+      "tier": "tier1",
+      "archetype": "state_or_region"
     },
     {
       "slug": "virginia",
@@ -5957,7 +6676,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
     },
     {
       "slug": "arizona",
@@ -6009,7 +6730,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
     },
     {
       "slug": "washington",
@@ -6057,7 +6780,13 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region",
+      "disambig": {
+        "label": "Looking for Washington, D.C. (US Eastern Time)?",
+        "url": "/time/washington-dc/"
+      }
     },
     {
       "slug": "wisconsin",
@@ -6105,7 +6834,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
     },
     {
       "slug": "colorado",
@@ -6153,7 +6884,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
     },
     {
       "slug": "alaska",
@@ -6206,7 +6939,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
     },
     {
       "slug": "illinois",
@@ -6254,7 +6989,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
     },
     {
       "slug": "oregon",
@@ -6307,7 +7044,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
     },
     {
       "slug": "indiana",
@@ -6359,7 +7098,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
     },
     {
       "slug": "new-mexico",
@@ -6407,7 +7148,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
     },
     {
       "slug": "utah",
@@ -6455,7 +7198,1261 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
+    },
+    {
+      "slug": "alabama",
+      "url": "/time/united-states/alabama/",
+      "kind": "region",
+      "name": "Alabama",
+      "full_name": "Alabama, United States",
+      "country": "United States",
+      "country_slug": "united-states",
+      "country_iso": "US",
+      "continent": "North America",
+      "iana": "America/Chicago",
+      "zones": [
+        {
+          "iana": "America/Chicago",
+          "label": "Alabama Time",
+          "cities": "Montgomery"
+        }
+      ],
+      "lat": 32.3182,
+      "lon": -86.9023,
+      "dial_code": "+1",
+      "currency": "USD ($)",
+      "airport": "BHM",
+      "capital": "Montgomery",
+      "population": "5.1M",
+      "workweek": "Mon-Fri (08:30-17:00)",
+      "dst_rule": "2nd Sun Mar to 1st Sun Nov (CDT)",
+      "observes_dst": true,
+      "aliases": [
+        "Alabama",
+        "Alabama United States",
+        "Montgomery",
+        "BHM",
+        "AL",
+        "Central Time",
+        "CST",
+        "CDT",
+        "Phenix City"
+      ],
+      "unique_fact": "Alabama officially uses Central Time statewide from Birmingham to Mobile, though Phenix City and neighboring eastern Russell County communities informally keep Eastern Time to match Columbus, Georgia.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/united-states/california/",
+        "/time/united-states/texas/",
+        "/time/united-states/florida/",
+        "/time/united-states/ohio/",
+        "/time/united-states/hawaii/"
+      ],
+      "tier": "tier1",
+      "archetype": "state_or_region"
+    },
+    {
+      "slug": "connecticut",
+      "url": "/time/united-states/connecticut/",
+      "kind": "region",
+      "name": "Connecticut",
+      "full_name": "Connecticut, United States",
+      "country": "United States",
+      "country_slug": "united-states",
+      "country_iso": "US",
+      "continent": "North America",
+      "iana": "America/New_York",
+      "zones": [
+        {
+          "iana": "America/New_York",
+          "label": "Connecticut Time",
+          "cities": "Hartford"
+        }
+      ],
+      "lat": 41.6032,
+      "lon": -73.0877,
+      "dial_code": "+1",
+      "currency": "USD ($)",
+      "airport": "BDL",
+      "capital": "Hartford",
+      "population": "3.6M",
+      "workweek": "Mon-Fri (09:00-17:30)",
+      "dst_rule": "2nd Sun Mar to 1st Sun Nov (EDT)",
+      "observes_dst": true,
+      "aliases": [
+        "Connecticut",
+        "Connecticut United States",
+        "Hartford",
+        "BDL",
+        "CT",
+        "Eastern Time",
+        "EST",
+        "EDT"
+      ],
+      "unique_fact": "Connecticut runs entirely on Eastern Time, synchronizing Hartford insurance offices and Fairfield County with New York City.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/united-states/california/",
+        "/time/united-states/texas/",
+        "/time/united-states/florida/",
+        "/time/united-states/ohio/",
+        "/time/united-states/hawaii/"
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
+    },
+    {
+      "slug": "georgia",
+      "url": "/time/united-states/georgia/",
+      "kind": "region",
+      "name": "Georgia (US)",
+      "full_name": "Georgia, United States",
+      "country": "United States",
+      "country_slug": "united-states",
+      "country_iso": "US",
+      "continent": "North America",
+      "iana": "America/New_York",
+      "zones": [
+        {
+          "iana": "America/New_York",
+          "label": "Georgia (US) Time",
+          "cities": "Atlanta"
+        }
+      ],
+      "lat": 32.1656,
+      "lon": -82.9001,
+      "dial_code": "+1",
+      "currency": "USD ($)",
+      "airport": "ATL",
+      "capital": "Atlanta",
+      "population": "11.0M",
+      "workweek": "Mon-Fri (09:00-17:30)",
+      "dst_rule": "2nd Sun Mar to 1st Sun Nov (EDT)",
+      "observes_dst": true,
+      "aliases": [
+        "Georgia (US)",
+        "Georgia (US) United States",
+        "Atlanta",
+        "ATL",
+        "GA",
+        "Georgia State",
+        "Eastern Time",
+        "EST",
+        "EDT"
+      ],
+      "unique_fact": "Georgia operates statewide on US Eastern Time, giving Atlanta and Savannah later evening sunsets than East Coast hubs near 75 degrees west.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/united-states/california/",
+        "/time/united-states/texas/",
+        "/time/united-states/florida/",
+        "/time/united-states/ohio/",
+        "/time/united-states/hawaii/"
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region",
+      "disambig": {
+        "label": "Looking for the country of Georgia in the Caucasus (UTC+04:00)?",
+        "url": "/time/georgia/"
+      }
+    },
+    {
+      "slug": "idaho",
+      "url": "/time/united-states/idaho/",
+      "kind": "region",
+      "name": "Idaho",
+      "full_name": "Idaho, United States",
+      "country": "United States",
+      "country_slug": "united-states",
+      "country_iso": "US",
+      "continent": "North America",
+      "iana": "America/Boise",
+      "zones": [
+        {
+          "iana": "America/Boise",
+          "label": "Mountain Time (MT)",
+          "cities": "Boise, Idaho Falls, Twin Falls, Pocatello"
+        },
+        {
+          "iana": "America/Los_Angeles",
+          "label": "Pacific Time (PT)",
+          "cities": "Coeur d'Alene, Moscow, Lewiston"
+        }
+      ],
+      "lat": 44.0682,
+      "lon": -114.742,
+      "dial_code": "+1",
+      "currency": "USD ($)",
+      "airport": "BOI",
+      "capital": "Boise",
+      "population": "1.96M",
+      "workweek": "Mon-Fri (08:30-17:00)",
+      "dst_rule": "2nd Sun Mar to 1st Sun Nov (MDT/PDT)",
+      "observes_dst": true,
+      "aliases": [
+        "Idaho",
+        "Idaho United States",
+        "Boise",
+        "BOI",
+        "ID",
+        "Mountain Time",
+        "Pacific Time",
+        "MDT",
+        "PDT"
+      ],
+      "unique_fact": "Idaho splits across two US time zones along the Salmon River: southern Idaho including Boise runs on Mountain Time, while the northern Panhandle follows Pacific Time.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/united-states/california/",
+        "/time/united-states/texas/",
+        "/time/united-states/florida/",
+        "/time/united-states/ohio/",
+        "/time/united-states/hawaii/"
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
+    },
+    {
+      "slug": "iowa",
+      "url": "/time/united-states/iowa/",
+      "kind": "region",
+      "name": "Iowa",
+      "full_name": "Iowa, United States",
+      "country": "United States",
+      "country_slug": "united-states",
+      "country_iso": "US",
+      "continent": "North America",
+      "iana": "America/Chicago",
+      "zones": [
+        {
+          "iana": "America/Chicago",
+          "label": "Iowa Time",
+          "cities": "Des Moines"
+        }
+      ],
+      "lat": 41.878,
+      "lon": -93.0977,
+      "dial_code": "+1",
+      "currency": "USD ($)",
+      "airport": "DSM",
+      "capital": "Des Moines",
+      "population": "3.2M",
+      "workweek": "Mon-Fri (08:30-17:00)",
+      "dst_rule": "2nd Sun Mar to 1st Sun Nov (CDT)",
+      "observes_dst": true,
+      "aliases": [
+        "Iowa",
+        "Iowa United States",
+        "Des Moines",
+        "DSM",
+        "IA",
+        "Central Time",
+        "CST",
+        "CDT"
+      ],
+      "unique_fact": "Iowa operates wholly on Central Time across Des Moines, Cedar Rapids, and Davenport.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/united-states/california/",
+        "/time/united-states/texas/",
+        "/time/united-states/florida/",
+        "/time/united-states/ohio/",
+        "/time/united-states/hawaii/"
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
+    },
+    {
+      "slug": "kansas",
+      "url": "/time/united-states/kansas/",
+      "kind": "region",
+      "name": "Kansas",
+      "full_name": "Kansas, United States",
+      "country": "United States",
+      "country_slug": "united-states",
+      "country_iso": "US",
+      "continent": "North America",
+      "iana": "America/Chicago",
+      "zones": [
+        {
+          "iana": "America/Chicago",
+          "label": "Central Time (CT)",
+          "cities": "Wichita, Topeka, Overland Park, Kansas City"
+        },
+        {
+          "iana": "America/Denver",
+          "label": "Mountain Time (MT)",
+          "cities": "Goodland, Sharon Springs, Tribune"
+        }
+      ],
+      "lat": 39.0119,
+      "lon": -98.4842,
+      "dial_code": "+1",
+      "currency": "USD ($)",
+      "airport": "ICT",
+      "capital": "Topeka",
+      "population": "2.9M",
+      "workweek": "Mon-Fri (08:30-17:00)",
+      "dst_rule": "2nd Sun Mar to 1st Sun Nov (CDT/MDT)",
+      "observes_dst": true,
+      "aliases": [
+        "Kansas",
+        "Kansas United States",
+        "Topeka",
+        "ICT",
+        "KS",
+        "Central Time",
+        "Mountain Time",
+        "CST",
+        "MST"
+      ],
+      "unique_fact": "Most of Kansas including Wichita, Topeka, and Kansas City runs on Central Time, while four western counties along the Colorado border use Mountain Time.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/united-states/california/",
+        "/time/united-states/texas/",
+        "/time/united-states/florida/",
+        "/time/united-states/ohio/",
+        "/time/united-states/hawaii/"
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
+    },
+    {
+      "slug": "kentucky",
+      "url": "/time/united-states/kentucky/",
+      "kind": "region",
+      "name": "Kentucky",
+      "full_name": "Kentucky, United States",
+      "country": "United States",
+      "country_slug": "united-states",
+      "country_iso": "US",
+      "continent": "North America",
+      "iana": "America/Kentucky/Louisville",
+      "zones": [
+        {
+          "iana": "America/Kentucky/Louisville",
+          "label": "Eastern Time (ET)",
+          "cities": "Louisville, Lexington, Frankfort, Covington"
+        },
+        {
+          "iana": "America/Chicago",
+          "label": "Central Time (CT)",
+          "cities": "Bowling Green, Owensboro, Paducah"
+        }
+      ],
+      "lat": 37.8393,
+      "lon": -84.27,
+      "dial_code": "+1",
+      "currency": "USD ($)",
+      "airport": "SDF",
+      "capital": "Frankfort",
+      "population": "4.5M",
+      "workweek": "Mon-Fri (08:30-17:00)",
+      "dst_rule": "2nd Sun Mar to 1st Sun Nov (EDT/CDT)",
+      "observes_dst": true,
+      "aliases": [
+        "Kentucky",
+        "Kentucky United States",
+        "Frankfort",
+        "SDF",
+        "KY",
+        "Eastern Time",
+        "Central Time",
+        "Louisville"
+      ],
+      "unique_fact": "Kentucky divides roughly down the middle between Eastern Time in Louisville and Lexington and Central Time across Bowling Green, Owensboro, and Paducah.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/united-states/california/",
+        "/time/united-states/texas/",
+        "/time/united-states/florida/",
+        "/time/united-states/ohio/",
+        "/time/united-states/hawaii/"
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
+    },
+    {
+      "slug": "louisiana",
+      "url": "/time/united-states/louisiana/",
+      "kind": "region",
+      "name": "Louisiana",
+      "full_name": "Louisiana, United States",
+      "country": "United States",
+      "country_slug": "united-states",
+      "country_iso": "US",
+      "continent": "North America",
+      "iana": "America/Chicago",
+      "zones": [
+        {
+          "iana": "America/Chicago",
+          "label": "Louisiana Time",
+          "cities": "Baton Rouge"
+        }
+      ],
+      "lat": 30.9843,
+      "lon": -91.9623,
+      "dial_code": "+1",
+      "currency": "USD ($)",
+      "airport": "MSY",
+      "capital": "Baton Rouge",
+      "population": "4.6M",
+      "workweek": "Mon-Fri (08:30-17:00)",
+      "dst_rule": "2nd Sun Mar to 1st Sun Nov (CDT)",
+      "observes_dst": true,
+      "aliases": [
+        "Louisiana",
+        "Louisiana United States",
+        "Baton Rouge",
+        "MSY",
+        "LA",
+        "Central Time",
+        "CST",
+        "CDT"
+      ],
+      "unique_fact": "Louisiana follows Central Time across New Orleans, Baton Rouge, and Shreveport, sitting directly along the 90th west reference meridian.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/united-states/california/",
+        "/time/united-states/texas/",
+        "/time/united-states/florida/",
+        "/time/united-states/ohio/",
+        "/time/united-states/hawaii/"
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
+    },
+    {
+      "slug": "maryland",
+      "url": "/time/united-states/maryland/",
+      "kind": "region",
+      "name": "Maryland",
+      "full_name": "Maryland, United States",
+      "country": "United States",
+      "country_slug": "united-states",
+      "country_iso": "US",
+      "continent": "North America",
+      "iana": "America/New_York",
+      "zones": [
+        {
+          "iana": "America/New_York",
+          "label": "Maryland Time",
+          "cities": "Annapolis"
+        }
+      ],
+      "lat": 39.0458,
+      "lon": -76.6413,
+      "dial_code": "+1",
+      "currency": "USD ($)",
+      "airport": "BWI",
+      "capital": "Annapolis",
+      "population": "6.2M",
+      "workweek": "Mon-Fri (09:00-17:30)",
+      "dst_rule": "2nd Sun Mar to 1st Sun Nov (EDT)",
+      "observes_dst": true,
+      "aliases": [
+        "Maryland",
+        "Maryland United States",
+        "Annapolis",
+        "BWI",
+        "MD",
+        "Eastern Time",
+        "EST",
+        "EDT"
+      ],
+      "unique_fact": "Maryland operates wholly on Eastern Time, aligning Baltimore and Annapolis directly with Washington DC federal schedules.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/united-states/california/",
+        "/time/united-states/texas/",
+        "/time/united-states/florida/",
+        "/time/united-states/ohio/",
+        "/time/united-states/hawaii/"
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
+    },
+    {
+      "slug": "massachusetts",
+      "url": "/time/united-states/massachusetts/",
+      "kind": "region",
+      "name": "Massachusetts",
+      "full_name": "Massachusetts, United States",
+      "country": "United States",
+      "country_slug": "united-states",
+      "country_iso": "US",
+      "continent": "North America",
+      "iana": "America/New_York",
+      "zones": [
+        {
+          "iana": "America/New_York",
+          "label": "Massachusetts Time",
+          "cities": "Boston"
+        }
+      ],
+      "lat": 42.4072,
+      "lon": -71.3824,
+      "dial_code": "+1",
+      "currency": "USD ($)",
+      "airport": "BOS",
+      "capital": "Boston",
+      "population": "7.0M",
+      "workweek": "Mon-Fri (09:00-17:30)",
+      "dst_rule": "2nd Sun Mar to 1st Sun Nov (EDT)",
+      "observes_dst": true,
+      "aliases": [
+        "Massachusetts",
+        "Massachusetts United States",
+        "Boston",
+        "BOS",
+        "MA",
+        "Eastern Time",
+        "EST",
+        "EDT"
+      ],
+      "unique_fact": "Massachusetts observes Eastern Time statewide, experiencing earlier sunrises than New York due to its eastern New England longitude.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/united-states/california/",
+        "/time/united-states/texas/",
+        "/time/united-states/florida/",
+        "/time/united-states/ohio/",
+        "/time/united-states/hawaii/"
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
+    },
+    {
+      "slug": "michigan",
+      "url": "/time/united-states/michigan/",
+      "kind": "region",
+      "name": "Michigan",
+      "full_name": "Michigan, United States",
+      "country": "United States",
+      "country_slug": "united-states",
+      "country_iso": "US",
+      "continent": "North America",
+      "iana": "America/Detroit",
+      "zones": [
+        {
+          "iana": "America/Detroit",
+          "label": "Eastern Time (ET)",
+          "cities": "Detroit, Grand Rapids, Ann Arbor, Lansing"
+        },
+        {
+          "iana": "America/Menominee",
+          "label": "Central Time (CT)",
+          "cities": "Iron Mountain, Menominee, Ironwood, Escanaba"
+        }
+      ],
+      "lat": 44.3148,
+      "lon": -85.6024,
+      "dial_code": "+1",
+      "currency": "USD ($)",
+      "airport": "DTW",
+      "capital": "Lansing",
+      "population": "10.0M",
+      "workweek": "Mon-Fri (08:30-17:00)",
+      "dst_rule": "2nd Sun Mar to 1st Sun Nov (EDT/CDT)",
+      "observes_dst": true,
+      "aliases": [
+        "Michigan",
+        "Michigan United States",
+        "Lansing",
+        "DTW",
+        "MI",
+        "Eastern Time",
+        "Central Time",
+        "Detroit",
+        "Upper Peninsula"
+      ],
+      "unique_fact": "Michigan's Lower Peninsula and most of the Upper Peninsula run on Eastern Time, while four western Upper Peninsula counties bordering Wisconsin observe Central Time.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/united-states/california/",
+        "/time/united-states/texas/",
+        "/time/united-states/florida/",
+        "/time/united-states/ohio/",
+        "/time/united-states/hawaii/"
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
+    },
+    {
+      "slug": "minnesota",
+      "url": "/time/united-states/minnesota/",
+      "kind": "region",
+      "name": "Minnesota",
+      "full_name": "Minnesota, United States",
+      "country": "United States",
+      "country_slug": "united-states",
+      "country_iso": "US",
+      "continent": "North America",
+      "iana": "America/Chicago",
+      "zones": [
+        {
+          "iana": "America/Chicago",
+          "label": "Minnesota Time",
+          "cities": "Saint Paul"
+        }
+      ],
+      "lat": 46.7296,
+      "lon": -94.6859,
+      "dial_code": "+1",
+      "currency": "USD ($)",
+      "airport": "MSP",
+      "capital": "Saint Paul",
+      "population": "5.7M",
+      "workweek": "Mon-Fri (08:30-17:00)",
+      "dst_rule": "2nd Sun Mar to 1st Sun Nov (CDT)",
+      "observes_dst": true,
+      "aliases": [
+        "Minnesota",
+        "Minnesota United States",
+        "Saint Paul",
+        "MSP",
+        "MN",
+        "Central Time",
+        "CST",
+        "CDT"
+      ],
+      "unique_fact": "Minnesota uses Central Time across Minneapolis, Saint Paul, and Duluth throughout the year.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/united-states/california/",
+        "/time/united-states/texas/",
+        "/time/united-states/florida/",
+        "/time/united-states/ohio/",
+        "/time/united-states/hawaii/"
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
+    },
+    {
+      "slug": "missouri",
+      "url": "/time/united-states/missouri/",
+      "kind": "region",
+      "name": "Missouri",
+      "full_name": "Missouri, United States",
+      "country": "United States",
+      "country_slug": "united-states",
+      "country_iso": "US",
+      "continent": "North America",
+      "iana": "America/Chicago",
+      "zones": [
+        {
+          "iana": "America/Chicago",
+          "label": "Missouri Time",
+          "cities": "Jefferson City"
+        }
+      ],
+      "lat": 37.9643,
+      "lon": -91.8318,
+      "dial_code": "+1",
+      "currency": "USD ($)",
+      "airport": "STL",
+      "capital": "Jefferson City",
+      "population": "6.2M",
+      "workweek": "Mon-Fri (08:30-17:00)",
+      "dst_rule": "2nd Sun Mar to 1st Sun Nov (CDT)",
+      "observes_dst": true,
+      "aliases": [
+        "Missouri",
+        "Missouri United States",
+        "Jefferson City",
+        "STL",
+        "MO",
+        "Central Time",
+        "CST",
+        "CDT"
+      ],
+      "unique_fact": "Missouri sits squarely inside the Central Time Zone from St. Louis along the Mississippi to Kansas City in the west.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/united-states/california/",
+        "/time/united-states/texas/",
+        "/time/united-states/florida/",
+        "/time/united-states/ohio/",
+        "/time/united-states/hawaii/"
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
+    },
+    {
+      "slug": "montana",
+      "url": "/time/united-states/montana/",
+      "kind": "region",
+      "name": "Montana",
+      "full_name": "Montana, United States",
+      "country": "United States",
+      "country_slug": "united-states",
+      "country_iso": "US",
+      "continent": "North America",
+      "iana": "America/Denver",
+      "zones": [
+        {
+          "iana": "America/Denver",
+          "label": "Montana Time",
+          "cities": "Helena"
+        }
+      ],
+      "lat": 46.8797,
+      "lon": -110.3626,
+      "dial_code": "+1",
+      "currency": "USD ($)",
+      "airport": "BZN",
+      "capital": "Helena",
+      "population": "1.1M",
+      "workweek": "Mon-Fri (08:30-17:00)",
+      "dst_rule": "2nd Sun Mar to 1st Sun Nov (MDT)",
+      "observes_dst": true,
+      "aliases": [
+        "Montana",
+        "Montana United States",
+        "Helena",
+        "BZN",
+        "MT",
+        "Mountain Time",
+        "MST",
+        "MDT"
+      ],
+      "unique_fact": "Montana observes Mountain Time across Billings, Missoula, Bozeman, and Helena all year.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/united-states/california/",
+        "/time/united-states/texas/",
+        "/time/united-states/florida/",
+        "/time/united-states/ohio/",
+        "/time/united-states/hawaii/"
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
+    },
+    {
+      "slug": "nebraska",
+      "url": "/time/united-states/nebraska/",
+      "kind": "region",
+      "name": "Nebraska",
+      "full_name": "Nebraska, United States",
+      "country": "United States",
+      "country_slug": "united-states",
+      "country_iso": "US",
+      "continent": "North America",
+      "iana": "America/Chicago",
+      "zones": [
+        {
+          "iana": "America/Chicago",
+          "label": "Central Time (CT)",
+          "cities": "Omaha, Lincoln, Grand Island, Kearney"
+        },
+        {
+          "iana": "America/Denver",
+          "label": "Mountain Time (MT)",
+          "cities": "Scottsbluff, Alliance, Sidney"
+        }
+      ],
+      "lat": 41.4925,
+      "lon": -99.9018,
+      "dial_code": "+1",
+      "currency": "USD ($)",
+      "airport": "OMA",
+      "capital": "Lincoln",
+      "population": "1.98M",
+      "workweek": "Mon-Fri (08:30-17:00)",
+      "dst_rule": "2nd Sun Mar to 1st Sun Nov (CDT/MDT)",
+      "observes_dst": true,
+      "aliases": [
+        "Nebraska",
+        "Nebraska United States",
+        "Lincoln",
+        "OMA",
+        "NE",
+        "Central Time",
+        "Mountain Time",
+        "CST",
+        "MST"
+      ],
+      "unique_fact": "Eastern and central Nebraska including Omaha and Lincoln keep Central Time, while the western Panhandle observes Mountain Time.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/united-states/california/",
+        "/time/united-states/texas/",
+        "/time/united-states/florida/",
+        "/time/united-states/ohio/",
+        "/time/united-states/hawaii/"
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
+    },
+    {
+      "slug": "nevada",
+      "url": "/time/united-states/nevada/",
+      "kind": "region",
+      "name": "Nevada",
+      "full_name": "Nevada, United States",
+      "country": "United States",
+      "country_slug": "united-states",
+      "country_iso": "US",
+      "continent": "North America",
+      "iana": "America/Los_Angeles",
+      "zones": [
+        {
+          "iana": "America/Los_Angeles",
+          "label": "Pacific Time (PT)",
+          "cities": "Las Vegas, Reno, Henderson, Carson City"
+        },
+        {
+          "iana": "America/Denver",
+          "label": "Mountain Time (MT)",
+          "cities": "West Wendover, Jackpot"
+        }
+      ],
+      "lat": 38.8026,
+      "lon": -116.4194,
+      "dial_code": "+1",
+      "currency": "USD ($)",
+      "airport": "LAS",
+      "capital": "Carson City",
+      "population": "3.2M",
+      "workweek": "Mon-Fri (09:00-17:30)",
+      "dst_rule": "2nd Sun Mar to 1st Sun Nov (PDT/MDT)",
+      "observes_dst": true,
+      "aliases": [
+        "Nevada",
+        "Nevada United States",
+        "Carson City",
+        "LAS",
+        "NV",
+        "Pacific Time",
+        "PST",
+        "PDT"
+      ],
+      "unique_fact": "Nearly all of Nevada including Las Vegas and Reno follows Pacific Time, with tiny border towns like West Wendover and Jackpot using Mountain Time.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/united-states/california/",
+        "/time/united-states/texas/",
+        "/time/united-states/florida/",
+        "/time/united-states/ohio/",
+        "/time/united-states/hawaii/"
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
+    },
+    {
+      "slug": "new-jersey",
+      "url": "/time/united-states/new-jersey/",
+      "kind": "region",
+      "name": "New Jersey",
+      "full_name": "New Jersey, United States",
+      "country": "United States",
+      "country_slug": "united-states",
+      "country_iso": "US",
+      "continent": "North America",
+      "iana": "America/New_York",
+      "zones": [
+        {
+          "iana": "America/New_York",
+          "label": "New Jersey Time",
+          "cities": "Trenton"
+        }
+      ],
+      "lat": 40.0583,
+      "lon": -74.4057,
+      "dial_code": "+1",
+      "currency": "USD ($)",
+      "airport": "EWR",
+      "capital": "Trenton",
+      "population": "9.3M",
+      "workweek": "Mon-Fri (09:00-17:30)",
+      "dst_rule": "2nd Sun Mar to 1st Sun Nov (EDT)",
+      "observes_dst": true,
+      "aliases": [
+        "New Jersey",
+        "New Jersey United States",
+        "Trenton",
+        "EWR",
+        "NJ",
+        "Eastern Time",
+        "EST",
+        "EDT"
+      ],
+      "unique_fact": "New Jersey operates wholly on Eastern Time, sharing metro commuter and financial schedules with New York and Philadelphia.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/united-states/california/",
+        "/time/united-states/texas/",
+        "/time/united-states/florida/",
+        "/time/united-states/ohio/",
+        "/time/united-states/hawaii/"
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
+    },
+    {
+      "slug": "north-carolina",
+      "url": "/time/united-states/north-carolina/",
+      "kind": "region",
+      "name": "North Carolina",
+      "full_name": "North Carolina, United States",
+      "country": "United States",
+      "country_slug": "united-states",
+      "country_iso": "US",
+      "continent": "North America",
+      "iana": "America/New_York",
+      "zones": [
+        {
+          "iana": "America/New_York",
+          "label": "North Carolina Time",
+          "cities": "Raleigh"
+        }
+      ],
+      "lat": 35.7596,
+      "lon": -79.0193,
+      "dial_code": "+1",
+      "currency": "USD ($)",
+      "airport": "CLT",
+      "capital": "Raleigh",
+      "population": "10.8M",
+      "workweek": "Mon-Fri (09:00-17:30)",
+      "dst_rule": "2nd Sun Mar to 1st Sun Nov (EDT)",
+      "observes_dst": true,
+      "aliases": [
+        "North Carolina",
+        "North Carolina United States",
+        "Raleigh",
+        "CLT",
+        "NC",
+        "Eastern Time",
+        "EST",
+        "EDT"
+      ],
+      "unique_fact": "North Carolina runs entirely on US Eastern Time across Charlotte, Raleigh, Durham, and Asheville.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/united-states/california/",
+        "/time/united-states/texas/",
+        "/time/united-states/florida/",
+        "/time/united-states/ohio/",
+        "/time/united-states/hawaii/"
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
+    },
+    {
+      "slug": "north-dakota",
+      "url": "/time/united-states/north-dakota/",
+      "kind": "region",
+      "name": "North Dakota",
+      "full_name": "North Dakota, United States",
+      "country": "United States",
+      "country_slug": "united-states",
+      "country_iso": "US",
+      "continent": "North America",
+      "iana": "America/Chicago",
+      "zones": [
+        {
+          "iana": "America/Chicago",
+          "label": "Central Time (CT)",
+          "cities": "Fargo, Bismarck, Grand Forks, Minot"
+        },
+        {
+          "iana": "America/Denver",
+          "label": "Mountain Time (MT)",
+          "cities": "Dickinson, Bowman, Beach"
+        }
+      ],
+      "lat": 47.5515,
+      "lon": -101.002,
+      "dial_code": "+1",
+      "currency": "USD ($)",
+      "airport": "FAR",
+      "capital": "Bismarck",
+      "population": "0.78M",
+      "workweek": "Mon-Fri (08:30-17:00)",
+      "dst_rule": "2nd Sun Mar to 1st Sun Nov (CDT/MDT)",
+      "observes_dst": true,
+      "aliases": [
+        "North Dakota",
+        "North Dakota United States",
+        "Bismarck",
+        "FAR",
+        "ND",
+        "Central Time",
+        "Mountain Time",
+        "CST",
+        "MST"
+      ],
+      "unique_fact": "Most of North Dakota including Fargo and Bismarck follows Central Time, while southwestern counties west of the Missouri River use Mountain Time.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/united-states/california/",
+        "/time/united-states/texas/",
+        "/time/united-states/florida/",
+        "/time/united-states/ohio/",
+        "/time/united-states/hawaii/"
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
+    },
+    {
+      "slug": "oklahoma",
+      "url": "/time/united-states/oklahoma/",
+      "kind": "region",
+      "name": "Oklahoma",
+      "full_name": "Oklahoma, United States",
+      "country": "United States",
+      "country_slug": "united-states",
+      "country_iso": "US",
+      "continent": "North America",
+      "iana": "America/Chicago",
+      "zones": [
+        {
+          "iana": "America/Chicago",
+          "label": "Oklahoma Time",
+          "cities": "Oklahoma City"
+        }
+      ],
+      "lat": 35.4676,
+      "lon": -97.5164,
+      "dial_code": "+1",
+      "currency": "USD ($)",
+      "airport": "OKC",
+      "capital": "Oklahoma City",
+      "population": "4.0M",
+      "workweek": "Mon-Fri (08:30-17:00)",
+      "dst_rule": "2nd Sun Mar to 1st Sun Nov (CDT)",
+      "observes_dst": true,
+      "aliases": [
+        "Oklahoma",
+        "Oklahoma United States",
+        "Oklahoma City",
+        "OKC",
+        "OK",
+        "Central Time",
+        "CST",
+        "CDT"
+      ],
+      "unique_fact": "Oklahoma observes Central Time statewide across Oklahoma City and Tulsa, except the tiny border town of Kenton which informally uses Mountain Time.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/united-states/california/",
+        "/time/united-states/texas/",
+        "/time/united-states/florida/",
+        "/time/united-states/ohio/",
+        "/time/united-states/hawaii/"
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
+    },
+    {
+      "slug": "pennsylvania",
+      "url": "/time/united-states/pennsylvania/",
+      "kind": "region",
+      "name": "Pennsylvania",
+      "full_name": "Pennsylvania, United States",
+      "country": "United States",
+      "country_slug": "united-states",
+      "country_iso": "US",
+      "continent": "North America",
+      "iana": "America/New_York",
+      "zones": [
+        {
+          "iana": "America/New_York",
+          "label": "Pennsylvania Time",
+          "cities": "Harrisburg"
+        }
+      ],
+      "lat": 41.2033,
+      "lon": -77.1945,
+      "dial_code": "+1",
+      "currency": "USD ($)",
+      "airport": "PHL",
+      "capital": "Harrisburg",
+      "population": "13.0M",
+      "workweek": "Mon-Fri (09:00-17:30)",
+      "dst_rule": "2nd Sun Mar to 1st Sun Nov (EDT)",
+      "observes_dst": true,
+      "aliases": [
+        "Pennsylvania",
+        "Pennsylvania United States",
+        "Harrisburg",
+        "PHL",
+        "PA",
+        "Eastern Time",
+        "EST",
+        "EDT"
+      ],
+      "unique_fact": "Pennsylvania operates wholly on US Eastern Time, anchored on the 75th west meridian passing right through Philadelphia.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/united-states/california/",
+        "/time/united-states/texas/",
+        "/time/united-states/florida/",
+        "/time/united-states/ohio/",
+        "/time/united-states/hawaii/"
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
+    },
+    {
+      "slug": "south-carolina",
+      "url": "/time/united-states/south-carolina/",
+      "kind": "region",
+      "name": "South Carolina",
+      "full_name": "South Carolina, United States",
+      "country": "United States",
+      "country_slug": "united-states",
+      "country_iso": "US",
+      "continent": "North America",
+      "iana": "America/New_York",
+      "zones": [
+        {
+          "iana": "America/New_York",
+          "label": "South Carolina Time",
+          "cities": "Columbia"
+        }
+      ],
+      "lat": 33.8361,
+      "lon": -81.1637,
+      "dial_code": "+1",
+      "currency": "USD ($)",
+      "airport": "CHS",
+      "capital": "Columbia",
+      "population": "5.4M",
+      "workweek": "Mon-Fri (09:00-17:30)",
+      "dst_rule": "2nd Sun Mar to 1st Sun Nov (EDT)",
+      "observes_dst": true,
+      "aliases": [
+        "South Carolina",
+        "South Carolina United States",
+        "Columbia",
+        "CHS",
+        "SC",
+        "Eastern Time",
+        "EST",
+        "EDT"
+      ],
+      "unique_fact": "South Carolina runs on US Eastern Time statewide across Charleston, Columbia, and Greenville.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/united-states/california/",
+        "/time/united-states/texas/",
+        "/time/united-states/florida/",
+        "/time/united-states/ohio/",
+        "/time/united-states/hawaii/"
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
+    },
+    {
+      "slug": "tennessee",
+      "url": "/time/united-states/tennessee/",
+      "kind": "region",
+      "name": "Tennessee",
+      "full_name": "Tennessee, United States",
+      "country": "United States",
+      "country_slug": "united-states",
+      "country_iso": "US",
+      "continent": "North America",
+      "iana": "America/Chicago",
+      "zones": [
+        {
+          "iana": "America/Chicago",
+          "label": "Central Time (CT)",
+          "cities": "Nashville, Memphis, Clarksville, Murfreesboro"
+        },
+        {
+          "iana": "America/New_York",
+          "label": "Eastern Time (ET)",
+          "cities": "Knoxville, Chattanooga, Johnson City"
+        }
+      ],
+      "lat": 35.5175,
+      "lon": -86.5804,
+      "dial_code": "+1",
+      "currency": "USD ($)",
+      "airport": "BNA",
+      "capital": "Nashville",
+      "population": "7.1M",
+      "workweek": "Mon-Fri (08:30-17:00)",
+      "dst_rule": "2nd Sun Mar to 1st Sun Nov (CDT/EDT)",
+      "observes_dst": true,
+      "aliases": [
+        "Tennessee",
+        "Tennessee United States",
+        "Nashville",
+        "BNA",
+        "TN",
+        "Central Time",
+        "Eastern Time",
+        "CST",
+        "EST"
+      ],
+      "unique_fact": "Tennessee splits into two time zones: Middle and West Tennessee including Nashville and Memphis keep Central Time, while East Tennessee including Knoxville and Chattanooga runs on Eastern Time.",
+      "related_urls": [
+        "/time/united-states/",
+        "/time/united-states/california/",
+        "/time/united-states/texas/",
+        "/time/united-states/florida/",
+        "/time/united-states/ohio/",
+        "/time/united-states/hawaii/"
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
+    },
+    {
+      "slug": "scotland",
+      "url": "/time/united-kingdom/scotland/",
+      "kind": "region",
+      "name": "Scotland",
+      "full_name": "Scotland, United Kingdom",
+      "country": "United Kingdom",
+      "country_slug": "united-kingdom",
+      "country_iso": "GB",
+      "continent": "Europe",
+      "iana": "Europe/London",
+      "zones": [
+        {
+          "iana": "Europe/London",
+          "label": "Scotland Time",
+          "cities": "Edinburgh"
+        }
+      ],
+      "lat": 56.4907,
+      "lon": -4.2026,
+      "dial_code": "+44",
+      "currency": "GBP (Pound)",
+      "airport": "EDI",
+      "capital": "Edinburgh",
+      "population": "5.4M",
+      "workweek": "Mon-Fri (09:00-17:30)",
+      "dst_rule": "Last Sun Mar to Last Sun Oct (BST)",
+      "observes_dst": true,
+      "aliases": [
+        "Scotland",
+        "Scotland United Kingdom",
+        "Edinburgh",
+        "EDI",
+        "Scotland UK",
+        "GMT",
+        "BST",
+        "Glasgow"
+      ],
+      "unique_fact": "Scotland observes Greenwich Mean Time (UTC+00:00) in winter and British Summer Time (UTC+01:00) from March to October, experiencing extended northern summer twilight past 22:00.",
+      "related_urls": [
+        "/time/united-kingdom/",
+        "/time/london/",
+        "/time/liverpool/",
+        "/time/manchester/",
+        "/time/birmingham/",
+        "/time/newcastle/"
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
     },
     {
       "slug": "queensland",
@@ -6502,7 +8499,9 @@
         "/time/australia/western-australia/",
         "/time/sydney/",
         "/time/melbourne/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
     },
     {
       "slug": "victoria",
@@ -6549,7 +8548,9 @@
         "/time/australia/western-australia/",
         "/time/sydney/",
         "/time/melbourne/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
     },
     {
       "slug": "new-south-wales",
@@ -6606,7 +8607,9 @@
         "/time/australia/western-australia/",
         "/time/sydney/",
         "/time/melbourne/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
     },
     {
       "slug": "western-australia",
@@ -6653,7 +8656,9 @@
         "/time/australia/new-south-wales/",
         "/time/sydney/",
         "/time/melbourne/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
     },
     {
       "slug": "ontario",
@@ -6705,7 +8710,9 @@
         "/time/canada/alberta/",
         "/time/vancouver/",
         "/time/toronto/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
     },
     {
       "slug": "quebec",
@@ -6753,7 +8760,9 @@
         "/time/canada/alberta/",
         "/time/vancouver/",
         "/time/toronto/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
     },
     {
       "slug": "british-columbia",
@@ -6811,7 +8820,9 @@
         "/time/canada/alberta/",
         "/time/vancouver/",
         "/time/toronto/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
     },
     {
       "slug": "alberta",
@@ -6859,7 +8870,9 @@
         "/time/canada/british-columbia/",
         "/time/vancouver/",
         "/time/toronto/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "state_or_region"
     },
     {
       "slug": "london",
@@ -6904,12 +8917,23 @@
       "unique_fact": "London anchors the Prime Meridian at Greenwich, where global UTC calculations originate before British Summer Time adds one hour each spring.",
       "related_urls": [
         "/time/united-kingdom/",
+        "/time/united-kingdom/scotland/",
         "/time/liverpool/",
         "/time/manchester/",
         "/time/birmingham/",
-        "/time/newcastle/",
-        "/time/edinburgh/"
-      ]
+        "/time/newcastle/"
+      ],
+      "tier": "tier1",
+      "archetype": "global_hub_city",
+      "disambig": {
+        "label": "Explore all United Kingdom zones, cities, and Crown Dependencies",
+        "url": "/time/united-kingdom/"
+      },
+      "market": {
+        "exchange": "LSE (London Stock Exchange)",
+        "hours": "08:00-16:30",
+        "days": "Mon-Fri"
+      }
     },
     {
       "slug": "new-york",
@@ -6961,7 +8985,14 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier1",
+      "archetype": "global_hub_city",
+      "market": {
+        "exchange": "NYSE & NASDAQ",
+        "hours": "09:30-16:00",
+        "days": "Mon-Fri"
+      }
     },
     {
       "slug": "houston",
@@ -7010,7 +9041,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier1",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "dubai",
@@ -7057,7 +9090,14 @@
         "/time/doha/",
         "/time/jerusalem/",
         "/time/riyadh/"
-      ]
+      ],
+      "tier": "tier1",
+      "archetype": "global_hub_city",
+      "market": {
+        "exchange": "DFM (Dubai Financial Market)",
+        "hours": "10:00-15:00",
+        "days": "Mon-Fri"
+      }
     },
     {
       "slug": "los-angeles",
@@ -7106,7 +9146,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier1",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "las-vegas",
@@ -7155,7 +9197,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "vancouver",
@@ -7203,7 +9247,9 @@
         "/time/canada/british-columbia/",
         "/time/canada/alberta/",
         "/time/toronto/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "chicago",
@@ -7252,7 +9298,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier1",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "paris",
@@ -7301,7 +9349,14 @@
         "/time/rome/",
         "/time/moscow/",
         "/time/liverpool/"
-      ]
+      ],
+      "tier": "tier1",
+      "archetype": "global_hub_city",
+      "market": {
+        "exchange": "Euronext Paris",
+        "hours": "09:00-17:30",
+        "days": "Mon-Fri"
+      }
     },
     {
       "slug": "tokyo",
@@ -7349,7 +9404,14 @@
         "/time/bangkok/",
         "/time/mumbai/",
         "/time/beijing/"
-      ]
+      ],
+      "tier": "tier1",
+      "archetype": "global_hub_city",
+      "market": {
+        "exchange": "TSE (Tokyo Stock Exchange)",
+        "hours": "09:00-15:30",
+        "days": "Mon-Fri"
+      }
     },
     {
       "slug": "mexico-city",
@@ -7392,11 +9454,13 @@
       "related_urls": [
         "/time/mexico/",
         "/time/cancun/",
+        "/time/puerto-vallarta/",
+        "/time/guadalajara/",
         "/time/new-york/",
-        "/time/houston/",
-        "/time/los-angeles/",
-        "/time/las-vegas/"
-      ]
+        "/time/houston/"
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "zurich",
@@ -7443,7 +9507,14 @@
         "/time/paris/",
         "/time/rome/",
         "/time/moscow/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city",
+      "market": {
+        "exchange": "SIX Swiss Exchange",
+        "hours": "09:00-17:30",
+        "days": "Mon-Fri"
+      }
     },
     {
       "slug": "rome",
@@ -7492,7 +9563,9 @@
         "/time/paris/",
         "/time/zurich/",
         "/time/moscow/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "istanbul",
@@ -7539,7 +9612,9 @@
         "/time/abu-dhabi/",
         "/time/jerusalem/",
         "/time/riyadh/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "washington-dc",
@@ -7589,7 +9664,13 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city",
+      "disambig": {
+        "label": "Looking for Washington State on the US West Coast (Pacific Time)?",
+        "url": "/time/united-states/washington/"
+      }
     },
     {
       "slug": "toronto",
@@ -7638,7 +9719,14 @@
         "/time/canada/british-columbia/",
         "/time/canada/alberta/",
         "/time/vancouver/"
-      ]
+      ],
+      "tier": "tier1",
+      "archetype": "global_hub_city",
+      "market": {
+        "exchange": "TSX (Toronto Stock Exchange)",
+        "hours": "09:30-16:00",
+        "days": "Mon-Fri"
+      }
     },
     {
       "slug": "sydney",
@@ -7685,7 +9773,14 @@
         "/time/australia/new-south-wales/",
         "/time/australia/western-australia/",
         "/time/melbourne/"
-      ]
+      ],
+      "tier": "tier1",
+      "archetype": "global_hub_city",
+      "market": {
+        "exchange": "ASX",
+        "hours": "10:00-16:00",
+        "days": "Mon-Fri"
+      }
     },
     {
       "slug": "melbourne",
@@ -7732,7 +9827,9 @@
         "/time/australia/new-south-wales/",
         "/time/australia/western-australia/",
         "/time/sydney/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "rio-de-janeiro",
@@ -7780,7 +9877,9 @@
         "/time/buenos-aires/",
         "/time/santiago/",
         "/time/bogota/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "dallas",
@@ -7828,7 +9927,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "brisbane",
@@ -7875,7 +9976,9 @@
         "/time/australia/new-south-wales/",
         "/time/australia/western-australia/",
         "/time/sydney/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "delhi",
@@ -7923,7 +10026,9 @@
         "/time/bengaluru/",
         "/time/pune/",
         "/time/kolkata/"
-      ]
+      ],
+      "tier": "tier1",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "orlando",
@@ -7971,7 +10076,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "moscow",
@@ -8019,7 +10126,9 @@
         "/time/zurich/",
         "/time/rome/",
         "/time/liverpool/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "perth",
@@ -8066,7 +10175,9 @@
         "/time/australia/new-south-wales/",
         "/time/australia/western-australia/",
         "/time/sydney/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "cancun",
@@ -8109,11 +10220,13 @@
       "related_urls": [
         "/time/mexico/",
         "/time/mexico-city/",
+        "/time/puerto-vallarta/",
+        "/time/guadalajara/",
         "/time/new-york/",
-        "/time/houston/",
-        "/time/los-angeles/",
-        "/time/las-vegas/"
-      ]
+        "/time/houston/"
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "honolulu",
@@ -8161,7 +10274,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "doha",
@@ -8207,7 +10322,9 @@
         "/time/abu-dhabi/",
         "/time/jerusalem/",
         "/time/riyadh/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "bangkok",
@@ -8254,7 +10371,9 @@
         "/time/mumbai/",
         "/time/beijing/",
         "/time/hyderabad/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "liverpool",
@@ -8297,12 +10416,18 @@
       "unique_fact": "Liverpool shares Greenwich Mean Time and British Summer Time with London while sitting three degrees west, giving slightly later evening sunsets.",
       "related_urls": [
         "/time/united-kingdom/",
+        "/time/united-kingdom/scotland/",
         "/time/london/",
         "/time/manchester/",
         "/time/birmingham/",
-        "/time/newcastle/",
-        "/time/edinburgh/"
-      ]
+        "/time/newcastle/"
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city",
+      "disambig": {
+        "label": "Looking for Sydney / New South Wales time (including Liverpool, NSW, Australia)?",
+        "url": "/time/australia/new-south-wales/"
+      }
     },
     {
       "slug": "montreal",
@@ -8351,7 +10476,9 @@
         "/time/canada/british-columbia/",
         "/time/canada/alberta/",
         "/time/vancouver/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "sao-paulo",
@@ -8399,7 +10526,14 @@
         "/time/buenos-aires/",
         "/time/santiago/",
         "/time/bogota/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city",
+      "market": {
+        "exchange": "B3 (Brasil Bolsa Balcao)",
+        "hours": "10:00-17:00",
+        "days": "Mon-Fri"
+      }
     },
     {
       "slug": "denver",
@@ -8447,7 +10581,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "miami",
@@ -8495,7 +10631,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "mumbai",
@@ -8542,7 +10680,14 @@
         "/time/bengaluru/",
         "/time/pune/",
         "/time/kolkata/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city",
+      "market": {
+        "exchange": "NSE & BSE",
+        "hours": "09:15-15:30",
+        "days": "Mon-Fri"
+      }
     },
     {
       "slug": "dublin",
@@ -8589,7 +10734,9 @@
         "/time/zurich/",
         "/time/rome/",
         "/time/moscow/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "calgary",
@@ -8637,7 +10784,9 @@
         "/time/canada/british-columbia/",
         "/time/canada/alberta/",
         "/time/vancouver/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "berlin",
@@ -8684,7 +10833,9 @@
         "/time/london/",
         "/time/paris/",
         "/time/zurich/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "atlanta",
@@ -8732,7 +10883,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "frankfurt",
@@ -8779,7 +10932,14 @@
         "/time/london/",
         "/time/paris/",
         "/time/zurich/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city",
+      "market": {
+        "exchange": "Frankfurt XETRA",
+        "hours": "09:00-17:30",
+        "days": "Mon-Fri"
+      }
     },
     {
       "slug": "seattle",
@@ -8827,7 +10987,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "beijing",
@@ -8875,7 +11037,9 @@
         "/time/tokyo/",
         "/time/delhi/",
         "/time/bangkok/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "ottawa",
@@ -8923,7 +11087,9 @@
         "/time/canada/british-columbia/",
         "/time/canada/alberta/",
         "/time/vancouver/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "hyderabad",
@@ -8969,7 +11135,9 @@
         "/time/bengaluru/",
         "/time/pune/",
         "/time/kolkata/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "phoenix",
@@ -9016,7 +11184,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "barcelona",
@@ -9063,7 +11233,9 @@
         "/time/paris/",
         "/time/zurich/",
         "/time/rome/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "jakarta",
@@ -9110,7 +11282,9 @@
         "/time/delhi/",
         "/time/bangkok/",
         "/time/mumbai/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "indianapolis",
@@ -9158,7 +11332,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "cairo",
@@ -9205,7 +11381,9 @@
         "/time/nairobi/",
         "/time/maputo/",
         "/time/accra/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "boston",
@@ -9253,7 +11431,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "san-francisco",
@@ -9302,7 +11482,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "austin",
@@ -9350,7 +11532,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "lagos",
@@ -9396,7 +11580,9 @@
         "/time/nairobi/",
         "/time/maputo/",
         "/time/accra/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "auckland",
@@ -9443,7 +11629,9 @@
         "/time/melbourne/",
         "/time/brisbane/",
         "/time/perth/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "abu-dhabi",
@@ -9490,7 +11678,9 @@
         "/time/doha/",
         "/time/jerusalem/",
         "/time/riyadh/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "wellington",
@@ -9537,7 +11727,9 @@
         "/time/melbourne/",
         "/time/brisbane/",
         "/time/perth/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "johannesburg",
@@ -9584,7 +11776,9 @@
         "/time/lagos/",
         "/time/nairobi/",
         "/time/maputo/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "bali",
@@ -9631,7 +11825,9 @@
         "/time/delhi/",
         "/time/bangkok/",
         "/time/mumbai/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "jerusalem",
@@ -9679,7 +11875,9 @@
         "/time/istanbul/",
         "/time/doha/",
         "/time/abu-dhabi/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "winnipeg",
@@ -9727,7 +11925,9 @@
         "/time/canada/british-columbia/",
         "/time/canada/alberta/",
         "/time/vancouver/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "vienna",
@@ -9774,7 +11974,9 @@
         "/time/zurich/",
         "/time/rome/",
         "/time/moscow/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "milan",
@@ -9823,7 +12025,9 @@
         "/time/paris/",
         "/time/zurich/",
         "/time/moscow/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "shanghai",
@@ -9870,7 +12074,14 @@
         "/time/tokyo/",
         "/time/delhi/",
         "/time/bangkok/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city",
+      "market": {
+        "exchange": "SSE (Shanghai Stock Exchange)",
+        "hours": "09:30-15:00",
+        "days": "Mon-Fri"
+      }
     },
     {
       "slug": "nairobi",
@@ -9916,7 +12127,9 @@
         "/time/johannesburg/",
         "/time/maputo/",
         "/time/accra/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "osaka",
@@ -9964,7 +12177,9 @@
         "/time/bangkok/",
         "/time/mumbai/",
         "/time/beijing/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "bengaluru",
@@ -10011,7 +12226,9 @@
         "/time/hyderabad/",
         "/time/pune/",
         "/time/kolkata/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "manchester",
@@ -10054,12 +12271,14 @@
       "unique_fact": "Manchester operates on Greenwich Mean Time in winter and British Summer Time from late March to late October.",
       "related_urls": [
         "/time/united-kingdom/",
+        "/time/united-kingdom/scotland/",
         "/time/london/",
         "/time/liverpool/",
         "/time/birmingham/",
-        "/time/newcastle/",
-        "/time/edinburgh/"
-      ]
+        "/time/newcastle/"
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "athens",
@@ -10106,7 +12325,9 @@
         "/time/zurich/",
         "/time/rome/",
         "/time/moscow/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "xiamen",
@@ -10152,7 +12373,9 @@
         "/time/tokyo/",
         "/time/delhi/",
         "/time/bangkok/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "birmingham",
@@ -10195,12 +12418,14 @@
       "unique_fact": "Birmingham sits in the English Midlands on GMT in winter and British Summer Time in summer.",
       "related_urls": [
         "/time/united-kingdom/",
+        "/time/united-kingdom/scotland/",
         "/time/london/",
         "/time/liverpool/",
         "/time/manchester/",
-        "/time/newcastle/",
-        "/time/edinburgh/"
-      ]
+        "/time/newcastle/"
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "pune",
@@ -10246,7 +12471,9 @@
         "/time/hyderabad/",
         "/time/bengaluru/",
         "/time/kolkata/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "riyadh",
@@ -10293,7 +12520,9 @@
         "/time/istanbul/",
         "/time/doha/",
         "/time/abu-dhabi/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "madrid",
@@ -10340,7 +12569,9 @@
         "/time/paris/",
         "/time/zurich/",
         "/time/rome/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "hanoi",
@@ -10386,7 +12617,9 @@
         "/time/delhi/",
         "/time/bangkok/",
         "/time/mumbai/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "nashville",
@@ -10434,7 +12667,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "karachi",
@@ -10480,7 +12715,9 @@
         "/time/tokyo/",
         "/time/delhi/",
         "/time/bangkok/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "helsinki",
@@ -10527,7 +12764,9 @@
         "/time/zurich/",
         "/time/rome/",
         "/time/moscow/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "amsterdam",
@@ -10574,7 +12813,9 @@
         "/time/zurich/",
         "/time/rome/",
         "/time/moscow/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "seoul",
@@ -10622,7 +12863,9 @@
         "/time/bangkok/",
         "/time/mumbai/",
         "/time/beijing/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "manila",
@@ -10669,7 +12912,9 @@
         "/time/bangkok/",
         "/time/mumbai/",
         "/time/beijing/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "lahore",
@@ -10715,7 +12960,9 @@
         "/time/tokyo/",
         "/time/delhi/",
         "/time/bangkok/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "detroit",
@@ -10763,7 +13010,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "adelaide",
@@ -10811,7 +13060,9 @@
         "/time/australia/new-south-wales/",
         "/time/australia/western-australia/",
         "/time/sydney/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "tampa",
@@ -10859,7 +13110,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "maputo",
@@ -10905,7 +13158,9 @@
         "/time/johannesburg/",
         "/time/nairobi/",
         "/time/accra/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "jeddah",
@@ -10952,7 +13207,9 @@
         "/time/istanbul/",
         "/time/doha/",
         "/time/abu-dhabi/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "kolkata",
@@ -10999,7 +13256,9 @@
         "/time/hyderabad/",
         "/time/bengaluru/",
         "/time/pune/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "portland",
@@ -11047,7 +13306,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "bucharest",
@@ -11095,7 +13356,9 @@
         "/time/zurich/",
         "/time/rome/",
         "/time/moscow/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "accra",
@@ -11141,7 +13404,9 @@
         "/time/johannesburg/",
         "/time/nairobi/",
         "/time/maputo/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "zagreb",
@@ -11188,7 +13453,9 @@
         "/time/zurich/",
         "/time/rome/",
         "/time/moscow/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "munich",
@@ -11235,7 +13502,9 @@
         "/time/london/",
         "/time/paris/",
         "/time/zurich/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "newcastle",
@@ -11278,12 +13547,14 @@
       "unique_fact": "Newcastle upon Tyne keeps Greenwich Mean Time in winter and British Summer Time in summer, with long northern evenings in June.",
       "related_urls": [
         "/time/united-kingdom/",
+        "/time/united-kingdom/scotland/",
         "/time/london/",
         "/time/liverpool/",
         "/time/manchester/",
-        "/time/birmingham/",
-        "/time/edinburgh/"
-      ]
+        "/time/birmingham/"
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "lisbon",
@@ -11330,7 +13601,9 @@
         "/time/zurich/",
         "/time/rome/",
         "/time/moscow/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "yerevan",
@@ -11376,7 +13649,9 @@
         "/time/bangkok/",
         "/time/mumbai/",
         "/time/beijing/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "kuala-lumpur",
@@ -11423,7 +13698,9 @@
         "/time/bangkok/",
         "/time/mumbai/",
         "/time/beijing/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "tel-aviv",
@@ -11470,7 +13747,9 @@
         "/time/istanbul/",
         "/time/doha/",
         "/time/abu-dhabi/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "warsaw",
@@ -11517,7 +13796,9 @@
         "/time/zurich/",
         "/time/rome/",
         "/time/moscow/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "sacramento",
@@ -11565,7 +13846,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "philadelphia",
@@ -11613,7 +13896,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "chennai",
@@ -11660,7 +13945,9 @@
         "/time/hyderabad/",
         "/time/bengaluru/",
         "/time/pune/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "islamabad",
@@ -11706,7 +13993,9 @@
         "/time/tokyo/",
         "/time/delhi/",
         "/time/bangkok/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "san-diego",
@@ -11754,7 +14043,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "kyiv",
@@ -11802,7 +14093,9 @@
         "/time/zurich/",
         "/time/rome/",
         "/time/moscow/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "ho-chi-minh-city",
@@ -11850,7 +14143,9 @@
         "/time/delhi/",
         "/time/bangkok/",
         "/time/mumbai/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "dhaka",
@@ -11896,7 +14191,9 @@
         "/time/bangkok/",
         "/time/mumbai/",
         "/time/beijing/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "edinburgh",
@@ -11940,12 +14237,14 @@
       "unique_fact": "Edinburgh shares GMT and British Summer Time with London, enjoying over seventeen hours of daylight near the summer solstice.",
       "related_urls": [
         "/time/united-kingdom/",
+        "/time/united-kingdom/scotland/",
         "/time/london/",
         "/time/liverpool/",
         "/time/manchester/",
-        "/time/birmingham/",
-        "/time/newcastle/"
-      ]
+        "/time/birmingham/"
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "glasgow",
@@ -11989,12 +14288,14 @@
       "unique_fact": "Glasgow runs on UK time (GMT/BST), with western Scottish twilight extending past 22:00 in late June.",
       "related_urls": [
         "/time/united-kingdom/",
+        "/time/united-kingdom/scotland/",
         "/time/london/",
         "/time/liverpool/",
         "/time/manchester/",
-        "/time/birmingham/",
-        "/time/newcastle/"
-      ]
+        "/time/birmingham/"
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "oslo",
@@ -12041,7 +14342,9 @@
         "/time/zurich/",
         "/time/rome/",
         "/time/moscow/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "prague",
@@ -12088,7 +14391,9 @@
         "/time/zurich/",
         "/time/rome/",
         "/time/moscow/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "lima",
@@ -12134,7 +14439,9 @@
         "/time/buenos-aires/",
         "/time/santiago/",
         "/time/bogota/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "geneva",
@@ -12181,7 +14488,9 @@
         "/time/paris/",
         "/time/rome/",
         "/time/moscow/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "jaipur",
@@ -12227,7 +14536,9 @@
         "/time/hyderabad/",
         "/time/bengaluru/",
         "/time/pune/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "kathmandu",
@@ -12273,7 +14584,9 @@
         "/time/bangkok/",
         "/time/mumbai/",
         "/time/beijing/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "cape-town",
@@ -12319,7 +14632,9 @@
         "/time/lagos/",
         "/time/nairobi/",
         "/time/maputo/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "buenos-aires",
@@ -12367,7 +14682,9 @@
         "/time/lima/",
         "/time/santiago/",
         "/time/bogota/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "budapest",
@@ -12414,7 +14731,9 @@
         "/time/zurich/",
         "/time/rome/",
         "/time/moscow/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "salt-lake-city",
@@ -12462,7 +14781,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "anchorage",
@@ -12510,7 +14831,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "santiago",
@@ -12557,7 +14880,9 @@
         "/time/lima/",
         "/time/buenos-aires/",
         "/time/bogota/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "bogota",
@@ -12603,7 +14928,9 @@
         "/time/lima/",
         "/time/buenos-aires/",
         "/time/santiago/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "new-orleans",
@@ -12652,7 +14979,9 @@
         "/time/united-states/florida/",
         "/time/united-states/ohio/",
         "/time/united-states/hawaii/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "brussels",
@@ -12699,7 +15028,9 @@
         "/time/zurich/",
         "/time/rome/",
         "/time/moscow/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "ahmedabad",
@@ -12745,7 +15076,9 @@
         "/time/hyderabad/",
         "/time/bengaluru/",
         "/time/pune/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "copenhagen",
@@ -12792,7 +15125,9 @@
         "/time/zurich/",
         "/time/rome/",
         "/time/moscow/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "stockholm",
@@ -12840,7 +15175,9 @@
         "/time/zurich/",
         "/time/rome/",
         "/time/moscow/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "reykjavik",
@@ -12887,7 +15224,9 @@
         "/time/zurich/",
         "/time/rome/",
         "/time/moscow/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "colombo",
@@ -12933,7 +15272,9 @@
         "/time/bangkok/",
         "/time/mumbai/",
         "/time/beijing/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "addis-ababa",
@@ -12979,7 +15320,9 @@
         "/time/johannesburg/",
         "/time/nairobi/",
         "/time/maputo/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "casablanca",
@@ -13026,7 +15369,9 @@
         "/time/johannesburg/",
         "/time/nairobi/",
         "/time/maputo/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     },
     {
       "slug": "taipei",
@@ -13072,7 +15417,107 @@
         "/time/bangkok/",
         "/time/mumbai/",
         "/time/beijing/"
-      ]
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
+    },
+    {
+      "slug": "puerto-vallarta",
+      "url": "/time/puerto-vallarta/",
+      "kind": "city",
+      "name": "Puerto Vallarta",
+      "full_name": "Puerto Vallarta, Mexico",
+      "country": "Mexico",
+      "country_slug": "mexico",
+      "country_iso": "MX",
+      "continent": "North America",
+      "iana": "America/Mexico_City",
+      "zones": [
+        {
+          "iana": "America/Mexico_City",
+          "label": "Puerto Vallarta Local Time",
+          "cities": "Puerto Vallarta"
+        }
+      ],
+      "lat": 20.6534,
+      "lon": -105.2253,
+      "dial_code": "+52",
+      "currency": "MXN ($)",
+      "airport": "PVR",
+      "capital": "Mexico City",
+      "population": "0.29M",
+      "workweek": "Mon-Fri (09:00-18:00)",
+      "dst_rule": "No DST (Fixed CST UTC-06:00 since 2022)",
+      "observes_dst": false,
+      "aliases": [
+        "Puerto Vallarta",
+        "puerto vallarta",
+        "Mexico",
+        "MX",
+        "PVR",
+        "Jalisco",
+        "CST"
+      ],
+      "unique_fact": "Located on Mexico's Pacific coast in Jalisco, Puerto Vallarta uses fixed Central Standard Time (UTC-06:00) despite neighboring Bahia de Banderas sitting in Nayarit's Mountain zone.",
+      "related_urls": [
+        "/time/mexico/",
+        "/time/mexico-city/",
+        "/time/cancun/",
+        "/time/guadalajara/",
+        "/time/new-york/",
+        "/time/houston/"
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
+    },
+    {
+      "slug": "guadalajara",
+      "url": "/time/guadalajara/",
+      "kind": "city",
+      "name": "Guadalajara",
+      "full_name": "Guadalajara, Mexico",
+      "country": "Mexico",
+      "country_slug": "mexico",
+      "country_iso": "MX",
+      "continent": "North America",
+      "iana": "America/Mexico_City",
+      "zones": [
+        {
+          "iana": "America/Mexico_City",
+          "label": "Guadalajara Local Time",
+          "cities": "Guadalajara"
+        }
+      ],
+      "lat": 20.6597,
+      "lon": -103.3496,
+      "dial_code": "+52",
+      "currency": "MXN ($)",
+      "airport": "GDL",
+      "capital": "Mexico City",
+      "population": "1.4M",
+      "workweek": "Mon-Fri (09:00-18:00)",
+      "dst_rule": "No DST (Fixed CST UTC-06:00 since 2022)",
+      "observes_dst": false,
+      "aliases": [
+        "Guadalajara",
+        "guadalajara",
+        "Mexico",
+        "MX",
+        "GDL",
+        "Jalisco",
+        "CST"
+      ],
+      "unique_fact": "Guadalajara operates on fixed Central Standard Time (UTC-06:00) year-round after Mexico abolished daylight saving across Jalisco in 2022.",
+      "related_urls": [
+        "/time/mexico/",
+        "/time/mexico-city/",
+        "/time/cancun/",
+        "/time/puerto-vallarta/",
+        "/time/new-york/",
+        "/time/houston/"
+      ],
+      "tier": "tier2",
+      "archetype": "global_hub_city"
     }
   ]
 }

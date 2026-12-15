@@ -179,6 +179,8 @@ COUNTRIES = [
     ("lithuania", "Lithuania", "LT", "Europe", "Europe/Vilnius", 54.6872, 25.2797, "+370", "EUR (Euro)", "VNO", "Vilnius", "2.9M", "Mon-Fri (09:00-17:30)", "Last Sun Mar to Last Sun Oct (EEST)", True, ["LT", "EET", "EEST"], "Vilnius operates on Eastern European Time, placing it one hour ahead of Warsaw despite sharing a direct border with Poland.", None),
     ("slovakia", "Slovakia", "SK", "Europe", "Europe/Bratislava", 48.1486, 17.1077, "+421", "EUR (Euro)", "BTS", "Bratislava", "5.4M", "Mon-Fri (09:00-17:30)", "Last Sun Mar to Last Sun Oct (CEST)", True, ["SK", "CET", "CEST"], "Bratislava sits less than sixty kilometers from Vienna and shares identical Central European Time hours with Austria and Czechia.", None),
     ("luxembourg", "Luxembourg", "LU", "Europe", "Europe/Luxembourg", 49.6116, 6.1319, "+352", "EUR (Euro)", "LUX", "Luxembourg", "0.7M", "Mon-Fri (08:30-17:30)", "Last Sun Mar to Last Sun Oct (CEST)", True, ["LU", "CET", "CEST"], "Luxembourg runs on Central European Time, matching major Eurozone financial centers in Frankfurt and Paris.", None),
+    ("moldova", "Moldova", "MD", "Europe", "Europe/Chisinau", 47.0105, 28.8638, "+373", "MDL (Leu)", "RMO", "Chisinau", "2.5M", "Mon-Fri (09:00-18:00)", "Last Sun Mar to Last Sun Oct (EEST)", True, ["MD", "EET", "EEST", "Chisinau"], "Moldova follows Eastern European Time (UTC+02:00) in winter and shifts to UTC+03:00 on the same European schedule as Romania and Ukraine.", None),
+    ("belarus", "Belarus", "BY", "Europe", "Europe/Minsk", 53.9006, 27.5590, "+375", "BYN (Ruble)", "MSQ", "Minsk", "9.2M", "Mon-Fri (09:00-18:00)", "No DST (FET UTC+03:00 year-round)", False, ["BY", "MSK", "FET", "Minsk"], "Belarus stays on Further-Eastern European Time (UTC+03:00) permanently, matching Moscow and Istanbul year-round after ending DST in 2011.", None),
     ("malta", "Malta", "MT", "Europe", "Europe/Malta", 35.8989, 14.5146, "+356", "EUR (Euro)", "MLA", "Valletta", "0.5M", "Mon-Fri (08:30-17:00)", "Last Sun Mar to Last Sun Oct (CEST)", True, ["MT", "CET", "CEST"], "Situated near 14.5 degrees east in the central Mediterranean, Malta enjoys one of Europe's cleanest alignments with the CET 15 degree meridian.", None),
 
     # North America
@@ -195,6 +197,9 @@ COUNTRIES = [
     ("bahamas", "Bahamas", "BS", "North America", "America/Nassau", 25.0443, -77.3504, "+1-242", "BSD ($)", "NAS", "Nassau", "0.4M", "Mon-Fri (09:00-17:00)", "2nd Sun Mar to 1st Sun Nov (EDT)", True, ["BS", "EST", "EDT"], "The Bahamas mirrors US Eastern Time and its spring and autumn daylight saving transitions.", None),
     ("barbados", "Barbados", "BB", "North America", "America/Barbados", 13.1132, -59.5988, "+1-246", "BBD ($)", "BGI", "Bridgetown", "0.3M", "Mon-Fri (08:30-16:30)", "No DST (AST year-round)", False, ["BB", "AST"], "Located at the eastern edge of the Caribbean, Barbados maintains Atlantic Standard Time (UTC-04:00) all year.", None),
     ("puerto-rico", "Puerto Rico", "PR", "North America", "America/Puerto_Rico", 18.4655, -66.1057, "+1-787", "USD ($)", "SJU", "San Juan", "3.2M", "Mon-Fri (08:30-17:00)", "No DST (AST year-round)", False, ["PR", "AST"], "Puerto Rico uses Atlantic Standard Time (UTC-04:00) year-round without daylight saving, matching US Eastern Time in summer.", None),
+    ("el-salvador", "El Salvador", "SV", "North America", "America/El_Salvador", 13.6929, -89.2182, "+503", "USD ($)", "SAL", "San Salvador", "6.3M", "Mon-Fri (08:00-17:00)", "No DST (CST UTC-06:00 year-round)", False, ["SV", "CST", "San Salvador"], "El Salvador maintains fixed Central Standard Time (UTC-06:00) year-round across San Salvador, Santa Ana, and coastal La Libertad.", None),
+    ("bermuda", "Bermuda", "BM", "North America", "Atlantic/Bermuda", 32.3078, -64.7505, "+1-441", "BMD ($)", "BDA", "Hamilton", "0.06M", "Mon-Fri (09:00-17:00)", "2nd Sun Mar to 1st Sun Nov (ADT)", True, ["BM", "AST", "ADT", "Hamilton"], "Positioned in the North Atlantic near 65 degrees west, Bermuda keeps Atlantic Time one hour ahead of New York across both standard and daylight seasons.", None),
+    ("trinidad-and-tobago", "Trinidad and Tobago", "TT", "North America", "America/Port_of_Spain", 10.6918, -61.2225, "+1-868", "TTD ($)", "POS", "Port of Spain", "1.5M", "Mon-Fri (08:00-16:30)", "No DST (AST UTC-04:00 year-round)", False, ["TT", "AST", "Port of Spain"], "Trinidad and Tobago runs on permanent Atlantic Standard Time (UTC-04:00), aligning Port of Spain with Caracas and eastern Caribbean finance.", None),
 
     # South America
     ("brazil", "Brazil", "BR", "South America", "America/Sao_Paulo", -15.7975, -47.8919, "+55", "BRL (Real)", "GRU", "Brasilia", "216.4M", "Mon-Fri (09:00-18:00)", "No DST (abolished in 2019)", False, ["BR", "Brasil", "BRT"], "Brazil spans four time zones across South America, with over ninety percent of its population living on Brasilia Time (UTC-03:00), which dropped DST in 2019.", BR_ZONES),
@@ -234,8 +239,11 @@ COUNTRIES = [
     ("myanmar", "Myanmar", "MM", "Asia", "Asia/Yangon", 16.8661, 96.1951, "+95", "MMK (Kyat)", "RGN", "Naypyidaw", "54.6M", "Mon-Fri (09:00-17:00)", "No DST (MMT UTC+06:30 year-round)", False, ["MM", "Burma", "MMT"], "Myanmar Standard Time (UTC+06:30) sits midway between Thailand and Bangladesh on a dedicated half-hour meridian.", None),
     ("maldives", "Maldives", "MV", "Asia", "Indian/Maldives", 4.1755, 73.5093, "+960", "MVR (Rufiyaa)", "MLE", "Male", "0.5M", "Sun-Thu (08:00-16:00)", "No DST (MVT UTC+05:00 year-round)", False, ["MV", "MVT"], "The Maldives archipelago runs on UTC+05:00, though select private island resorts informally add one hour of resort time for extra evening sunlight.", None),
     ("mongolia", "Mongolia", "MN", "Asia", "Asia/Ulaanbaatar", 47.8864, 106.9057, "+976", "MNT (Tugrik)", "UBN", "Ulaanbaatar", "3.5M", "Mon-Fri (09:00-18:00)", "No DST (ULAT/HOVT year-round)", False, ["MN", "ULAT"], "Mongolia spans two fixed time zones, with Ulaanbaatar on UTC+08:00 and the western provinces around Khovd on UTC+07:00.", MN_ZONES),
+    ("afghanistan", "Afghanistan", "AF", "Asia", "Asia/Kabul", 34.5553, 69.2075, "+93", "AFN (Afghani)", "KBL", "Kabul", "42.2M", "Sat-Wed (08:30-16:30)", "No DST (AFT UTC+04:30 year-round)", False, ["AF", "AFT", "Kabul"], "Afghanistan Standard Time (UTC+04:30) sits on a dedicated half-hour meridian, placing Kabul one hour ahead of Iran and one hour behind India.", None),
+    ("laos", "Laos", "LA", "Asia", "Asia/Vientiane", 17.9757, 102.6331, "+856", "LAK (Kip)", "VTE", "Vientiane", "7.6M", "Mon-Fri (08:00-17:00)", "No DST (ICT UTC+07:00 year-round)", False, ["LA", "ICT", "Vientiane"], "Laos runs on Indochina Time (UTC+07:00) year-round, sharing identical clock hours with neighboring Thailand, Vietnam, and Cambodia.", None),
 
     # Middle East
+    ("iran", "Iran", "IR", "Middle East", "Asia/Tehran", 35.6892, 51.3890, "+98", "Iranian Rial (IRR)", "IKA", "Tehran", "89.2M", "Sat-Wed (08:30-16:30)", "No DST (IRST UTC+03:30 year-round since 2022)", False, ["IR", "IRST", "IRDT", "Tehran"], "Iran Standard Time (UTC+03:30) sits on the 52.5 degree east meridian, placing Tehran permanently thirty minutes behind Dubai and one hour behind Afghanistan after abolishing DST in 2022.", None),
     ("uae", "United Arab Emirates", "AE", "Middle East", "Asia/Dubai", 24.4539, 54.3773, "+971", "AED (Dirham)", "DXB", "Abu Dhabi", "9.5M", "Mon-Fri (08:30-17:30)", "No DST (GST UTC+04:00 year-round)", False, ["UAE", "AE", "Emirates", "GST"], "Gulf Standard Time (UTC+04:00) gives the UAE seamless same-day overlap between morning Asian trading and afternoon European sessions.", None),
     ("saudi-arabia", "Saudi Arabia", "SA", "Middle East", "Asia/Riyadh", 24.7136, 46.6753, "+966", "SAR (Riyal)", "RUH", "Riyadh", "36.9M", "Sun-Thu (08:30-17:00)", "No DST (AST UTC+03:00 year-round)", False, ["SA", "KSA", "AST"], "Saudi Arabia operates on Arabia Standard Time (UTC+03:00) all year with a Sunday through Thursday commercial workweek.", None),
     ("qatar", "Qatar", "QA", "Middle East", "Asia/Qatar", 25.2854, 51.5310, "+974", "QAR (Riyal)", "DOH", "Doha", "2.7M", "Sun-Thu (08:00-16:30)", "No DST (AST UTC+03:00 year-round)", False, ["QA", "AST"], "Qatar follows Arabia Standard Time (UTC+03:00) year-round without daylight saving changes.", None),
@@ -267,6 +275,7 @@ COUNTRIES = [
     ("tunisia", "Tunisia", "TN", "Africa", "Africa/Tunis", 36.8065, 10.1815, "+216", "TND (Dinar)", "TUN", "Tunis", "12.5M", "Mon-Fri (08:30-17:00)", "No DST (CET UTC+01:00 year-round)", False, ["TN", "CET"], "Tunisia remains fixed on Central European Time (UTC+01:00) throughout all twelve months.", None),
     ("senegal", "Senegal", "SN", "Africa", "Africa/Dakar", 14.7167, -17.4677, "+221", "XOF (CFA Franc)", "DSS", "Dakar", "17.8M", "Mon-Fri (08:30-17:30)", "No DST (GMT UTC+00:00 year-round)", False, ["SN", "GMT"], "Positioned at Africa's westernmost peninsula, Senegal operates on fixed Greenwich Mean Time (UTC+00:00).", None),
     ("mauritius", "Mauritius", "MU", "Africa", "Indian/Mauritius", -20.1609, 57.5012, "+230", "MUR (Rupee)", "MRU", "Port Louis", "1.3M", "Mon-Fri (09:00-17:00)", "No DST (MUT UTC+04:00 year-round)", False, ["MU", "MUT"], "Mauritius operates on Mauritius Time (UTC+04:00), keeping Port Louis in sync with Dubai and Seychelles.", None),
+    ("cameroon", "Cameroon", "CM", "Africa", "Africa/Douala", 3.8480, 11.5021, "+237", "XAF (CFA Franc)", "NSI", "Yaounde", "28.6M", "Mon-Fri (08:00-17:00)", "No DST (WAT UTC+01:00 year-round)", False, ["CM", "WAT", "Douala", "Yaounde"], "Cameroon follows West Africa Time (UTC+01:00) all year across Douala and Yaounde, aligned with Nigeria and winter Central Europe.", None),
 
     # Oceania
     ("australia", "Australia", "AU", "Oceania", "Australia/Sydney", -35.2809, 149.1300, "+61", "AUD ($)", "SYD", "Canberra", "26.6M", "Mon-Fri (09:00-17:30)", "1st Sun Oct to 1st Sun Apr (NSW/VIC/SA/TAS/ACT only)", True, ["AU", "AEST", "ACST", "AWST"], "Australia runs three standard mainland zones plus split daylight saving rules where New South Wales and Victoria advance clocks in October while Queensland and Western Australia stay fixed.", AU_ZONES),
@@ -297,6 +306,30 @@ REGIONS = [
     ("indiana", "Indiana", "United States", "united-states", "US", "North America", "America/Indiana/Indianapolis", 40.2672, -86.1349, "+1", "USD ($)", "IND", "Indianapolis", "6.9M", "Mon-Fri (08:30-17:00)", "2nd Sun Mar to 1st Sun Nov (EDT/CDT)", True, ["IN", "Eastern Time", "Central Time"], "Eighty of Indiana's ninety-two counties follow Eastern Time, while twelve counties near Chicago and Evansville run on Central Time.", [z("America/Indiana/Indianapolis", "Eastern Time (ET)", "Indianapolis, Fort Wayne, Bloomington"), z("America/Chicago", "Central Time (CT)", "Gary, Hammond, Evansville")]),
     ("new-mexico", "New Mexico", "United States", "united-states", "US", "North America", "America/Denver", 34.5199, -105.8701, "+1", "USD ($)", "ABQ", "Santa Fe", "2.1M", "Mon-Fri (08:30-17:00)", "2nd Sun Mar to 1st Sun Nov (MDT)", True, ["NM", "Mountain Time", "MST", "MDT"], "New Mexico operates statewide on Mountain Time with seasonal spring and autumn transitions.", None),
     ("utah", "Utah", "United States", "united-states", "US", "North America", "America/Denver", 39.3210, -111.0937, "+1", "USD ($)", "SLC", "Salt Lake City", "3.4M", "Mon-Fri (08:30-17:00)", "2nd Sun Mar to 1st Sun Nov (MDT)", True, ["UT", "Mountain Time", "MST", "MDT"], "Utah uses Mountain Time statewide, putting Salt Lake City two hours behind New York and one hour ahead of California.", None),
+    ("alabama", "Alabama", "United States", "united-states", "US", "North America", "America/Chicago", 32.3182, -86.9023, "+1", "USD ($)", "BHM", "Montgomery", "5.1M", "Mon-Fri (08:30-17:00)", "2nd Sun Mar to 1st Sun Nov (CDT)", True, ["AL", "Central Time", "CST", "CDT", "Phenix City"], "Alabama officially uses Central Time statewide from Birmingham to Mobile, though Phenix City and neighboring eastern Russell County communities informally keep Eastern Time to match Columbus, Georgia.", None),
+    ("connecticut", "Connecticut", "United States", "united-states", "US", "North America", "America/New_York", 41.6032, -73.0877, "+1", "USD ($)", "BDL", "Hartford", "3.6M", "Mon-Fri (09:00-17:30)", "2nd Sun Mar to 1st Sun Nov (EDT)", True, ["CT", "Eastern Time", "EST", "EDT"], "Connecticut runs entirely on Eastern Time, synchronizing Hartford insurance offices and Fairfield County with New York City.", None),
+    ("georgia", "Georgia (US)", "United States", "united-states", "US", "North America", "America/New_York", 32.1656, -82.9001, "+1", "USD ($)", "ATL", "Atlanta", "11.0M", "Mon-Fri (09:00-17:30)", "2nd Sun Mar to 1st Sun Nov (EDT)", True, ["GA", "Georgia State", "Eastern Time", "EST", "EDT"], "Georgia operates statewide on US Eastern Time, giving Atlanta and Savannah later evening sunsets than East Coast hubs near 75 degrees west.", None),
+    ("idaho", "Idaho", "United States", "united-states", "US", "North America", "America/Boise", 44.0682, -114.7420, "+1", "USD ($)", "BOI", "Boise", "1.96M", "Mon-Fri (08:30-17:00)", "2nd Sun Mar to 1st Sun Nov (MDT/PDT)", True, ["ID", "Mountain Time", "Pacific Time", "MDT", "PDT"], "Idaho splits across two US time zones along the Salmon River: southern Idaho including Boise runs on Mountain Time, while the northern Panhandle follows Pacific Time.", [z("America/Boise", "Mountain Time (MT)", "Boise, Idaho Falls, Twin Falls, Pocatello"), z("America/Los_Angeles", "Pacific Time (PT)", "Coeur d'Alene, Moscow, Lewiston")]),
+    ("iowa", "Iowa", "United States", "united-states", "US", "North America", "America/Chicago", 41.8780, -93.0977, "+1", "USD ($)", "DSM", "Des Moines", "3.2M", "Mon-Fri (08:30-17:00)", "2nd Sun Mar to 1st Sun Nov (CDT)", True, ["IA", "Central Time", "CST", "CDT"], "Iowa operates wholly on Central Time across Des Moines, Cedar Rapids, and Davenport.", None),
+    ("kansas", "Kansas", "United States", "united-states", "US", "North America", "America/Chicago", 39.0119, -98.4842, "+1", "USD ($)", "ICT", "Topeka", "2.9M", "Mon-Fri (08:30-17:00)", "2nd Sun Mar to 1st Sun Nov (CDT/MDT)", True, ["KS", "Central Time", "Mountain Time", "CST", "MST"], "Most of Kansas including Wichita, Topeka, and Kansas City runs on Central Time, while four western counties along the Colorado border use Mountain Time.", [z("America/Chicago", "Central Time (CT)", "Wichita, Topeka, Overland Park, Kansas City"), z("America/Denver", "Mountain Time (MT)", "Goodland, Sharon Springs, Tribune")]),
+    ("kentucky", "Kentucky", "United States", "united-states", "US", "North America", "America/Kentucky/Louisville", 37.8393, -84.2700, "+1", "USD ($)", "SDF", "Frankfort", "4.5M", "Mon-Fri (08:30-17:00)", "2nd Sun Mar to 1st Sun Nov (EDT/CDT)", True, ["KY", "Eastern Time", "Central Time", "Louisville"], "Kentucky divides roughly down the middle between Eastern Time in Louisville and Lexington and Central Time across Bowling Green, Owensboro, and Paducah.", [z("America/Kentucky/Louisville", "Eastern Time (ET)", "Louisville, Lexington, Frankfort, Covington"), z("America/Chicago", "Central Time (CT)", "Bowling Green, Owensboro, Paducah")]),
+    ("louisiana", "Louisiana", "United States", "united-states", "US", "North America", "America/Chicago", 30.9843, -91.9623, "+1", "USD ($)", "MSY", "Baton Rouge", "4.6M", "Mon-Fri (08:30-17:00)", "2nd Sun Mar to 1st Sun Nov (CDT)", True, ["LA", "Central Time", "CST", "CDT"], "Louisiana follows Central Time across New Orleans, Baton Rouge, and Shreveport, sitting directly along the 90th west reference meridian.", None),
+    ("maryland", "Maryland", "United States", "united-states", "US", "North America", "America/New_York", 39.0458, -76.6413, "+1", "USD ($)", "BWI", "Annapolis", "6.2M", "Mon-Fri (09:00-17:30)", "2nd Sun Mar to 1st Sun Nov (EDT)", True, ["MD", "Eastern Time", "EST", "EDT"], "Maryland operates wholly on Eastern Time, aligning Baltimore and Annapolis directly with Washington DC federal schedules.", None),
+    ("massachusetts", "Massachusetts", "United States", "united-states", "US", "North America", "America/New_York", 42.4072, -71.3824, "+1", "USD ($)", "BOS", "Boston", "7.0M", "Mon-Fri (09:00-17:30)", "2nd Sun Mar to 1st Sun Nov (EDT)", True, ["MA", "Eastern Time", "EST", "EDT"], "Massachusetts observes Eastern Time statewide, experiencing earlier sunrises than New York due to its eastern New England longitude.", None),
+    ("michigan", "Michigan", "United States", "united-states", "US", "North America", "America/Detroit", 44.3148, -85.6024, "+1", "USD ($)", "DTW", "Lansing", "10.0M", "Mon-Fri (08:30-17:00)", "2nd Sun Mar to 1st Sun Nov (EDT/CDT)", True, ["MI", "Eastern Time", "Central Time", "Detroit", "Upper Peninsula"], "Michigan's Lower Peninsula and most of the Upper Peninsula run on Eastern Time, while four western Upper Peninsula counties bordering Wisconsin observe Central Time.", [z("America/Detroit", "Eastern Time (ET)", "Detroit, Grand Rapids, Ann Arbor, Lansing"), z("America/Menominee", "Central Time (CT)", "Iron Mountain, Menominee, Ironwood, Escanaba")]),
+    ("minnesota", "Minnesota", "United States", "united-states", "US", "North America", "America/Chicago", 46.7296, -94.6859, "+1", "USD ($)", "MSP", "Saint Paul", "5.7M", "Mon-Fri (08:30-17:00)", "2nd Sun Mar to 1st Sun Nov (CDT)", True, ["MN", "Central Time", "CST", "CDT"], "Minnesota uses Central Time across Minneapolis, Saint Paul, and Duluth throughout the year.", None),
+    ("missouri", "Missouri", "United States", "united-states", "US", "North America", "America/Chicago", 37.9643, -91.8318, "+1", "USD ($)", "STL", "Jefferson City", "6.2M", "Mon-Fri (08:30-17:00)", "2nd Sun Mar to 1st Sun Nov (CDT)", True, ["MO", "Central Time", "CST", "CDT"], "Missouri sits squarely inside the Central Time Zone from St. Louis along the Mississippi to Kansas City in the west.", None),
+    ("montana", "Montana", "United States", "united-states", "US", "North America", "America/Denver", 46.8797, -110.3626, "+1", "USD ($)", "BZN", "Helena", "1.1M", "Mon-Fri (08:30-17:00)", "2nd Sun Mar to 1st Sun Nov (MDT)", True, ["MT", "Mountain Time", "MST", "MDT"], "Montana observes Mountain Time across Billings, Missoula, Bozeman, and Helena all year.", None),
+    ("nebraska", "Nebraska", "United States", "united-states", "US", "North America", "America/Chicago", 41.4925, -99.9018, "+1", "USD ($)", "OMA", "Lincoln", "1.98M", "Mon-Fri (08:30-17:00)", "2nd Sun Mar to 1st Sun Nov (CDT/MDT)", True, ["NE", "Central Time", "Mountain Time", "CST", "MST"], "Eastern and central Nebraska including Omaha and Lincoln keep Central Time, while the western Panhandle observes Mountain Time.", [z("America/Chicago", "Central Time (CT)", "Omaha, Lincoln, Grand Island, Kearney"), z("America/Denver", "Mountain Time (MT)", "Scottsbluff, Alliance, Sidney")]),
+    ("nevada", "Nevada", "United States", "united-states", "US", "North America", "America/Los_Angeles", 38.8026, -116.4194, "+1", "USD ($)", "LAS", "Carson City", "3.2M", "Mon-Fri (09:00-17:30)", "2nd Sun Mar to 1st Sun Nov (PDT/MDT)", True, ["NV", "Pacific Time", "PST", "PDT"], "Nearly all of Nevada including Las Vegas and Reno follows Pacific Time, with tiny border towns like West Wendover and Jackpot using Mountain Time.", [z("America/Los_Angeles", "Pacific Time (PT)", "Las Vegas, Reno, Henderson, Carson City"), z("America/Denver", "Mountain Time (MT)", "West Wendover, Jackpot")]),
+    ("new-jersey", "New Jersey", "United States", "united-states", "US", "North America", "America/New_York", 40.0583, -74.4057, "+1", "USD ($)", "EWR", "Trenton", "9.3M", "Mon-Fri (09:00-17:30)", "2nd Sun Mar to 1st Sun Nov (EDT)", True, ["NJ", "Eastern Time", "EST", "EDT"], "New Jersey operates wholly on Eastern Time, sharing metro commuter and financial schedules with New York and Philadelphia.", None),
+    ("north-carolina", "North Carolina", "United States", "united-states", "US", "North America", "America/New_York", 35.7596, -79.0193, "+1", "USD ($)", "CLT", "Raleigh", "10.8M", "Mon-Fri (09:00-17:30)", "2nd Sun Mar to 1st Sun Nov (EDT)", True, ["NC", "Eastern Time", "EST", "EDT"], "North Carolina runs entirely on US Eastern Time across Charlotte, Raleigh, Durham, and Asheville.", None),
+    ("north-dakota", "North Dakota", "United States", "united-states", "US", "North America", "America/Chicago", 47.5515, -101.0020, "+1", "USD ($)", "FAR", "Bismarck", "0.78M", "Mon-Fri (08:30-17:00)", "2nd Sun Mar to 1st Sun Nov (CDT/MDT)", True, ["ND", "Central Time", "Mountain Time", "CST", "MST"], "Most of North Dakota including Fargo and Bismarck follows Central Time, while southwestern counties west of the Missouri River use Mountain Time.", [z("America/Chicago", "Central Time (CT)", "Fargo, Bismarck, Grand Forks, Minot"), z("America/Denver", "Mountain Time (MT)", "Dickinson, Bowman, Beach")]),
+    ("oklahoma", "Oklahoma", "United States", "united-states", "US", "North America", "America/Chicago", 35.4676, -97.5164, "+1", "USD ($)", "OKC", "Oklahoma City", "4.0M", "Mon-Fri (08:30-17:00)", "2nd Sun Mar to 1st Sun Nov (CDT)", True, ["OK", "Central Time", "CST", "CDT"], "Oklahoma observes Central Time statewide across Oklahoma City and Tulsa, except the tiny border town of Kenton which informally uses Mountain Time.", None),
+    ("pennsylvania", "Pennsylvania", "United States", "united-states", "US", "North America", "America/New_York", 41.2033, -77.1945, "+1", "USD ($)", "PHL", "Harrisburg", "13.0M", "Mon-Fri (09:00-17:30)", "2nd Sun Mar to 1st Sun Nov (EDT)", True, ["PA", "Eastern Time", "EST", "EDT"], "Pennsylvania operates wholly on US Eastern Time, anchored on the 75th west meridian passing right through Philadelphia.", None),
+    ("south-carolina", "South Carolina", "United States", "united-states", "US", "North America", "America/New_York", 33.8361, -81.1637, "+1", "USD ($)", "CHS", "Columbia", "5.4M", "Mon-Fri (09:00-17:30)", "2nd Sun Mar to 1st Sun Nov (EDT)", True, ["SC", "Eastern Time", "EST", "EDT"], "South Carolina runs on US Eastern Time statewide across Charleston, Columbia, and Greenville.", None),
+    ("tennessee", "Tennessee", "United States", "united-states", "US", "North America", "America/Chicago", 35.5175, -86.5804, "+1", "USD ($)", "BNA", "Nashville", "7.1M", "Mon-Fri (08:30-17:00)", "2nd Sun Mar to 1st Sun Nov (CDT/EDT)", True, ["TN", "Central Time", "Eastern Time", "CST", "EST"], "Tennessee splits into two time zones: Middle and West Tennessee including Nashville and Memphis keep Central Time, while East Tennessee including Knoxville and Chattanooga runs on Eastern Time.", [z("America/Chicago", "Central Time (CT)", "Nashville, Memphis, Clarksville, Murfreesboro"), z("America/New_York", "Eastern Time (ET)", "Knoxville, Chattanooga, Johnson City")]),
+    ("scotland", "Scotland", "United Kingdom", "united-kingdom", "GB", "Europe", "Europe/London", 56.4907, -4.2026, "+44", "GBP (Pound)", "EDI", "Edinburgh", "5.4M", "Mon-Fri (09:00-17:30)", "Last Sun Mar to Last Sun Oct (BST)", True, ["Scotland UK", "GMT", "BST", "Edinburgh", "Glasgow"], "Scotland observes Greenwich Mean Time (UTC+00:00) in winter and British Summer Time (UTC+01:00) from March to October, experiencing extended northern summer twilight past 22:00.", None),
     ("queensland", "Queensland", "Australia", "australia", "AU", "Oceania", "Australia/Brisbane", -20.9176, 142.7028, "+61", "AUD ($)", "BNE", "Brisbane", "5.5M", "Mon-Fri (09:00-17:30)", "No DST (AEST UTC+10:00 year-round)", False, ["QLD", "AEST", "Brisbane Time"], "Queensland stays on Australian Eastern Standard Time (UTC+10:00) all year, making it one hour behind Sydney and Melbourne from October to April.", None),
     ("victoria", "Victoria", "Australia", "australia", "AU", "Oceania", "Australia/Melbourne", -37.4713, 144.7852, "+61", "AUD ($)", "MEL", "Melbourne", "6.8M", "Mon-Fri (09:00-17:30)", "1st Sun Oct to 1st Sun Apr (AEDT)", True, ["VIC", "AEST", "AEDT"], "Victoria observes Australian Eastern Time with daylight saving from the first Sunday in October to the first Sunday in April.", None),
     ("new-south-wales", "New South Wales", "Australia", "australia", "AU", "Oceania", "Australia/Sydney", -31.2532, 146.9211, "+61", "AUD ($)", "SYD", "Sydney", "8.3M", "Mon-Fri (09:00-17:30)", "1st Sun Oct to 1st Sun Apr (AEDT/ACDT)", True, ["NSW", "AEST", "AEDT"], "Most of New South Wales runs on Sydney Eastern Time, while far-western Broken Hill observes Central Time and Lord Howe Island shifts by just 30 minutes for DST.", [z("Australia/Sydney", "Australian Eastern Time (AEST/AEDT)", "Sydney, Newcastle, Wollongong"), z("Australia/Broken_Hill", "Australian Central Time (ACST/ACDT)", "Broken Hill"), z("Australia/Lord_Howe", "Lord Howe Time (LHST/LHDT)", "Lord Howe Island")]),
@@ -441,6 +474,8 @@ CITIES = [
     ("addis-ababa", "Addis Ababa", "Ethiopia", "ethiopia", "ET", "Africa", "Africa/Addis_Ababa", 9.0320, 38.7469, "+251", "ETB (Birr)", "ADD", "5.5M", "Mon-Fri (08:30-17:30)", "No DST (EAT UTC+03:00 year-round)", False, ["ADD", "ET", "EAT"], "Addis Ababa uses East Africa Time (UTC+03:00) for international coordination while local daily life also references traditional 12-hour daylight cycles."),
     ("casablanca", "Casablanca", "Morocco", "morocco", "MA", "Africa", "Africa/Casablanca", 33.5731, -7.5898, "+212", "MAD (Dirham)", "CMN", "3.9M", "Mon-Fri (09:00-17:00)", "Permanent UTC+01:00 except during Ramadan", True, ["CAS", "CMN", "MA", "WEST"], "Casablanca runs on UTC+01:00 for most of the year, pausing temporarily to UTC+00:00 during the month of Ramadan."),
     ("taipei", "Taipei", "Taiwan", "taiwan", "TW", "Asia", "Asia/Taipei", 25.0330, 121.5654, "+886", "TWD ($)", "TPE", "2.5M", "Mon-Fri (09:00-18:00)", "No DST (UTC+08:00 year-round)", False, ["TPE", "TSA", "TW"], "Sitting at 121.5 degrees east on UTC+08:00, Taipei matches Singapore, Hong Kong, and Beijing across every season."),
+    ("puerto-vallarta", "Puerto Vallarta", "Mexico", "mexico", "MX", "North America", "America/Mexico_City", 20.6534, -105.2253, "+52", "MXN ($)", "PVR", "0.29M", "Mon-Fri (09:00-18:00)", "No DST (Fixed CST UTC-06:00 since 2022)", False, ["PVR", "Jalisco", "MX", "CST"], "Located on Mexico's Pacific coast in Jalisco, Puerto Vallarta uses fixed Central Standard Time (UTC-06:00) despite neighboring Bahia de Banderas sitting in Nayarit's Mountain zone."),
+    ("guadalajara", "Guadalajara", "Mexico", "mexico", "MX", "North America", "America/Mexico_City", 20.6597, -103.3496, "+52", "MXN ($)", "GDL", "1.4M", "Mon-Fri (09:00-18:00)", "No DST (Fixed CST UTC-06:00 since 2022)", False, ["GDL", "Jalisco", "MX", "CST"], "Guadalajara operates on fixed Central Standard Time (UTC-06:00) year-round after Mexico abolished daylight saving across Jalisco in 2022."),
 ]
 
 # Global hub URLs used as fallback related links
@@ -456,6 +491,92 @@ GLOBAL_HUB_URLS = [
     "/time/toronto/",
     "/time/frankfurt/",
 ]
+
+TIER1_SLUGS = {
+    "united-kingdom",
+    "india",
+    "canada",
+    "australia",
+    "mexico",
+    "united-states",
+    "russia",
+    "brazil",
+    "japan",
+    "iran",
+    "california",
+    "texas",
+    "florida",
+    "ohio",
+    "hawaii",
+    "alabama",
+    "london",
+    "new-york",
+    "dubai",
+    "tokyo",
+    "los-angeles",
+    "houston",
+    "paris",
+    "chicago",
+    "sydney",
+    "delhi",
+    "toronto",
+}
+
+DISAMBIG_MAP = {
+    "/time/georgia/": {
+        "label": "Looking for Georgia, United States (US Eastern Time)?",
+        "url": "/time/united-states/georgia/",
+    },
+    "/time/united-states/georgia/": {
+        "label": "Looking for the country of Georgia in the Caucasus (UTC+04:00)?",
+        "url": "/time/georgia/",
+    },
+    "/time/washington-dc/": {
+        "label": "Looking for Washington State on the US West Coast (Pacific Time)?",
+        "url": "/time/united-states/washington/",
+    },
+    "/time/united-states/washington/": {
+        "label": "Looking for Washington, D.C. (US Eastern Time)?",
+        "url": "/time/washington-dc/",
+    },
+    "/time/liverpool/": {
+        "label": "Looking for Sydney / New South Wales time (including Liverpool, NSW, Australia)?",
+        "url": "/time/australia/new-south-wales/",
+    },
+    "/time/london/": {
+        "label": "Explore all United Kingdom zones, cities, and Crown Dependencies",
+        "url": "/time/united-kingdom/",
+    },
+    "/time/united-kingdom/": {
+        "label": "Jump directly to London local time, solar telemetry, and LSE hours",
+        "url": "/time/london/",
+    },
+}
+
+MARKET_MAP = {
+    "/time/new-york/": {"exchange": "NYSE & NASDAQ", "hours": "09:30-16:00", "days": "Mon-Fri"},
+    "/time/united-states/": {"exchange": "NYSE & NASDAQ", "hours": "09:30-16:00", "days": "Mon-Fri"},
+    "/time/london/": {"exchange": "LSE (London Stock Exchange)", "hours": "08:00-16:30", "days": "Mon-Fri"},
+    "/time/united-kingdom/": {"exchange": "LSE (London Stock Exchange)", "hours": "08:00-16:30", "days": "Mon-Fri"},
+    "/time/tokyo/": {"exchange": "TSE (Tokyo Stock Exchange)", "hours": "09:00-15:30", "days": "Mon-Fri"},
+    "/time/japan/": {"exchange": "TSE (Tokyo Stock Exchange)", "hours": "09:00-15:30", "days": "Mon-Fri"},
+    "/time/hong-kong/": {"exchange": "HKEX", "hours": "09:30-16:00", "days": "Mon-Fri"},
+    "/time/singapore/": {"exchange": "SGX", "hours": "09:00-17:00", "days": "Mon-Fri"},
+    "/time/frankfurt/": {"exchange": "Frankfurt XETRA", "hours": "09:00-17:30", "days": "Mon-Fri"},
+    "/time/zurich/": {"exchange": "SIX Swiss Exchange", "hours": "09:00-17:30", "days": "Mon-Fri"},
+    "/time/mumbai/": {"exchange": "NSE & BSE", "hours": "09:15-15:30", "days": "Mon-Fri"},
+    "/time/india/": {"exchange": "NSE & BSE", "hours": "09:15-15:30", "days": "Mon-Fri"},
+    "/time/toronto/": {"exchange": "TSX (Toronto Stock Exchange)", "hours": "09:30-16:00", "days": "Mon-Fri"},
+    "/time/sydney/": {"exchange": "ASX", "hours": "10:00-16:00", "days": "Mon-Fri"},
+    "/time/shanghai/": {"exchange": "SSE (Shanghai Stock Exchange)", "hours": "09:30-15:00", "days": "Mon-Fri"},
+    "/time/paris/": {"exchange": "Euronext Paris", "hours": "09:00-17:30", "days": "Mon-Fri"},
+    "/time/dubai/": {"exchange": "DFM (Dubai Financial Market)", "hours": "10:00-15:00", "days": "Mon-Fri"},
+    "/time/sao-paulo/": {"exchange": "B3 (Brasil Bolsa Balcao)", "hours": "10:00-17:00", "days": "Mon-Fri"},
+}
+
+REGION_FULL_NAME_OVERRIDES = {
+    "/time/united-states/georgia/": "Georgia, United States",
+}
 
 
 def assert_clean_text(value: str, field_name: str, url: str) -> None:
@@ -541,13 +662,14 @@ def build_dataset() -> list[dict]:
         zones_override,
     ) in REGIONS:
         zones = zones_override or [z(iana, f"{name} Time", capital)]
+        url = f"/time/{country_slug}/{slug}/"
         items.append(
             {
                 "slug": slug,
-                "url": f"/time/{country_slug}/{slug}/",
+                "url": url,
                 "kind": "region",
                 "name": name,
-                "full_name": f"{name}, {country}",
+                "full_name": REGION_FULL_NAME_OVERRIDES.get(url, f"{name}, {country}"),
                 "country": country,
                 "country_slug": country_slug,
                 "country_iso": iso,
@@ -669,10 +791,42 @@ def build_dataset() -> list[dict]:
 
         it["related_urls"] = candidates[:6]
 
+    # Assign V2 rich fields (tier, archetype, disambig, market)
+    for it in items:
+        u = it["url"]
+        it["tier"] = "tier1" if it["slug"] in TIER1_SLUGS else "tier2"
+        if it["kind"] == "country":
+            it["archetype"] = "multi_zone_country" if len(it["zones"]) > 1 else "single_zone_country"
+        elif it["kind"] == "region":
+            it["archetype"] = "state_or_region"
+        else:
+            it["archetype"] = "global_hub_city"
+
+        if u in DISAMBIG_MAP:
+            it["disambig"] = DISAMBIG_MAP[u]
+        if u in MARKET_MAP:
+            it["market"] = MARKET_MAP[u]
+
     # Comprehensive validation
+    valid_archetypes = {"multi_zone_country", "single_zone_country", "global_hub_city", "state_or_region"}
     for it in items:
         if it["continent"] not in VALID_CONTINENTS:
             raise ValueError(f"Invalid continent {it['continent']} for {it['url']}")
+        if it["tier"] not in ("tier1", "tier2"):
+            raise ValueError(f"Invalid tier {it['tier']} for {it['url']}")
+        if it["archetype"] not in valid_archetypes:
+            raise ValueError(f"Invalid archetype {it['archetype']} for {it['url']}")
+        if "disambig" in it:
+            dis = it["disambig"]
+            if dis["url"] not in url_map or dis["url"] == it["url"]:
+                raise ValueError(f"Invalid disambig url {dis['url']} on {it['url']}")
+            assert_clean_text(dis["label"], "disambig.label", it["url"])
+        if "market" in it:
+            mk = it["market"]
+            assert_clean_text(mk["exchange"], "market.exchange", it["url"])
+            assert_clean_text(mk["hours"], "market.hours", it["url"])
+            assert_clean_text(mk["days"], "market.days", it["url"])
+
         ZoneInfo(it["iana"])
         for zn in it["zones"]:
             ZoneInfo(zn["iana"])
@@ -692,7 +846,7 @@ def build_dataset() -> list[dict]:
 
 
 def to_compact(item: dict) -> dict:
-    return {
+    compact = {
         "u": item["url"],
         "k": item["kind"],
         "n": item["name"],
@@ -712,7 +866,12 @@ def to_compact(item: dict) -> dict:
         "dst": item["dst_rule"],
         "od": item["observes_dst"],
         "al": item["aliases"],
+        "t": item["tier"],
+        "ar": item["archetype"],
     }
+    if "market" in item:
+        compact["mk"] = item["market"]
+    return compact
 
 
 def main() -> None:
@@ -725,6 +884,8 @@ def main() -> None:
         "country": sum(1 for x in locations if x["kind"] == "country"),
         "region": sum(1 for x in locations if x["kind"] == "region"),
         "city": sum(1 for x in locations if x["kind"] == "city"),
+        "tier1": sum(1 for x in locations if x["tier"] == "tier1"),
+        "tier2": sum(1 for x in locations if x["tier"] == "tier2"),
     }
 
     db_payload = {

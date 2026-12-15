@@ -36,21 +36,22 @@ test("zero em-dashes or double hyphens in generated data and JS", () => {
   for (const file of files) {
     const content = fs.readFileSync(file, "utf8");
     assert.equal(content.includes("\u2014"), false, `Em-dash found in ${file}`);
-    // Allow decrement operator i-- only in JS code if any, check string literals / JSON
-    if (file.endsWith(".json") || file.endsWith("locations-data.js")) {
-      assert.equal(content.includes("--"), false, `Double hyphen found in ${file}`);
-    }
+    assert.equal(content.includes("--"), false, `Double hyphen found in ${file}`);
   }
 });
 
-test("locations_db.json schema, uniqueness, related_urls, and Node Intl resolution", () => {
+test("locations_db.json V2 schema, 300+ count, tiers, archetypes, disambig, market, and Node Intl resolution", () => {
   assert.ok(Array.isArray(db.locations));
-  assert.ok(db.locations.length >= 220, `Expected >=220 locations, got ${db.locations.length}`);
+  assert.ok(db.locations.length >= 300, `Expected >=300 locations, got ${db.locations.length}`);
 
+  const validArchetypes = new Set(["multi_zone_country", "single_zone_country", "global_hub_city", "state_or_region"]);
   const urlSet = new Set();
   for (const loc of db.locations) {
     assert.equal(urlSet.has(loc.url), false, `Duplicate URL: ${loc.url}`);
     urlSet.add(loc.url);
+
+    assert.ok(loc.tier === "tier1" || loc.tier === "tier2", `Invalid tier on ${loc.url}`);
+    assert.ok(validArchetypes.has(loc.archetype), `Invalid archetype ${loc.archetype} on ${loc.url}`);
 
     // Primary IANA resolves in Node Intl
     const fmt = new Intl.DateTimeFormat("en-US", { timeZone: loc.iana });
@@ -70,6 +71,36 @@ test("locations_db.json schema, uniqueness, related_urls, and Node Intl resoluti
       assert.ok(urlSet.has(ru), `Broken related_url ${ru} on ${loc.url}`);
       assert.notEqual(ru, loc.url, `Self-referencing related_url on ${loc.url}`);
     }
+    if (loc.disambig) {
+      assert.ok(urlSet.has(loc.disambig.url), `Broken disambig URL ${loc.disambig.url} on ${loc.url}`);
+      assert.ok(loc.disambig.label.length > 5);
+    }
+    if (loc.market) {
+      assert.ok(loc.market.exchange && loc.market.hours && loc.market.days);
+    }
+  }
+
+  for (const requiredUrl of [
+    "/time/iran/",
+    "/time/afghanistan/",
+    "/time/belarus/",
+    "/time/el-salvador/",
+    "/time/bermuda/",
+    "/time/cameroon/",
+    "/time/laos/",
+    "/time/moldova/",
+    "/time/trinidad-and-tobago/",
+    "/time/united-states/alabama/",
+    "/time/united-states/georgia/",
+    "/time/united-states/north-carolina/",
+    "/time/united-states/tennessee/",
+    "/time/united-states/michigan/",
+    "/time/united-kingdom/scotland/",
+    "/time/puerto-vallarta/",
+    "/time/guadalajara/",
+    "/time/edinburgh/",
+  ]) {
+    assert.ok(urlSet.has(requiredUrl), `Missing V2 required URL: ${requiredUrl}`);
   }
 });
 
@@ -211,7 +242,7 @@ test("formatDiffFromLocal and getBusinessStatus evaluate accurately", () => {
   assert.equal(londonBiz.label, "Weekend");
 });
 
-test("searchLocations ranks NYC, LHR, Dubai, and DEL accurately", () => {
+test("searchLocations ranks NYC, LHR, Dubai, DEL, Iran, Alabama, Scotland, Puerto Vallarta", () => {
   const compact = JSON.parse(
     fs.readFileSync(path.join(ROOT, "assets", "js", "locations-data.js"), "utf8")
       .replace(/^[\s\S]*?window\.CLOCK_LOCATIONS\s*=\s*/, "")
@@ -229,4 +260,91 @@ test("searchLocations ranks NYC, LHR, Dubai, and DEL accurately", () => {
 
   const del = ClockEngine.searchLocations("DEL", compact, 5);
   assert.equal(del[0].u, "/time/delhi/");
+
+  const iran = ClockEngine.searchLocations("Iran", compact, 5);
+  assert.equal(iran[0].u, "/time/iran/");
+
+  const al = ClockEngine.searchLocations("Alabama", compact, 5);
+  assert.equal(al[0].u, "/time/united-states/alabama/");
+
+  const scot = ClockEngine.searchLocations("Scotland", compact, 5);
+  assert.equal(scot[0].u, "/time/united-kingdom/scotland/");
+
+  const pvr = ClockEngine.searchLocations("Puerto Vallarta", compact, 5);
+  assert.equal(pvr[0].u, "/time/puerto-vallarta/");
+});
+
+test("V2 computeSolarInfo returns azimuths, dayLengthDeltaSec, civilDusk, duskCountdown, isoWeek, solarNoonDiffMin", () => {
+  const lonDec = ClockEngine.computeSolarInfo(
+    51.5074,
+    -0.1278,
+    new Date("2026-12-15T14:00:00Z"),
+    "Europe/London",
+    true
+  );
+  assert.match(lonDec.sunriseAzimuth, /^\d+ deg (E|SE|NE|S|N)$/);
+  assert.match(lonDec.sunsetAzimuth, /^\d+ deg (W|SW|NW|S|N)$/);
+  assert.equal(typeof lonDec.dayLengthDeltaSec, "number");
+  assert.ok(lonDec.dayLengthDeltaSec < 0);
+  assert.ok(lonDec.dayLengthDeltaLabel.endsWith("shorter"));
+  assert.equal(lonDec.isoWeek, 51);
+  assert.ok(lonDec.duskCountdown.startsWith("Gets dark in ") || lonDec.duskCountdown === "Dark now");
+  assert.ok(lonDec.solarNoonDiffMin.includes("solar time"));
+
+  const lonSpring = ClockEngine.computeSolarInfo(
+    51.5074,
+    -0.1278,
+    new Date("2026-03-20T22:00:00Z"),
+    "Europe/London",
+    true
+  );
+  assert.ok(lonSpring.dayLengthDeltaSec > 200);
+  assert.ok(lonSpring.dayLengthDeltaLabel.endsWith("longer"));
+  assert.equal(lonSpring.duskCountdown, "Dark now");
+});
+
+test("V2 computeLunarInfo calculates moon age, phase name, and illumination percentage", () => {
+  const newMoon = ClockEngine.computeLunarInfo(new Date("2026-12-09T01:00:00Z"));
+  assert.ok(newMoon.illuminationPct >= 0 && newMoon.illuminationPct <= 10);
+  assert.equal(newMoon.phaseName, "New Moon");
+
+  const fullMoon = ClockEngine.computeLunarInfo(new Date("2026-12-24T01:00:00Z"));
+  assert.ok(fullMoon.illuminationPct >= 90 && fullMoon.illuminationPct <= 100);
+  assert.equal(fullMoon.phaseName, "Full Moon");
+});
+
+test("V2 computeCallingOverlap computes shared business windows across India, UK, NY, Tokyo, Riyadh", () => {
+  const winter = new Date("2026-01-15T12:00:00Z");
+  const indUk = ClockEngine.computeCallingOverlap(
+    "Asia/Kolkata",
+    "Europe/London",
+    "Mon-Fri (09:00-17:30)",
+    "Mon-Fri (09:00-17:30)",
+    winter
+  );
+  assert.equal(indUk.hasOverlap, true);
+  assert.equal(indUk.overlapMinutes, 180);
+  assert.ok(indUk.summary.includes("14:30-17:30"));
+  assert.ok(indUk.summary.includes("09:00-12:00"));
+
+  const nyTyo = ClockEngine.computeCallingOverlap(
+    "America/New_York",
+    "Asia/Tokyo",
+    "Mon-Fri (09:00-17:30)",
+    "Mon-Fri (09:00-18:00)",
+    winter
+  );
+  assert.equal(nyTyo.hasOverlap, false);
+  assert.equal(nyTyo.summary, "No same-shift 9-to-5 overlap");
+
+  const riyLon = ClockEngine.computeCallingOverlap(
+    "Asia/Riyadh",
+    "Europe/London",
+    "Sun-Thu (08:30-17:00)",
+    "Mon-Fri (09:00-17:30)",
+    winter
+  );
+  assert.equal(riyLon.hasOverlap, true);
+  assert.equal(riyLon.sharedWorkdays, 4);
+  assert.equal(riyLon.overlapMinutes, 300);
 });

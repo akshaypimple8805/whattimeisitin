@@ -1,4 +1,4 @@
-"""Comprehensive QA Audit for WhatTimeIsItIn static build."""
+"""Comprehensive V2 Data-Leverage QA Audit for WhatTimeIsItIn static build."""
 from __future__ import annotations
 
 import hashlib
@@ -11,6 +11,38 @@ from html.parser import HTMLParser
 
 ROOT = Path(__file__).resolve().parent
 SITE_URL = "https://whattimeisitin.maharashtraboardsolutions.net"
+
+REQUIRED_KP_BREAKOUT_URLS = [
+    "/time/iran/",
+    "/time/united-states/alabama/",
+    "/time/united-states/north-carolina/",
+    "/time/united-states/tennessee/",
+    "/time/united-states/michigan/",
+    "/time/united-states/georgia/",
+    "/time/georgia/",
+    "/time/united-kingdom/scotland/",
+    "/time/puerto-vallarta/",
+    "/time/guadalajara/",
+]
+
+REQUIRED_BILATERAL_PAIRS = [
+    "india-vs-usa",
+    "india-vs-est",
+    "india-vs-uk",
+    "india-vs-dubai",
+    "london-vs-new-york",
+    "brazil-vs-est",
+    "brazil-vs-new-york",
+    "brazil-vs-uk",
+    "brazil-vs-india",
+    "tokyo-vs-new-york",
+    "california-vs-new-york",
+    "california-vs-india",
+    "canada-vs-uk",
+    "canada-vs-india",
+    "russia-vs-india",
+    "pakistan-vs-usa",
+]
 
 
 class PageInspector(HTMLParser):
@@ -39,11 +71,14 @@ class PageInspector(HTMLParser):
         self._cur_json_ld: list[str] = []
         self.body_text_parts: list[str] = []
         self.ids: set[str] = set()
+        self.workbench_attrs: dict[str, str] = {}
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attr = dict(attrs)
         if "id" in attr and attr["id"]:
             self.ids.add(attr["id"])
+            if attr["id"] == "clock-workbench":
+                self.workbench_attrs = {k: (v or "") for k, v in attrs}
         if tag == "html":
             self.lang = attr.get("lang")
             self.theme = attr.get("data-theme")
@@ -142,7 +177,7 @@ def resolve_local_path(url_path: str) -> Path | None:
         return candidate
     if (candidate / "index.html").is_file():
         return candidate / "index.html"
-    return candidate  # missing
+    return candidate
 
 
 def main() -> int:
@@ -165,7 +200,28 @@ def main() -> int:
             if bot not in rob:
                 errors.append(f"robots.txt missing {bot}")
 
-    # 2. Compute expected SHA-256 asset hashes
+    # 2. Load locations_db.json & verify KP >= 100K/mo + breakout coverage
+    db_path = ROOT / "data" / "locations_db.json"
+    tier_by_url: dict[str, str] = {}
+    market_urls: set[str] = set()
+    disambig_urls: set[str] = set()
+    if not db_path.is_file():
+        errors.append("Missing data/locations_db.json")
+    else:
+        db = json.loads(db_path.read_text(encoding="utf-8"))
+        locs = db.get("locations", db) if isinstance(db, dict) else db
+        db_urls = {loc["url"] for loc in locs}
+        for loc in locs:
+            tier_by_url[loc["url"]] = loc.get("tier", "tier2")
+            if loc.get("market"):
+                market_urls.add(loc["url"])
+            if loc.get("disambig"):
+                disambig_urls.add(loc["url"])
+        for req_u in REQUIRED_KP_BREAKOUT_URLS:
+            if req_u not in db_urls:
+                errors.append(f"locations_db.json missing KP/breakout target: {req_u}")
+
+    # 3. Compute expected SHA-256 asset hashes
     expected_hashes: dict[str, str] = {}
     for asset_rel in [
         "assets/css/styles.css",
@@ -179,26 +235,42 @@ def main() -> int:
         else:
             expected_hashes["/" + asset_rel] = sha8(p)
 
-    # Check sw.js ASSET_VER
+    # Check sw.js ASSET_VER & Network-First fetch handler
     if (ROOT / "sw.js").is_file():
         sw_text = (ROOT / "sw.js").read_text(encoding="utf-8")
         if "ASSET_VER" not in sw_text:
             errors.append("sw.js missing ASSET_VER")
+        if "fetch(event.request)" not in sw_text:
+            errors.append("sw.js missing Network-First fetch(event.request)")
 
-    # 3. Parse sitemap.xml
+    # 4. Parse sitemap.xml
     sitemap_urls: set[str] = set()
     if (ROOT / "sitemap.xml").is_file():
         try:
             tree = ET.parse(ROOT / "sitemap.xml")
             root_el = tree.getroot()
             ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
-            for loc in root_el.findall(".//sm:loc", ns):
-                if loc.text:
-                    sitemap_urls.add(loc.text.strip())
+            for loc_el in root_el.findall(".//sm:loc", ns):
+                if loc_el.text:
+                    sitemap_urls.add(loc_el.text.strip())
         except ET.ParseError as exc:
             errors.append(f"Invalid sitemap.xml: {exc}")
 
-    # 4. Scan all HTML files
+    for req_u in REQUIRED_KP_BREAKOUT_URLS:
+        full_u = f"{SITE_URL}{req_u}"
+        if full_u not in sitemap_urls:
+            errors.append(f"sitemap.xml missing KP/breakout URL: {full_u}")
+
+    for req_hub in ["/compare/", "/world-time-zones/"]:
+        if f"{SITE_URL}{req_hub}" not in sitemap_urls:
+            errors.append(f"sitemap.xml missing Tier-0 hub: {SITE_URL}{req_hub}")
+
+    for pair_slug in REQUIRED_BILATERAL_PAIRS:
+        full_p = f"{SITE_URL}/compare/{pair_slug}/"
+        if full_p not in sitemap_urls:
+            errors.append(f"sitemap.xml missing Tier-3 bilateral pair: {full_p}")
+
+    # 5. Scan all HTML files
     html_files = sorted(ROOT.rglob("*.html"))
     if not html_files:
         errors.append("No HTML files found!")
@@ -208,13 +280,16 @@ def main() -> int:
     seen_h1s: dict[str, Path] = {}
     page_canonicals: set[str] = set()
     time_pages_checked = 0
+    compare_pages_checked = 0
     home_word_count = 0
+    tier1_min_words = 999999
+    tier2_min_words = 999999
+    wtz_words = 0
 
     for html_path in html_files:
         rel_str = html_path.relative_to(ROOT).as_posix()
         raw = html_path.read_text(encoding="utf-8")
 
-        # Forbidden non-English directories check
         first_seg = rel_str.split("/")[0]
         if first_seg in {"hi", "es", "fr", "de", "ar", "pt", "ja", "zh"}:
             errors.append(f"Non-English folder found: {rel_str}")
@@ -253,7 +328,6 @@ def main() -> int:
         else:
             seen_h1s[h1] = html_path
 
-        # Forbidden strings in visible text, title, description, headings
         check_text = "\n".join([title, desc, h1, body_text])
         if "\u2014" in check_text:
             errors.append(f"{rel_str}: Contains em-dash (\\u2014)")
@@ -268,7 +342,6 @@ def main() -> int:
             if re.search(r"\bguide\b", h, flags=re.I):
                 errors.append(f"{rel_str}: H2/H3 contains forbidden word 'Guide': {h!r}")
 
-        # Canonical check
         if not parser.canonical:
             errors.append(f"{rel_str}: Missing <link rel='canonical'>")
         else:
@@ -276,7 +349,6 @@ def main() -> int:
             if parser.canonical not in sitemap_urls:
                 errors.append(f"{rel_str}: Canonical {parser.canonical} not in sitemap.xml")
 
-        # JSON-LD check
         if not parser.json_ld_blocks:
             errors.append(f"{rel_str}: Missing JSON-LD block")
         parsed_graphs: list[dict] = []
@@ -290,7 +362,6 @@ def main() -> int:
             except json.JSONDecodeError as exc:
                 errors.append(f"{rel_str}: Invalid JSON-LD #{idx}: {exc}")
 
-        # Local link & asset resolution + ?v= hash verification
         for href in parser.links:
             target = resolve_local_path(href)
             if target is not None and not target.exists():
@@ -311,27 +382,80 @@ def main() -> int:
             home_word_count = len(body_text.split())
             if home_word_count < 2000:
                 errors.append(f"Homepage word count too low: {home_word_count} < 2000")
-            for req_id in ["clock-workbench", "city-search-input", "time-scrubber", "world-map-svg", "pinned-clocks-grid", "nav-start-btn", "theme-toggle"]:
+            for req_id in [
+                "clock-workbench", "city-search-input", "time-scrubber", "world-map-svg",
+                "pinned-clocks-grid", "nav-start-btn", "theme-toggle",
+                "visitor-clock-companion", "utc-clock-companion", "sync-precision-pill",
+                "btn-fullscreen-clock", "fullscreen-overlay", "fs-place", "fs-time", "fs-companion", "fs-date", "fs-close-btn",
+            ]:
                 if req_id not in parser.ids:
                     errors.append(f"index.html missing required #{req_id}")
 
-        if rel_str in ("countries/index.html", "cities/index.html"):
+        elif rel_str in ("countries/index.html", "cities/index.html"):
             dir_words = len(body_text.split())
             if dir_words < 1200:
                 errors.append(f"{rel_str}: Directory word count too low: {dir_words} < 1200")
             if len(parser.h2_list) < 2:
                 errors.append(f"{rel_str}: Expected at least 2 <h2> sections, got {len(parser.h2_list)}")
 
-        if rel_str.startswith("time/"):
-            time_pages_checked += 1
-            loc_words = len(body_text.split())
-            if loc_words < 1100:
-                errors.append(f"{rel_str}: Word count too thin ({loc_words} < 1100)")
+        elif rel_str == "world-time-zones/index.html":
+            wtz_words = len(body_text.split())
+            if wtz_words < 2000:
+                errors.append(f"{rel_str}: Word count too thin ({wtz_words} < 2000)")
             if len(parser.h2_list) < 6:
                 errors.append(f"{rel_str}: Expected >= 6 <h2> sections, got {len(parser.h2_list)}")
-            for req_id in ["clock-workbench", "hero-clock-card", "time-scrubber", "world-map-svg", "terminator-night"]:
+
+        elif rel_str.startswith("compare/"):
+            compare_pages_checked += 1
+            cmp_words = len(body_text.split())
+            if cmp_words < 1050:
+                errors.append(f"{rel_str}: Compare word count too thin ({cmp_words} < 1050)")
+            if parser.workbench_attrs.get("data-page-kind") != "compare":
+                errors.append(f"{rel_str}: #clock-workbench missing data-page-kind='compare'")
+            for req_id in [
+                "cmp-select-a", "cmp-select-b", "cmp-swap-btn",
+                "cmp-clock-a", "cmp-date-a", "cmp-offset-a",
+                "cmp-clock-b", "cmp-date-b", "cmp-offset-b",
+                "cmp-diff-badge", "cmp-overlap-text", "cmp-matrix-body",
+                "time-scrubber", "scrubber-readout", "scrubber-reset",
+            ]:
+                if req_id not in parser.ids:
+                    errors.append(f"{rel_str}: Missing required compare #{req_id}")
+
+        elif rel_str.startswith("time/"):
+            time_pages_checked += 1
+            loc_url = "/" + rel_str.replace("index.html", "")
+            loc_words = len(body_text.split())
+            loc_tier = tier_by_url.get(loc_url, "tier2")
+            if loc_tier == "tier1":
+                tier1_min_words = min(tier1_min_words, loc_words)
+                if loc_words < 2000:
+                    errors.append(f"{rel_str}: Tier-1 word count too thin ({loc_words} < 2000)")
+            else:
+                tier2_min_words = min(tier2_min_words, loc_words)
+                if loc_words < 1150:
+                    errors.append(f"{rel_str}: Tier-2 word count too thin ({loc_words} < 1150)")
+
+            if len(parser.h2_list) < 6:
+                errors.append(f"{rel_str}: Expected >= 6 <h2> sections, got {len(parser.h2_list)}")
+
+            req_loc_ids = [
+                "clock-workbench", "hero-clock-card", "hero-clock-companion",
+                "btn-fullscreen-clock", "fullscreen-overlay",
+                "quick-compare-bar", "inline-compare-panel",
+                "cmp-inline-title", "cmp-inline-time", "cmp-inline-delta", "cmp-inline-overlap", "cmp-inline-link",
+                "solar-dusk", "solar-delta", "solar-moon", "solar-azimuth",
+                "time-scrubber", "world-map-svg", "terminator-night",
+            ]
+            if loc_url in market_urls:
+                req_loc_ids.append("hero-market-badge")
+            if loc_url in disambig_urls:
+                req_loc_ids.append("disambig-banner")
+
+            for req_id in req_loc_ids:
                 if req_id not in parser.ids:
                     errors.append(f"{rel_str}: Missing required #{req_id}")
+
             has_place_geo = False
             for g in parsed_graphs:
                 items = g.get("@graph", [g]) if isinstance(g, dict) else []
@@ -343,14 +467,18 @@ def main() -> int:
             if not has_place_geo:
                 errors.append(f"{rel_str}: Missing Place + GeoCoordinates in JSON-LD")
 
-    # Sitemap vs canonicals bidirectional check
     extra_in_sitemap = sitemap_urls - page_canonicals
     if extra_in_sitemap:
         errors.append(f"Sitemap contains {len(extra_in_sitemap)} URLs with no matching canonical HTML: {sorted(extra_in_sitemap)[:5]}")
 
+    if compare_pages_checked != 1 + len(REQUIRED_BILATERAL_PAIRS):
+        errors.append(f"Expected {1 + len(REQUIRED_BILATERAL_PAIRS)} compare pages, found {compare_pages_checked}")
+
     print(
         f"QA_AUDIT_SUMMARY html_files={len(html_files)} time_pages={time_pages_checked} "
-        f"sitemap_urls={len(sitemap_urls)} home_words={home_word_count} ERRORS: {len(errors)}"
+        f"compare_pages={compare_pages_checked} wtz_words={wtz_words} home_words={home_word_count} "
+        f"tier1_min_words={tier1_min_words} tier2_min_words={tier2_min_words} "
+        f"sitemap_urls={len(sitemap_urls)} ERRORS: {len(errors)}"
     )
     if errors:
         for e in errors[:50]:
