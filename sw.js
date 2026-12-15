@@ -1,4 +1,4 @@
-const ASSET_VER = "37f77de8";
+const ASSET_VER = "d67ae6b0";
 const CACHE_NAME = "wti-clock-" + ASSET_VER;
 
 self.addEventListener("install", (event) => {

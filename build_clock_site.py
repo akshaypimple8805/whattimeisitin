@@ -1568,7 +1568,7 @@ def build_compare_page(
 
     <div class="compare-grid">
       <div class="compare-card">
-        <div class="clock-eyebrow"><a href="{esc(loc_a['url'])}">{esc(name_a)}</a> &middot; {esc(iana_a)}</div>
+        <div class="clock-eyebrow" id="cmp-eyebrow-a"><a href="{esc(loc_a['url'])}">{esc(name_a)}</a> &middot; {esc(iana_a)}</div>
         <div class="digital-readout digital-lg" id="cmp-clock-a">{dt_a.strftime("%H:%M:%S")}</div>
         <div class="pin-card-sub" id="cmp-date-a">{dt_a.strftime("%A, %B %d, %Y")}</div>
         <div class="badge-row">
@@ -1583,7 +1583,7 @@ def build_compare_page(
       </div>
 
       <div class="compare-card">
-        <div class="clock-eyebrow"><a href="{esc(loc_b['url'])}">{esc(name_b)}</a> &middot; {esc(iana_b)}</div>
+        <div class="clock-eyebrow" id="cmp-eyebrow-b"><a href="{esc(loc_b['url'])}">{esc(name_b)}</a> &middot; {esc(iana_b)}</div>
         <div class="digital-readout digital-lg" id="cmp-clock-b">{dt_b.strftime("%H:%M:%S")}</div>
         <div class="pin-card-sub" id="cmp-date-b">{dt_b.strftime("%A, %B %d, %Y")}</div>
         <div class="badge-row">

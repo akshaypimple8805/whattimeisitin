@@ -484,6 +484,20 @@
     var elDiff = document.getElementById("cmp-diff-badge");
     var elOverlap = document.getElementById("cmp-overlap-text");
 
+    var elEyeA = document.getElementById("cmp-eyebrow-a");
+    var elEyeB = document.getElementById("cmp-eyebrow-b");
+    function setEyebrow(el, loc) {
+      if (!el) return;
+      el.textContent = "";
+      var a = document.createElement("a");
+      a.href = loc.u;
+      a.textContent = loc.n;
+      el.appendChild(a);
+      el.appendChild(document.createTextNode(" \u00b7 " + loc.i));
+    }
+    setEyebrow(elEyeA, locA);
+    setEyebrow(elEyeB, locB);
+
     if (elClockA) elClockA.textContent = engine.formatClockTime(partsA, state.use24h, state.showSeconds);
     if (elDateA) elDateA.textContent = partsA.dateLabel + " \u00b7 " + locA.n;
     if (elOffA) elOffA.textContent = partsA.utcOffsetStr + " (" + partsA.abbr + ")";
