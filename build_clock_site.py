@@ -619,6 +619,12 @@ _MINED_CACHE: dict[str, list[str]] | None = None
 _MINED_QUESTIONS_LIST: list[tuple[int, str]] | None = None
 
 
+_NOISE_QUERY_RE = re.compile(
+    r"\b(rain|raining|weather|forecast|temperature|snow|snowing|humidity|wind|nfl|nba|soccer|cricket|match|game|flight|train|bus|prayer|namaz|azan|tide|earthquake|eclipse)\b",
+    flags=re.I,
+)
+
+
 def load_mined_queries() -> dict[str, list[str]]:
     """Load top observed search queries per URL and mined FAQ questions."""
     global _MINED_CACHE, _MINED_QUESTIONS_LIST
@@ -636,9 +642,11 @@ def load_mined_queries() -> dict[str, list[str]]:
                 q = clean_prose(row.get("query", ""))
                 freq = int(row.get("freq", 1))
                 bucket = row.get("bucket", "")
-                if u and q:
+                if not q or _NOISE_QUERY_RE.search(q):
+                    continue
+                if u:
                     buckets.setdefault(u, []).append((freq, q))
-                if bucket.startswith("Learn") and q:
+                if bucket.startswith("Learn"):
                     learn_qs.append((freq, q))
             for u, items in buckets.items():
                 seen_q: set[str] = set()
@@ -2158,12 +2166,12 @@ def build_location_deep_seo(
     ldn_off, _, _ = get_offset_minutes("Europe/London", BUILD_UTC)
     tyo_off, _, _ = get_offset_minutes("Asia/Tokyo", BUILD_UTC)
     ind_off, _, _ = get_offset_minutes("Asia/Kolkata", BUILD_UTC)
-    if name == "London":
-        cmp_q = "What is the time difference between London, New York, and Tokyo?"
-        cmp_a = f"Right now, London ({off_str}) is {format_delta(off_min - ny_off)} compared to New York, and {format_delta(off_min - tyo_off)} compared to Tokyo. Drag the Time Scrubber on this page to verify future dates across DST changes."
-    elif name == "New York":
-        cmp_q = "What is the time difference between New York, London, and Tokyo?"
-        cmp_a = f"Right now, New York ({off_str}) is {format_delta(off_min - ldn_off)} compared to London, and {format_delta(off_min - tyo_off)} compared to Tokyo. Drag the Time Scrubber on this page to verify future dates across DST changes."
+    if name in ("London", "United Kingdom", "Scotland"):
+        cmp_q = f"What is the time difference between {name}, New York, and Tokyo?"
+        cmp_a = f"Right now, {name} ({off_str}) is {format_delta(off_min - ny_off)} compared to New York, and {format_delta(off_min - tyo_off)} compared to Tokyo. Drag the Time Scrubber on this page to verify future dates across DST changes."
+    elif name in ("New York", "United States"):
+        cmp_q = f"What is the time difference between {name}, London, and Tokyo?"
+        cmp_a = f"Right now, {name} ({off_str}) is {format_delta(off_min - ldn_off)} compared to London, and {format_delta(off_min - tyo_off)} compared to Tokyo. Drag the Time Scrubber on this page to verify future dates across DST changes."
     else:
         cmp_q = f"What is the time difference between {name} and New York or London?"
         cmp_a = f"Right now, {name} ({off_str}) is {format_delta(off_min - ny_off)} compared to New York, and {format_delta(off_min - ldn_off)} compared to London. Drag the Time Scrubber on this page to verify future dates across DST changes."
