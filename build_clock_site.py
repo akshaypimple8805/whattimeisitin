@@ -753,6 +753,85 @@ def build_directory_page(
         },
     ]
 
+    if kind_mode == "countries":
+        dir_faqs = [
+            (
+                "Why do some countries use multiple time zones while others use only one?",
+                "Countries with wide east-to-west longitude spans such as the United States, Canada, Russia, Brazil, and Australia divide into multiple regional time zones so solar noon aligns with midday across coasts. Other wide countries like China and India adopt a single uniform national clock (UTC+08:00 and UTC+05:30) to keep domestic rail, banking, and government schedules synchronized nationwide.",
+            ),
+            (
+                "Which sovereign country has the most time zones?",
+                "Including overseas territories across the Atlantic, Pacific, and Indian oceans, France observes 12 standard time zones. Across contiguous territory alone, Russia spans 11 official time zones from Kaliningrad (UTC+02:00) to Kamchatka (UTC+12:00).",
+            ),
+            (
+                "Why do half-hour and quarter-hour national offsets exist?",
+                "Several countries choose half-hour (30-minute) or quarter-hour (45-minute) offsets from UTC so their national meridian bisects the country accurately. Prominent examples include India (UTC+05:30), Iran (UTC+03:30), Newfoundland in Canada (UTC-03:30), and Nepal (UTC+05:45).",
+            ),
+            (
+                "How do country pages on WhatTimeIsItIn handle multi-zone nations?",
+                "Every multi-zone country page lists all official regional time zones side by side with live ticking seconds, representative cities, DST badges, solar daylight telemetry, and one-click scrubbing for international scheduling.",
+            ),
+        ]
+        dir_seo_html = f"""
+  <article class="content-section">
+    <h2>How Countries Standardize Legal Time Across Continents</h2>
+    <p>Every sovereign nation establishes legal civil time through statutory legislation rather than pure solar longitude alone. While planetary rotation creates a 1-hour solar shift every 15 degrees of longitude, national governments weigh rail networks, stock market open hours, cross-border trade blocs, and population distribution when assigning official UTC offsets. Neighboring nations frequently align their clocks with major commercial partners, which explains why Spain, France, and the Benelux states follow Central European Time (UTC+01:00) alongside Germany and Italy despite sharing Atlantic longitudes closer to the United Kingdom and Portugal (UTC+00:00).</p>
+    <p>Understanding national boundaries prevents scheduling errors on international calls, logistics dispatches, and remote team standups. Across our directory of {len(items)} countries and major multi-zone states or provinces, each dedicated page tracks the country's canonical IANA zone identifiers, telephone country dial code, currency context, standard local workweek (such as Monday through Friday versus Sunday through Thursday in Gulf and Levant economies), and upcoming Daylight Saving transition dates.</p>
+
+    <h2>Multi-Zone Countries vs Single-Zone Nations</h2>
+    <p>Large continental federations commonly operate regional offsets so morning rush hours and school start times align naturally with sunrise from coast to coast. The United States runs seven primary zones across its states and Pacific holdings, Canada spans six zones including half-hour Newfoundland Time, Brazil uses four coastal and interior zones, and Australia operates three base zones (AWST, ACST, and AEST) that diverge further during southern summer months because Queensland and Western Australia do not adopt Daylight Saving Time.</p>
+    <p>Conversely, single-zone giants like India (UTC+05:30 across a 30-degree longitude span) and China (UTC+08:00 across 60 degrees of longitude) trade early eastern sunrises or late western sunsets for seamless nationwide coordination. Opening any country page above reveals every official domestic zone card in parallel alongside real-time sunrise, sunset, solar noon, and calling overlap hours against New York, London, Dubai, New Delhi, and Tokyo.</p>
+
+    <h2>Country World Clock Frequently Asked Questions</h2>
+    <div class="faq-list">
+      {"".join(f'<details class="faq-item"><summary>{esc(q)}</summary><div class="faq-body"><p>{esc(a)}</p></div></details>' for q, a in dir_faqs)}
+    </div>
+  </article>"""
+    else:
+        dir_faqs = [
+            (
+                "What makes city-level world clocks more accurate than country names alone?",
+                "Countries like the United States, Canada, Australia, Mexico, Brazil, and Russia contain multiple time zones and regional Daylight Saving exemptions (such as Phoenix in Arizona or Brisbane in Queensland). Looking up an exact city guarantees the correct regional IANA identifier, DST behavior, and airport hub offset.",
+            ),
+            (
+                "What happens when two major cities change clocks on different Sundays?",
+                "North America transitions to Daylight Saving Time on the second Sunday of March and returns on the first Sunday of November, whereas the United Kingdom and Europe shift on the last Sundays of March and October. During those gap weeks, the New York to London gap temporarily narrows from 5 hours to 4 hours.",
+            ),
+            (
+                "How are sunrise and sunset times calculated on each city clock page?",
+                "WhatTimeIsItIn computes solar declination and the equation of time directly from each city's latitude and longitude using NOAA astronomical equations in your browser, reporting local sunrise, sunset, solar noon, total daylight duration, and live sun altitude without server calls.",
+            ),
+            (
+                "Can I pin multiple cities side by side for daily remote work?",
+                "Yes. Every city page includes a Pin to Home Board button that saves your selected cities in local browser storage, synchronizing them live with the interactive -12h to +12h Time Scrubber and Day and Night Terminator Map.",
+            ),
+        ]
+        dir_seo_html = f"""
+  <article class="content-section">
+    <h2>How Global Cities Anchor Financial Markets, Aviation, and Remote Work</h2>
+    <p>International commerce runs on city clocks rather than static map grids. Equities trading follows opening bells in Tokyo (UTC+09:00), Hong Kong and Singapore (UTC+08:00), Mumbai (UTC+05:30), Dubai (UTC+04:00), Frankfurt, Zurich, and London (UTC+00:00 / UTC+01:00), and New York (UTC-05:00 / UTC-04:00), while global airfreight schedules coordinate departures through major three-letter IATA hubs such as LHR, JFK, DXB, SIN, DEL, HND, and SYD. Even within a single nation, coastal and inland cities often keep contrasting daylight rhythms or regional DST carve-outs.</p>
+    <p>Each of the {len(items)} city pages in this index pairs a sub-second digital readout with its city-specific IANA rule, exact coordinate pair, airport identifier, local workweek pattern, and seasonal solstice sunlight range. Rather than guessing offsets in your head, you can click directly into any city card above to inspect whether local offices are currently open and slide the global Time Scrubber to preview exact meeting hours tomorrow.</p>
+
+    <h2>Coordinating Calls Across Northern and Southern Hemisphere Cities</h2>
+    <p>Scheduling across hemispheres requires tracking opposite daylight seasons alongside east-west longitude offsets. In December, southern cities such as Sydney, Melbourne, Auckland, Sao Paulo, and Santiago experience summer heat and longest daylight (or active summer DST), whereas New York, London, and Chicago sit near winter solstice with shortened afternoons and Standard Time. By April, the Australian and European shifts reverse once again.</p>
+    <p>Our city pages highlight every active seasonal rule automatically, compute real-time business overlap windows across five global hubs, and surface annual equinox-to-solstice daylight swings so remote teams, international travelers, and family callers never mistime a call by an hour during seasonal clock transitions.</p>
+
+    <h2>Global City Clock Frequently Asked Questions</h2>
+    <div class="faq-list">
+      {"".join(f'<details class="faq-item"><summary>{esc(q)}</summary><div class="faq-body"><p>{esc(a)}</p></div></details>' for q, a in dir_faqs)}
+    </div>
+  </article>"""
+
+    json_graph.append(
+        {
+            "@type": "FAQPage",
+            "mainEntity": [
+                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+                for q, a in dir_faqs
+            ],
+        }
+    )
+
     head = render_head(title, desc, canon, hashes["styles.css"], json_graph)
     header = render_header(nav_key)
     footer = render_footer(hashes, include_data=True)
@@ -786,8 +865,367 @@ def build_directory_page(
     </div>
     <p id="dir-empty" class="card" hidden>No matching locations found. Try clearing your continent filter or search query.</p>
   </section>
+{dir_seo_html}
 </main>
 {footer}"""
+
+
+_MINED_CACHE: dict[str, list[str]] | None = None
+
+
+def load_mined_queries() -> dict[str, list[str]]:
+    """Load real observed search phrases per URL from keyword mining output cleanly."""
+    global _MINED_CACHE
+    if _MINED_CACHE is not None:
+        return _MINED_CACHE
+    out: dict[str, list[str]] = {}
+    sug_path = ROOT.parent / "keyword_mining_worldclock" / "suggest_raw.json"
+    if sug_path.exists():
+        try:
+            raw = json.loads(sug_path.read_text(encoding="utf-8"))
+            buckets: dict[str, list[tuple[int, str]]] = {}
+            for row in raw.get("queries", []):
+                u = row.get("recommended_url")
+                q = clean_prose(row.get("query", ""))
+                freq = int(row.get("freq", 1))
+                if u and q:
+                    buckets.setdefault(u, []).append((freq, q))
+            for u, items in buckets.items():
+                seen_q: set[str] = set()
+                top_q: list[str] = []
+                for _, q in sorted(items, reverse=True):
+                    ql = q.lower()
+                    if ql not in seen_q:
+                        seen_q.add(ql)
+                        top_q.append(q)
+                    if len(top_q) >= 4:
+                        break
+                out[u] = top_q
+        except Exception:
+            out = {}
+    _MINED_CACHE = out
+    return out
+
+
+def parse_day_len_min(dl_str: str) -> int:
+    if dl_str == "24h 00m":
+        return 1440
+    if dl_str == "0h 00m":
+        return 0
+    try:
+        parts = dl_str.replace("h", "").replace("m", "").split()
+        return int(parts[0]) * 60 + int(parts[1])
+    except Exception:
+        return 720
+
+
+def format_hm(min_val: int) -> str:
+    min_mod = min_val % 1440
+    return f"{min_mod // 60:02d}:{min_mod % 60:02d}"
+
+
+def build_location_deep_seo(
+    loc: dict,
+    iana: str,
+    off_min: int,
+    abbr: str,
+    off_str: str,
+    solar: dict,
+    dst_info: dict,
+) -> tuple[str, list[tuple[str, str]]]:
+    """Generate unique, researched astronomical, calling, DST, schedule, and travel SEO blocks."""
+    name = loc["name"]
+    lat = float(loc["lat"])
+    lon = float(loc["lon"])
+    workweek = loc["workweek"]
+    mined_map = load_mined_queries()
+    top_queries = mined_map.get(loc["url"], [])
+
+    # 1. Astronomical meridian physics
+    std_meridian = (off_min / 60.0) * 15.0
+    meridian_dir = "East" if std_meridian >= 0 else "West"
+    solar_min = round(lon * 4.0)
+    clock_divergence = off_min - solar_min
+    lat_hem = "Northern" if lat >= 0 else "Southern"
+    lon_hem = "Eastern" if lon >= 0 else "Western"
+
+    if abs(clock_divergence) <= 12:
+        meridian_behavior = (
+            f"Because this legal offset matches solar longitude almost identically (within {abs(clock_divergence)} minutes), "
+            f"solar noon in {name} occurs very close to 12:00 on civil watches, splitting morning and afternoon daylight symmetrically."
+        )
+    elif clock_divergence > 12:
+        meridian_behavior = (
+            f"Because civil clocks sit {clock_divergence} minutes ahead of pure solar mean time at {abs(lon):.2f} degrees {lon_hem}, "
+            f"solar noon in {name} lands later in the early afternoon (around {solar['solar_noon']}), shifting daylight further into evening commute hours."
+        )
+    else:
+        meridian_behavior = (
+            f"Because civil clocks run {abs(clock_divergence)} minutes behind local solar longitude at {abs(lon):.2f} degrees {lon_hem}, "
+            f"sunrise and solar noon (near {solar['solar_noon']}) occur earlier on civil watches compared to standard meridian cities."
+        )
+
+    zone_span_note = ""
+    if len(loc["zones"]) > 1:
+        zone_offsets = []
+        for z in loc["zones"]:
+            zo, _, _ = get_offset_minutes(z["iana"], BUILD_UTC)
+            zone_offsets.append(zo)
+        zone_span_note = (
+            f"{name} spans {len(loc['zones'])} official regional zones ranging from "
+            f"{format_offset(min(zone_offsets))} on its western flank to {format_offset(max(zone_offsets))} in the east. "
+            f"Travelers crossing overland or domestic flights inside {name} must verify regional state or provincial boundaries alongside {loc['capital']} reference time."
+        )
+    else:
+        zone_span_note = (
+            f"{name} observes a unified single civil time standard ({iana}, {abbr}), meaning schools, rail schedules, banking switches, "
+            f"and aviation gates operate on one synchronized national or regional clock without internal time borders."
+        )
+
+    # 2. Seasonal Solstice & Equinox calculations (March Equinox, June Solstice, Dec Solstice)
+    dt_mar = datetime(2026, 3, 20, 12, 0, tzinfo=timezone.utc)
+    dt_jun = datetime(2026, 6, 21, 12, 0, tzinfo=timezone.utc)
+    dt_dec = datetime(2026, 12, 21, 12, 0, tzinfo=timezone.utc)
+    sol_mar = compute_solar_noaa(lat, lon, iana, dt_mar)
+    sol_jun = compute_solar_noaa(lat, lon, iana, dt_jun)
+    sol_dec = compute_solar_noaa(lat, lon, iana, dt_dec)
+
+    jun_min = parse_day_len_min(sol_jun["day_length"])
+    dec_min = parse_day_len_min(sol_dec["day_length"])
+    swing_min = abs(jun_min - dec_min)
+    longest_lbl = sol_jun["day_length"] if jun_min >= dec_min else sol_dec["day_length"]
+    shortest_lbl = sol_dec["day_length"] if jun_min >= dec_min else sol_jun["day_length"]
+    longest_season = "June" if lat >= 0 else "December"
+    shortest_season = "December" if lat >= 0 else "June"
+
+    abs_lat = abs(lat)
+    if abs_lat >= 60.0:
+        band_desc = f"High Sub-Polar {lat_hem} Latitude ({abs_lat:.2f} deg)"
+        season_prose = (
+            f"Sitting near {abs_lat:.1f} degrees {lat_hem} latitude, {name} experiences extreme seasonal daylight swings of "
+            f"{swing_min // 60}h {swing_min % 60:02d}m across the calendar year. Near the {longest_season} solstice, days stretch to {longest_lbl}, "
+            f"whereas mid-winter around {shortest_season} trims daylight down to {shortest_lbl}."
+        )
+    elif abs_lat >= 35.0:
+        band_desc = f"Mid-Latitude {lat_hem} Temperate Belt ({abs_lat:.2f} deg)"
+        season_prose = (
+            f"At {abs_lat:.2f} degrees {lat_hem} latitude, {name} exhibits four distinct seasonal light regimes. "
+            f"Annual daylight changes by {swing_min // 60}h {swing_min % 60:02d}m between the longest day in {longest_season} ({longest_lbl}) "
+            f"and the shortest winter day in {shortest_season} ({shortest_lbl}), affecting outdoor commute safety and evening dining hours."
+        )
+    elif abs_lat >= 15.0:
+        band_desc = f"Subtropical {lat_hem} Zone ({abs_lat:.2f} deg)"
+        season_prose = (
+            f"Located in the {lat_hem} Subtropics at {abs_lat:.2f} degrees latitude, {name} sees moderate daylight progression across the year. "
+            f"Total annual daylight variation stays around {swing_min // 60}h {swing_min % 60:02d}m, oscillating smoothly between {shortest_lbl} in {shortest_season} and {longest_lbl} in {longest_season}."
+        )
+    else:
+        band_desc = f"Low-Latitude Equatorial Belt ({abs_lat:.2f} deg)"
+        season_prose = (
+            f"Because {name} sits only {abs_lat:.2f} degrees from the Equator, sunrise and sunset vary very little across the calendar year. "
+            f"Annual daylight varies by only {swing_min // 60}h {swing_min % 60:02d}m, staying steady near 12 hours every month regardless of Northern or Southern seasons."
+        )
+
+    # 3. Calling Overlap & Worked Hourly Conversion Matrix
+    is_sun_thu = "sun-thu" in workweek.lower() or "sun - thu" in workweek.lower()
+    work_days_note = (
+        "Most corporate offices, ministries, and financial banks operate Sunday through Thursday rather than Monday through Friday, making Monday through Thursday the safest cross-border meeting days."
+        if is_sun_thu
+        else "Standard offices, stock exchanges, and logistics desks run Monday through Friday, leaving clean weekday scheduling overlap with international counterparts."
+    )
+
+    hub_targets = [
+        ("New York", "America/New_York", "/time/new-york/", False),
+        ("London", "Europe/London", "/time/london/", False),
+        ("Dubai", "Asia/Dubai", "/time/dubai/", True),
+        ("New Delhi", "Asia/Kolkata", "/time/delhi/", False),
+        ("Tokyo", "Asia/Tokyo", "/time/tokyo/", False),
+    ]
+    overlap_sentences = []
+    overlap_best_str = "Early morning or late evening local hours"
+    for h_name, h_iana, _, h_sun_thu in hub_targets:
+        if h_iana == iana:
+            continue
+        h_off, h_abbr, _ = get_offset_minutes(h_iana, BUILD_UTC)
+        # Overlap of [9:00..17:30] in local vs [9:00..17:30] in target hub (in local minutes)
+        target_start_in_local = 9 * 60 + (off_min - h_off)
+        target_end_in_local = 17 * 60 + 30 + (off_min - h_off)
+        # Normalize mod 1440 check cleanly by shifting -1440, 0, +1440
+        best_a, best_b = None, None
+        for shift in (-1440, 0, 1440):
+            s = max(9 * 60, target_start_in_local + shift)
+            e = min(17 * 60 + 30, target_end_in_local + shift)
+            if e - s >= 60:
+                best_a, best_b = s, e
+                break
+        shared_days = "Mon-Thu" if (is_sun_thu or h_sun_thu) else "Mon-Fri"
+        if best_a is not None:
+            hub_a = best_a - (off_min - h_off)
+            hub_b = best_b - (off_min - h_off)
+            seg = f"With {h_name} ({h_abbr}), standard 09:00 to 17:30 offices share direct same-day overlap on {shared_days} from {format_hm(best_a)} to {format_hm(best_b)} {abbr} ({format_hm(hub_a)} to {format_hm(hub_b)} in {h_name})."
+            if h_name in ("London", "New York") and "Early morning" in overlap_best_str:
+                overlap_best_str = f"{format_hm(best_a)} to {format_hm(best_b)} {abbr} (matches {h_name} business hours)"
+        else:
+            # Best shoulder call (08:30-10:30 AM local vs evening or vice versa)
+            alt_hub = 9 * 60 - (off_min - h_off)
+            seg = f"Direct 09:00 to 17:30 desk overlap with {h_name} ({h_abbr}) does not align on the same shift; teams normally schedule morning 09:00 {abbr} ({format_hm(alt_hub)} in {h_name}) or evening wrap-up calls."
+        overlap_sentences.append(seg)
+
+    sample_hours = [8, 10, 12, 15, 18, 21]
+    sched_rows = []
+    for hr in sample_hours:
+        cells = [f"<td><strong>{hr:02d}:00 {esc(abbr)}</strong></td>"]
+        for h_name, h_iana, _, _ in hub_targets:
+            if h_iana == iana:
+                continue
+            h_off, _, _ = get_offset_minutes(h_iana, BUILD_UTC)
+            h_min = hr * 60 + (h_off - off_min)
+            day_tag = ""
+            if h_min < 0:
+                day_tag = " <small>(-1d)</small>"
+            elif h_min >= 1440:
+                day_tag = " <small>(+1d)</small>"
+            cells.append(f"<td>{format_hm(h_min)}{day_tag}</td>")
+        sched_rows.append(f"<tr>{''.join(cells)}</tr>")
+
+    sched_headers = "".join(
+        f"<th>{esc(h_name)}</th>" for h_name, h_iana, _, _ in hub_targets if h_iana != iana
+    )
+
+    # 4. DST Rules tailored to hemisphere / region
+    if loc["observes_dst"]:
+        if lat < 0:
+            dst_prose = (
+                f"{name} participates in Southern Hemisphere Daylight Saving Time ({loc['dst_rule']}). "
+                f"Unlike European and North American cities that spring forward in March, Southern Hemisphere clocks advance during southern spring and fall back in autumn. "
+                f"This creates two transition windows each year where international gaps shift by up to two full hours within weeks when Northern partners move clocks in the opposite direction."
+            )
+        elif loc["continent"] == "North America":
+            dst_prose = (
+                f"{name} follows the North American Daylight Saving schedule ({loc['dst_rule']}). "
+                f"Because North America transitions earlier in March and later in November than the United Kingdom and European Union, transatlantic callers experience brief gap weeks where time gaps change by one hour temporarily. "
+                f"Meanwhile, destinations across Asia, the Middle East, and Africa that keep constant year-round standard time shift by one hour relative to {name} from March to November."
+            )
+        else:
+            dst_prose = (
+                f"{name} follows seasonal Daylight Saving adjustments ({loc['dst_rule']}). "
+                f"During summer saving periods, evening sunlight extends deeper into workdays while shifting offsets forward by one hour against UTC. "
+                f"Because countries in Asia, Africa, and much of Latin America do not move clocks seasonally, callers from fixed-offset countries see a one-hour gap change relative to {name} every spring and autumn."
+            )
+    else:
+        dst_prose = (
+            f"{name} keeps a constant year-round clock at {off_str} ({abbr}) with zero seasonal clock changes ({loc['dst_rule']}). "
+            f"While residents and domestic businesses never lose or gain an hour of sleep in March or October, international partners in North America, Europe, and parts of Oceania still shift toward or away from {name} by 60 minutes twice a year. "
+            f"The interactive Time Scrubber above lets you verify future dates directly without manually tracking foreign DST calendar shifts."
+        )
+
+    # 5. Travel, aviation, telecom & mined search context
+    query_note = ""
+    if top_queries:
+        shown = ", ".join(f'"{q}"' for q in top_queries[:3])
+        query_note = (
+            f" Search demand tracked across our world clock index shows visitors frequently look up phrases such as {shown}, "
+            f"looking for an instant answer before dialing abroad, boarding international flights, or joining cross-border video calls."
+        )
+
+    airport_str = (
+        f"major international gateway {loc['airport']}"
+        if loc["airport"] and loc["airport"] != "N/A"
+        else f"capital gateway {loc['capital']}"
+    )
+
+    sections_html = f"""
+    <h2>Local Meridian Mechanics &amp; Legal Timekeeping in {esc(name)}</h2>
+    <p>Legal time in {esc(loc['full_name'])} operates on the canonical IANA timezone database zone <code>{esc(iana)}</code> ({esc(abbr)}, {off_str}), anchored around reference meridian {abs(std_meridian):.2f} degrees {meridian_dir}. Geographically situated at latitude {lat:.4f} degrees and longitude {lon:.4f} degrees, {esc(name)} experiences true local mean solar time at approximately {solar_min:+} minutes from Greenwich Mean Time. {esc(meridian_behavior)}</p>
+    <p>{esc(loc['unique_fact'])} {esc(zone_span_note)}{esc(query_note)}</p>
+
+    <h2>Seasonal Sunlight, Solstice Windows &amp; Daylight Swing in {esc(name)}</h2>
+    <p>Classed geographically within the {esc(band_desc)}, solar schedules shape commuting, solar generation, and retail opening hours throughout the year. {esc(season_prose)} Use the live Solar &amp; Local Telemetry panel at the top of this page alongside our seasonal benchmark table below to inspect sunrise, sunset, solar noon, and day length across key points of the year.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Seasonal Benchmark (2026)</th><th>Sunrise (Local)</th><th>Solar Noon</th><th>Sunset (Local)</th><th>Total Daylight</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Current Date ({BUILD_DATE_ISO})</strong></td><td>{esc(solar['sunrise'])}</td><td>{esc(solar['solar_noon'])}</td><td>{esc(solar['sunset'])}</td><td>{esc(solar['day_length'])}</td></tr>
+          <tr><td>March Equinox (Mar 20)</td><td>{esc(sol_mar['sunrise'])}</td><td>{esc(sol_mar['solar_noon'])}</td><td>{esc(sol_mar['sunset'])}</td><td>{esc(sol_mar['day_length'])}</td></tr>
+          <tr><td>June Solstice (Jun 21)</td><td>{esc(sol_jun['sunrise'])}</td><td>{esc(sol_jun['solar_noon'])}</td><td>{esc(sol_jun['sunset'])}</td><td>{esc(sol_jun['day_length'])}</td></tr>
+          <tr><td>December Solstice (Dec 21)</td><td>{esc(sol_dec['sunrise'])}</td><td>{esc(sol_dec['solar_noon'])}</td><td>{esc(sol_dec['sunset'])}</td><td>{esc(sol_dec['day_length'])}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Daylight Saving Rules &amp; International Calendar Shifts for {esc(name)}</h2>
+    <p>{esc(dst_prose)}</p>
+    <p>When coordinating recurring standups, flight itineraries, or stock market executions with {esc(name)}, always verify the exact calendar week using the next scheduled transition notice ({esc(dst_info['date_str'])}). Static offset rules of thumb can silently drift by 60 minutes during March and late October transition windows.</p>
+
+    <h2>Best Times to Call, Live Workweek Overlap &amp; Daily Conversion Schedule</h2>
+    <p>Local commerce and institutions in {esc(name)} keep standard workweek hours of <strong>{esc(workweek)}</strong>. {esc(work_days_note)} Below is the current real-time calling overlap evaluation against global business hubs:</p>
+    <p>{" ".join(esc(s) for s in overlap_sentences)}</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Time in {esc(name)}</th>{sched_headers}</tr>
+        </thead>
+        <tbody>
+          {"".join(sched_rows)}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Travel, Airport Transfers &amp; Practical Operations in {esc(name)}</h2>
+    <p>International travelers arriving via {esc(airport_str)} reset flight watches to {off_str} ({esc(abbr)}) upon touchdown. International telephone calls into {esc(name)} require country dialing prefix <strong>{esc(loc['dial_code'])}</strong> followed by the local area or mobile subscriber number without leading domestic trunk zeros, while local purchases, hotel invoicing, and bank wires settle in <strong>{esc(loc['currency'])}</strong>.</p>
+    <p>To prevent jet lag when flying across three or more meridians into {esc(name)}, expose yourself to local morning sunlight right after {esc(solar['sunrise'])} when flying eastward, or stay awake until early evening dinner past sunset ({esc(solar['sunset'])}) when traveling westward, letting the body's circadian rhythm anchor directly to {esc(name)} solar daylight.</p>
+"""
+
+    ny_off, _, _ = get_offset_minutes("America/New_York", BUILD_UTC)
+    ldn_off, _, _ = get_offset_minutes("Europe/London", BUILD_UTC)
+    tyo_off, _, _ = get_offset_minutes("Asia/Tokyo", BUILD_UTC)
+    if name == "London":
+        cmp_q = "What is the time difference between London, New York, and Tokyo?"
+        cmp_a = f"Right now, London ({off_str}) is {format_delta(off_min - ny_off)} compared to New York, and {format_delta(off_min - tyo_off)} compared to Tokyo. Drag the Time Scrubber on this page to verify future dates across DST changes."
+    elif name == "New York":
+        cmp_q = "What is the time difference between New York, London, and Tokyo?"
+        cmp_a = f"Right now, New York ({off_str}) is {format_delta(off_min - ldn_off)} compared to London, and {format_delta(off_min - tyo_off)} compared to Tokyo. Drag the Time Scrubber on this page to verify future dates across DST changes."
+    else:
+        cmp_q = f"What is the time difference between {name} and New York or London?"
+        cmp_a = f"Right now, {name} ({off_str}) is {format_delta(off_min - ny_off)} compared to New York, and {format_delta(off_min - ldn_off)} compared to London. Drag the Time Scrubber on this page to verify future dates across DST changes."
+
+    dst_answer = (
+        f"Yes, {name} observes Daylight Saving Time ({loc['dst_rule']}). The next scheduled clock shift is {dst_info['date_str']} ({dst_info['direction']})."
+        if loc["observes_dst"]
+        else f"No, {name} does not observe Daylight Saving Time and stays at {off_str} ({abbr}) year-round ({loc['dst_rule']})."
+    )
+
+    loc_faqs = [
+        (
+            f"What time zone is {name} in right now?",
+            f"{name} uses the IANA zone {iana}, currently operating on {abbr} ({off_str}). "
+            + (f"As a multi-zone location, it spans {len(loc['zones'])} official regional zones listed above." if len(loc["zones"]) > 1 else f"All areas in {name} share this primary offset."),
+        ),
+        (
+            f"Does {name} observe Daylight Saving Time?",
+            dst_answer,
+        ),
+        (
+            cmp_q,
+            cmp_a,
+        ),
+        (
+            f"When is the best time to call {name} during business hours?",
+            f"Standard offices follow {workweek}. A practical window for cross-border calls is {overlap_best_str}, or use the conversion schedule table above to match New York, London, Dubai, New Delhi, and Tokyo.",
+        ),
+        (
+            f"How long is daylight between longest and shortest days in {name}?",
+            f"Today sunrise is around {solar['sunrise']} and sunset near {solar['sunset']} ({solar['day_length']}). Across the year, daylight ranges from {shortest_lbl} in {shortest_season} up to {longest_lbl} in {longest_season}.",
+        ),
+        (
+            f"What is the international dialing code, currency, and airport hub for {name}?",
+            f"Calls to {name} dial country code {loc['dial_code']}, transactions settle in {loc['currency']}, and primary air arrivals route via {loc['airport'] if loc['airport'] != 'N/A' else loc['capital']}.",
+        ),
+    ]
+
+    return sections_html, loc_faqs
 
 
 def build_location_page(loc: dict, loc_by_url: dict[str, dict], hashes: dict[str, str]) -> str:
@@ -864,43 +1302,8 @@ def build_location_page(loc: dict, loc_by_url: dict[str, dict], hashes: dict[str
             f'</tr>'
         )
 
-    # Location-specific FAQs (4 unique Q&As)
-    dst_answer = (
-        f"Yes, {loc['name']} observes Daylight Saving Time ({loc['dst_rule']}). The next scheduled clock shift is {dst_info['date_str']} ({dst_info['direction']})."
-        if loc["observes_dst"]
-        else f"No, {loc['name']} does not observe Daylight Saving Time and stays at {off_str} ({abbr}) year-round ({loc['dst_rule']})."
-    )
-    ny_off, _, _ = get_offset_minutes("America/New_York", BUILD_UTC)
-    ldn_off, _, _ = get_offset_minutes("Europe/London", BUILD_UTC)
-    tyo_off, _, _ = get_offset_minutes("Asia/Tokyo", BUILD_UTC)
-    if loc["name"] == "London":
-        cmp_q = f"What is the time difference between London, New York, and Tokyo?"
-        cmp_a = f"Right now, London ({off_str}) is {format_delta(off_min - ny_off)} compared to New York, and {format_delta(off_min - tyo_off)} compared to Tokyo. Drag the Time Scrubber on this page to verify future dates across DST changes."
-    elif loc["name"] == "New York":
-        cmp_q = f"What is the time difference between New York, London, and Tokyo?"
-        cmp_a = f"Right now, New York ({off_str}) is {format_delta(off_min - ldn_off)} compared to London, and {format_delta(off_min - tyo_off)} compared to Tokyo. Drag the Time Scrubber on this page to verify future dates across DST changes."
-    else:
-        cmp_q = f"What is the time difference between {loc['name']} and New York or London?"
-        cmp_a = f"Right now, {loc['name']} ({off_str}) is {format_delta(off_min - ny_off)} compared to New York, and {format_delta(off_min - ldn_off)} compared to London. Drag the Time Scrubber on this page to verify future dates across DST changes."
-    loc_faqs = [
-        (
-            f"What time zone is {loc['name']} in right now?",
-            f"{loc['name']} uses the IANA zone {iana}, currently operating on {abbr} ({off_str}). "
-            + (f"As a multi-zone location, it spans {len(loc['zones'])} official regional zones listed above." if len(loc["zones"]) > 1 else f"All areas in {loc['name']} share this primary offset.")
-        ),
-        (
-            f"Does {loc['name']} observe Daylight Saving Time?",
-            dst_answer
-        ),
-        (
-            cmp_q,
-            cmp_a
-        ),
-        (
-            f"What time are sunrise, sunset, and typical business hours in {loc['name']}?",
-            f"Based on coordinates ({loc['lat']}, {loc['lon']}), sunrise in {loc['name']} is around {solar['sunrise']} and sunset is near {solar['sunset']} ({solar['day_length']} of daylight). Typical business hours follow {loc['workweek']}."
-        ),
-    ]
+    # Deep researched location-specific SEO prose + 6 unique Q&As
+    deep_seo_html, loc_faqs = build_location_deep_seo(loc, iana, off_min, abbr, off_str, solar, dst_info)
     faq_html = "\n".join(
         f'<details class="faq-item"><summary>{esc(q)}</summary><div class="faq-body"><p>{esc(a)}</p></div></details>'
         for q, a in loc_faqs
@@ -1052,7 +1455,7 @@ def build_location_page(loc: dict, loc_by_url: dict[str, dict], hashes: dict[str
         </tbody>
       </table>
     </div>
-
+{deep_seo_html}
     <h2>{esc(loc["name"])} Time Frequently Asked Questions</h2>
     <div class="faq-list">
       {faq_html}

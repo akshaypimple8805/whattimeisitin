@@ -315,8 +315,20 @@ def main() -> int:
                 if req_id not in parser.ids:
                     errors.append(f"index.html missing required #{req_id}")
 
+        if rel_str in ("countries/index.html", "cities/index.html"):
+            dir_words = len(body_text.split())
+            if dir_words < 1200:
+                errors.append(f"{rel_str}: Directory word count too low: {dir_words} < 1200")
+            if len(parser.h2_list) < 2:
+                errors.append(f"{rel_str}: Expected at least 2 <h2> sections, got {len(parser.h2_list)}")
+
         if rel_str.startswith("time/"):
             time_pages_checked += 1
+            loc_words = len(body_text.split())
+            if loc_words < 1100:
+                errors.append(f"{rel_str}: Word count too thin ({loc_words} < 1100)")
+            if len(parser.h2_list) < 6:
+                errors.append(f"{rel_str}: Expected >= 6 <h2> sections, got {len(parser.h2_list)}")
             for req_id in ["clock-workbench", "hero-clock-card", "time-scrubber", "world-map-svg", "terminator-night"]:
                 if req_id not in parser.ids:
                     errors.append(f"{rel_str}: Missing required #{req_id}")
