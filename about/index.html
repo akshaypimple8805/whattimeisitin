@@ -28,7 +28,7 @@
   <link rel="manifest" href="/site.webmanifest">
   <script>try{var t=localStorage.getItem("wti_theme_v1");if(t==="night")document.documentElement.setAttribute("data-theme","night");}catch(e){}</script>
   <link rel="stylesheet" href="/assets/css/styles.css?v=87775e0c">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "AboutPage", "name": "About WhatTimeIsItIn: Architecture, Accuracy & Editorial Standards", "url": "https://whattimeisitin.maharashtraboardsolutions.net/about/", "dateModified": "2026-12-15"}, {"@type": "Person", "name": "Akshay Pimple", "url": "https://akshaypimple8805.github.io/", "sameAs": ["https://github.com/akshaypimple8805", "https://akshaypimple8805.github.io/"], "jobTitle": "Independent Software Engineer"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "World Clock", "item": "https://whattimeisitin.maharashtraboardsolutions.net/"}, {"@type": "ListItem", "position": 2, "name": "About", "item": "https://whattimeisitin.maharashtraboardsolutions.net/about/"}]}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "AboutPage", "name": "About WhatTimeIsItIn: Architecture, Accuracy & Editorial Standards", "url": "https://whattimeisitin.maharashtraboardsolutions.net/about/", "dateModified": "2026-12-16", "mainEntity": {"@id": "https://whattimeisitin.maharashtraboardsolutions.net/#person"}, "about": {"@id": "https://whattimeisitin.maharashtraboardsolutions.net/#organization"}}, {"@type": "Person", "@id": "https://whattimeisitin.maharashtraboardsolutions.net/#person", "name": "Akshay Pimple", "url": "https://akshaypimple8805.github.io/", "sameAs": ["https://github.com/akshaypimple8805", "https://akshaypimple8805.github.io/"], "jobTitle": "Independent Software Engineer"}, {"@type": "Organization", "@id": "https://whattimeisitin.maharashtraboardsolutions.net/#organization", "name": "WhatTimeIsItIn", "url": "https://whattimeisitin.maharashtraboardsolutions.net/", "logo": "https://whattimeisitin.maharashtraboardsolutions.net/assets/img/icon-512.png", "founder": {"@id": "https://whattimeisitin.maharashtraboardsolutions.net/#person"}, "contactPoint": {"@type": "ContactPoint", "contactType": "editorial support", "email": "marathijosh143@gmail.com"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "World Clock", "item": "https://whattimeisitin.maharashtraboardsolutions.net/"}, {"@type": "ListItem", "position": 2, "name": "About", "item": "https://whattimeisitin.maharashtraboardsolutions.net/about/"}]}]}</script>
 </head>
 <body>
 <header class="site-header" id="site-header">
@@ -58,37 +58,40 @@
 <main class="container">
   <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">World Clock</a> <span>/</span> <span>About</span></nav>
   <section class="legal-hero">
-    <h1>About WhatTimeIsItIn</h1>
-    <p class="hero-sub">A fast, zero-dependency global world clock built for remote teams, travelers, and dispatch planners who want exact local time without popups, server lag, or tracking clutter.</p>
-    <p class="pin-card-sub">Creator: <a href="https://akshaypimple8805.github.io/" rel="noopener">Akshay Pimple</a> &middot; Last updated: 2026-12-15</p>
+    <h1>About WhatTimeIsItIn: IANA World Clock &amp; Solar Ephemeris Studio</h1>
+    <p class="hero-sub">Built by independent engineer <a href="https://akshaypimple8805.github.io/" target="_blank" rel="noopener">Akshay Pimple</a>, WhatTimeIsItIn delivers accurate local city times, DST shift dates, solar twilight schedules, and meeting overlap planning across 306 verified global locations without intrusive popups or server lag.</p>
+    <p>Global remote teams, airline dispatchers, and students frequently get tripped up by seasonal Daylight Saving Time law changes or confusing UTC labels like IST and CST. Every clock on WhatTimeIsItIn computes directly inside your browser using native ECMAScript <code>Intl.DateTimeFormat</code> rules paired with curated location coordinates.</p>
+    <p class="pin-card-sub">Creator: <a href="https://akshaypimple8805.github.io/" target="_blank" rel="noopener">Akshay Pimple</a> (<a href="https://github.com/akshaypimple8805" target="_blank" rel="noopener">GitHub</a>) &middot; Last updated: December 16, 2026</p>
   </section>
   <section class="bento-3">
     <div class="card">
-      <h3>IANA tzdb Engine</h3>
-      <p>Every country, state, and city clock binds directly to its canonical IANA identifier via your browser Intl.DateTimeFormat runtime, reflecting real political DST transitions automatically.</p>
+      <h3>IANA tzdb &amp; DST Transition Engine</h3>
+      <p>Every country, state, and city clock binds strictly to its canonical IANA zone identifier inside <code>clock-engine.js</code>, resolving ISO week numbers (<code>getIsoWeek</code>), live UTC offsets (<code>formatUtcOffset</code>), and forward daylight-saving clock jumps (<code>findNextDstTransition</code>) locally.</p>
     </div>
     <div class="card">
-      <h3>NOAA Solar Math</h3>
-      <p>Sunrise, sunset, civil dusk, solar noon, moon phase, and the world day/night terminator curve are computed directly from latitude, longitude, and calendar day using pure client-side trigonometry.</p>
+      <h3>NOAA Solar Ephemeris Math</h3>
+      <p>Sunrise, sunset, solar noon, civil dusk, moon illumination, and the interactive day/night world terminator (<code>calcSolarEphemeris</code>) calculate cleanly from geographic latitude, longitude, and calendar day using client-side trigonometry with zero third-party telemetry.</p>
     </div>
     <div class="card">
-      <h3>Zero Server Tracking</h3>
-      <p>Your pinned cities, 12h/24h setting, and Day/Night preference stay inside browser localStorage. We never require geolocation permissions or store personal schedules.</p>
+      <h3>Local Preferences &amp; Privacy</h3>
+      <p>Pinned city boards, 12h/24h toggles, and Day/Night preferences remain purely inside browser <code>localStorage</code> via <code>clock-ui.js</code>. We never request intrusive GPS permissions or track your personal travel calendar.</p>
     </div>
   </section>
   <section class="content-section">
     <h2>Verification &amp; Quality Benchmark</h2>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Subsystem</th><th>Verification Standard</th><th>Update Cadence</th></tr></thead>
+        <thead><tr><th>Subsystem</th><th>Verification Standard</th><th>Accuracy Boundary</th></tr></thead>
         <tbody>
-          <tr><td>Locations Database</td><td>306 verified entries validated against Python zoneinfo and Node Intl</td><td>Reviewed monthly &amp; on DST law changes</td></tr>
-          <tr><td>Solar Ephemeris</td><td>NOAA declination &amp; equation-of-time model (polar edge cases guarded)</td><td>Real-time on every scrubber tick</td></tr>
-          <tr><td>Editorial Policy</td><td>Direct correction review via marathijosh143@gmail.com within 24 to 48 hours UTC</td><td>Continuous</td></tr>
+          <tr><td>Locations Database</td><td>306 curated entries cross-checked against Python zoneinfo and Node Intl</td><td>Depends on updated OS/browser tzdata for abrupt DST decrees</td></tr>
+          <tr><td>Solar Ephemeris</td><td>NOAA solar declination &amp; equation-of-time model</td><td>Polar midnight-sun / polar-night latitudes degrade gracefully cleanly</td></tr>
+          <tr><td>Schedule Advisory</td><td>Informational planning utility only</td><td>Confirm flight, exam, court, and market opening bells with official issuers</td></tr>
+          <tr><td>Editorial Policy</td><td>Direct review via <a href="/contact/">Contact Us</a> &amp; <a href="mailto:marathijosh143@gmail.com">marathijosh143@gmail.com</a></td><td>24 to 48 hours review SLA worldwide</td></tr>
         </tbody>
       </table>
     </div>
-    <p>WhatTimeIsItIn operates as a free, reader-accessible web utility supported by non-intrusive Google AdSense placements that remain isolated from interactive clock controls.</p>
+    <p>WhatTimeIsItIn is engineered by independent developer <a href="https://akshaypimple8805.github.io/" target="_blank" rel="noopener">Akshay Pimple</a> as part of a focused collection of lightweight browser utilities built without login walls or behavioral tracking. Before each release deploys, all 306 city pages, time difference comparators, half-hour offsets, and mobile/desktop layouts pass automated parity and accuracy QA.</p>
+    <p>WhatTimeIsItIn stays free forever worldwide through non-intrusive Google AdSense placements (<code>ca-pub-9331729140178091</code>) isolated outside interactive clock controls. Review full policies on <a href="/privacy-policy/">Privacy Policy</a>, <a href="/disclaimer/">Disclaimer</a>, and <a href="/terms/">Terms &amp; Conditions</a>.</p>
   </section>
 </main>
 <footer class="site-footer">
