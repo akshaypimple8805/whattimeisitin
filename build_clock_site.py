@@ -484,6 +484,8 @@ def render_head(
   <title>{esc(title)}</title>
   <meta name="description" content="{esc(desc)}">
   <link rel="canonical" href="{esc(canonical)}">
+  <link rel="alternate" hreflang="en" href="{esc(canonical)}">
+  <link rel="alternate" hreflang="x-default" href="{esc(canonical)}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{SITE_NAME}">
   <meta property="og:title" content="{esc(title)}">
